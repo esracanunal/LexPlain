@@ -115,6 +115,9 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
 def answer_question(text: str, question: str, contract_type: str, role: str, history: list,
                     role_note: str = "") -> dict:
     masked, _, ctype, role, clauses = prepare(text, contract_type, role)
+    # KVKK: kullanıcının soruya ya da önceki mesajlara yazdığı kişisel veriler de maskelenir.
+    question = mask_personal_data(question)[0]
+    history = [{**turn, "metin": mask_personal_data(turn.get("metin", ""))[0]} for turn in history]
     if ai_engine.is_enabled():
         try:
             answer = ai_engine.ask(question, clauses, ctype, role, history, (role_note or "").strip()[:120])
