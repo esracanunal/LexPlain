@@ -103,9 +103,22 @@ async function api(path, options = {}) {
 
 const fmtTL = (n) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(n);
 const fmtDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+// "2026-02-30" gibi takvimde olmayan tarihler gösterilmez (tarayıcı onu sessizce 2 Mart yapar)
+const isRealDate = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+};
 const fmtSize = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`);
 const num = (id) => parseFloat(String($(id).value).replace(",", "."));
-const firstSentences = (text, n) => (text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text]).slice(0, n).join("").trim();
+// Cümle sonu: nokta/ünlem/soru işaretinden sonra boşluk + büyük harf ya da metin sonu.
+// Böylece "20.000 TL" ve "TBK m. 344" gibi ifadeler cümle sonu sayılmaz.
+const firstSentences = (text, n) => {
+  const ends = [...text.matchAll(/[.!?](?=\s+["“(]?[A-ZÇĞİÖŞÜ]|\s*$)/g)].map((m) => m.index + 1);
+  return (ends.length >= n ? text.slice(0, ends[n - 1]) : text).trim();
+};
 const lowerTr = (s) => s.toLocaleLowerCase("tr");
 
 /** "MADDE 5 - Kiralananda…" → "Madde 5" */
@@ -418,12 +431,14 @@ function verdictFor(r) {
   if (r.mod !== "ai" && r.sozlesme_turu === "diger" && !n) {
     return { cls: "v-mid", text: "Bu sözleşme için yalnızca genel bir ön kontrol yapılabildi." };
   }
+  // Karar, risk puanıyla aynı ölçüyü kullanır (madde başına en kötü bulgu); böylece ikisi çelişmez.
   if (!WEAK_ROLES.has(r.rol)) {
+    if (r.risk_puani >= 70) return { cls: "v-high", text: "Birçok madde kanuna aykırı olabilir; yeniden yazmanız önerilir." };
     return n ? { cls: "v-mid", text: "Bazı maddeler bir anlaşmazlıkta sizi korumayabilir." }
              : { cls: "v-low", text: "Yasaya aykırı görünen bir madde bulunamadı." };
   }
-  if (yuksek >= 3 || r.risk_puani >= 70) return { cls: "v-high", text: "Bu hâliyle imzalamadan önce değişiklik isteyin." };
-  if (yuksek >= 1 || orta >= 2) return { cls: "v-mid", text: "İmzalamadan önce dikkat etmeniz gereken maddeler var." };
+  if (r.risk_puani >= 70) return { cls: "v-high", text: "Bu hâliyle imzalamadan önce değişiklik isteyin." };
+  if (yuksek >= 1 || orta >= 2 || r.risk_puani >= 35) return { cls: "v-mid", text: "İmzalamadan önce dikkat etmeniz gereken maddeler var." };
   if (n) return { cls: "v-low", text: "Önemli bir sorun görünmüyor; birkaç noktayı kontrol edin." };
   return { cls: "v-low", text: "Dikkat gerektiren bir madde bulunamadı." };
 }
@@ -449,7 +464,9 @@ function renderReport(r) {
   dist.append(el("li", {}, el("span", { class: "lx-sq lx-sq-eksik", "aria-hidden": "true" }), el("b", { text: r.eksik_maddeler.length }), "eksik konu"));
   $("#scoreNum").textContent = r.risk_puani;
 
-  $("#negotiateBtn").hidden = !(r.bulgular.some((f) => f.risk !== "dusuk") || r.eksik_maddeler.length);
+  // Değişiklik talebi karşı taraftan değişiklik istemek içindir; güçlü taraf (ev sahibi, işveren, firma) için gizli.
+  $("#negotiateBtn").hidden = !WEAK_ROLES.has(r.rol)
+    || !(r.bulgular.some((f) => f.risk !== "dusuk") || r.eksik_maddeler.length);
 
   $("#warningBox").hidden = !r.uyari;
   $("#warningText").textContent = r.uyari || "";
@@ -613,12 +630,12 @@ function renderMissing(r) {
 function renderDates(r) {
   const list = $("#dateList");
   list.replaceChildren();
-  const dated = r.onemli_tarihler.filter((d) => d.tarih).sort((a, b) => a.tarih.localeCompare(b.tarih));
-  const undated = r.onemli_tarihler.filter((d) => !d.tarih);
+  const dated = r.onemli_tarihler.filter((d) => isRealDate(d.tarih)).sort((a, b) => a.tarih.localeCompare(b.tarih));
+  const undated = r.onemli_tarihler.filter((d) => !isRealDate(d.tarih));
   if (!r.onemli_tarihler.length) list.append(el("li", {}, el("span", { class: "lx-muted", text: "Sözleşmede tarih bilgisi bulunamadı." })));
   for (const d of [...dated, ...undated]) {
     list.append(el("li", { class: d.hatirlatma ? "is-alarm" : "" },
-      el("span", { class: "lx-t-date", text: d.tarih ? fmtDate(d.tarih) : "Süre" }),
+      el("span", { class: "lx-t-date", text: isRealDate(d.tarih) ? fmtDate(d.tarih) : (d.tarih ? "Tarih belirsiz" : "Süre") }),
       el("span", { class: "lx-t-desc" }, d.aciklama,
         d.kaynak === "hesap" ? el("span", { class: "lx-t-src", text: "Sözleşmedeki tarihlerden hesaplandı" }) : null)));
   }
@@ -626,7 +643,7 @@ function renderDates(r) {
 }
 
 function downloadIcs() {
-  const dates = state.report.onemli_tarihler.filter((d) => d.tarih);
+  const dates = state.report.onemli_tarihler.filter((d) => isRealDate(d.tarih));
   const esc = (s) => s.replace(/[\\,;]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LexPlain//TR", "CALSCALE:GREGORIAN"];
@@ -807,9 +824,22 @@ async function sendQuestion(ev) {
 }
 
 /* ================================================================ hesaplamalar */
+function findMonthlyRent(text) {
+  // Türkçe küçük harf (İ→i, I→ı); JS'in /i bayrağı bunu doğru yapmaz.
+  const low = text.toLocaleLowerCase("tr");
+  const rx = /aylık\s+kira(?:\s+bedeli)?\s*[:=]?\s*([\d.]+(?:,\d+)?)\s*(?:\([^)]*\)\s*)?(?:tl|₺|türk)/g;
+  for (const m of low.matchAll(rx)) {
+    // "depozito olarak 3 aylık kira bedeli 60.000 TL" depozito tutarıdır, kira değil
+    const from = Math.max(0, m.index - 60, low.lastIndexOf(". ", m.index));  // yalnızca aynı cümle
+    if (/depozito|güvence|teminat/.test(low.slice(from, m.index))) continue;
+    return parseFloat(m[1].replace(/\./g, "").replace(",", "."));
+  }
+  return null;
+}
+
 function prefillCalculators(r) {
-  const m = r.metin.match(/aylık\s+kira(?:\s+bedeli)?\s*[:=]?\s*([\d.]+(?:,\d+)?)\s*(?:tl|₺|türk)/i);
-  for (const id of ["#calcRent", "#depRent", "#exitRent"]) $(id).value = m ? parseFloat(m[1].replace(/\./g, "").replace(",", ".")) : "";
+  const rent = findMonthlyRent(r.metin);
+  for (const id of ["#calcRent", "#depRent", "#exitRent"]) $(id).value = rent ?? "";
   updateCalculators();
 }
 
