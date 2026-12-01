@@ -2,11 +2,15 @@
 import re
 
 # Sıra önemli: IBAN içindeki rakamlar telefon/TC olarak yakalanmasın diye önce IBAN.
+_SEP = r"[\s.-]?"  # rakam grupları arasında boşluk, nokta ya da tire olabilir
 _PATTERNS = [
-    ("IBAN", re.compile(r"\bTR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}\b", re.IGNORECASE)),
+    ("IBAN", re.compile(r"\bTR" + _SEP + r"\d{2}(?:" + _SEP + r"\d{4}){5}" + _SEP + r"\d{2}\b", re.IGNORECASE)),
     ("E-POSTA", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
-    ("TC_KIMLIK", re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")),
-    ("TELEFON", re.compile(r"(?<!\d)(?:\+?90[\s-]?)?0?\(?5\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")),
+    # bitişik (12345678950) ya da 3-3-3-2 gruplu (123 456 789 50) yazım
+    ("TC_KIMLIK", re.compile(r"(?<!\d)(?:[1-9]\d{10}|[1-9]\d{2} \d{3} \d{3} \d{2})(?!\d)")),
+    # cep (5xx) ve sabit hat (2xx, 3xx, 4xx), alan kodu parantezli olabilir
+    ("TELEFON", re.compile(r"(?<!\d)(?:\+?90" + _SEP + r")?\(?0?[2-5]\d{2}\)?" + _SEP + r"\d{3}" + _SEP
+                           + r"\d{2}" + _SEP + r"\d{2}(?!\d)")),
 ]
 
 
@@ -26,7 +30,7 @@ def mask_personal_data(text: str):
 
     for label, pattern in _PATTERNS:
         def _repl(m, label=label):
-            if label == "TC_KIMLIK" and not is_valid_tckn(m.group(0)):
+            if label == "TC_KIMLIK" and not is_valid_tckn(m.group(0).replace(" ", "")):
                 return m.group(0)
             counts[label] = counts.get(label, 0) + 1
             return f"[{label}]"

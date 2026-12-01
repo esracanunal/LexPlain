@@ -24,7 +24,7 @@ daha dengeli madde metnini hazırlar.
 | Hesaplayıcılar | Yasal kira artışı (TÜFE), depozito sınırı, erken çıkış maliyeti |
 | Soru-cevap | Sözleşme hakkında sohbet; cevaplar madde atıflı, tıklanabilir |
 | Pazarlık mesajı | Alternatif metinlerden karşı tarafa gönderilecek hazır değişiklik talebi |
-| KVKK | TC kimlik no (algoritma kontrollü), IBAN, telefon ve e-posta analizden **önce** maskelenir; hiçbir şey saklanmaz |
+| KVKK | TC kimlik no (algoritma kontrollü), IBAN, cep ve sabit telefon, e-posta analizden **önce** maskelenir; sohbet soruları da maskelenir; hiçbir şey saklanmaz. Fotoğraflar metne çevrilmek için yapay zekâya gönderilir, maskeleme okunan metne uygulanır. |
 | Rapor | Yazdırma / PDF olarak kaydetme |
 | Web sitesi | Menü, karşılama bölümü, "Nasıl çalışır?", "Neleri yakalar?", örnek karşılaştırma, sık sorulanlar ve alt bilgi; mobilde açılır menü |
 
