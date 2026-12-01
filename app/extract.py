@@ -67,11 +67,33 @@ def _from_pdf(data: bytes) -> str:
         raise ExtractionError(MSG_PDF_UNREADABLE) from exc
     text = "\n\n".join(pages).strip()
     if len(text) < 20:
-        raise ExtractionError(
-            "Bu PDF taranmış (resim) bir belge gibi görünüyor. Sayfaların fotoğrafını "
-            "JPG/PNG olarak yükleyin ya da metni kopyalayıp yapıştırın."
-        )
+        return _from_scanned_pdf(data)
     return text
+
+
+MAX_PAGES = 10
+
+
+def _from_scanned_pdf(data: bytes) -> str:
+    """Metin içermeyen (taranmış) PDF: sayfalar görüntüye çevrilip yapay zekâ ile okunur."""
+    if not ai_engine.is_enabled():
+        raise ExtractionError(
+            "Bu PDF taranmış (resim) bir belge gibi görünüyor ve şu an fotoğraftan metin okuma kullanılamıyor. "
+            "Metni kopyalayıp yapıştırın ya da sözleşmeyi Word dosyası olarak yükleyin."
+        )
+    import pypdfium2 as pdfium
+
+    try:
+        pdf = pdfium.PdfDocument(data)
+        images = []
+        for i in range(min(len(pdf), MAX_PAGES)):
+            buf = io.BytesIO()
+            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
+            images.append(buf.getvalue())
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Taranmış PDF görüntüye çevrilemedi: %s", exc)
+        raise ExtractionError(MSG_PDF_UNREADABLE) from exc
+    return "\n\n".join(_from_image(img, ".png") for img in images)
 
 
 def _numbering(paragraph):
@@ -136,6 +158,23 @@ def _from_image(data: bytes, ext: str) -> str:
         raise ExtractionError(
             "Fotoğraftaki metin şu an okunamadı. Birkaç dakika sonra tekrar deneyin ya da metni yapıştırın."
         ) from exc
+
+
+def extract_images(files: list[tuple[str, bytes]]) -> str:
+    """Birden fazla sayfa fotoğrafını dosya adına göre sıralayıp okur ve birleştirir."""
+    if len(files) > MAX_PAGES:
+        raise ExtractionError(f"En fazla {MAX_PAGES} sayfa fotoğrafı yükleyebilirsiniz.")
+    if any(_ext(name) not in IMAGE_EXT for name, _ in files):
+        raise ExtractionError("Birden fazla dosya yüklerken yalnızca sayfa fotoğrafları (JPG, PNG, WEBP) seçilebilir.")
+    ordered = sorted(files, key=lambda f: _natural_key(f[0]))
+    return "\n\n".join(_from_image(data, _ext(name)) for name, data in ordered)
+
+
+def _natural_key(name: str):
+    """'sayfa2' < 'sayfa10' olacak şekilde sıralama anahtarı."""
+    import re
+
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name or "")]
 
 
 def extract_text(filename: str, data: bytes) -> str:

@@ -5,7 +5,7 @@
 const state = {
   meta: null,
   source: "file",          // "file" | "paste"
-  file: null,
+  files: [],  // seçilen dosya ya da sayfa fotoğrafları
   typeTouched: false,      // kullanıcı türü kendisi seçtiyse otomatik öneri üzerine yazılmaz
   report: null,
   lastRequest: null,       // "Yeniden incele" / "Tekrar dene" için
@@ -164,17 +164,26 @@ function setSource(src, focus = false) {
   clearFieldErrors();
 }
 
-function setFile(f) {
-  state.file = f || null;
-  $("#dropZone").hidden = !!f;
-  $("#fileRow").hidden = !f;
-  if (f) {
-    $("#fileName").textContent = f.name;
-    $("#fileMeta").textContent = fmtSize(f.size);
-  } else {
-    $("#fileInput").value = "";
-  }
+const IMAGE_RE = /\.(jpe?g|png|webp)$/i;
+const MAX_PAGES = 10;
+// "sayfa2" < "sayfa10": sunucudaki sıralamayla aynı
+const naturalCompare = (a, b) => a.name.localeCompare(b.name, "tr", { numeric: true, sensitivity: "base" });
+
+function setFiles(list) {
+  const files = [...(list || [])].sort(naturalCompare);
+  state.files = files;
+  $("#dropZone").hidden = files.length > 0;
+  $("#fileRow").hidden = !files.length;
   fieldError("file", null);
+  if (!files.length) { $("#fileInput").value = ""; return; }
+  const total = files.reduce((t, f) => t + f.size, 0);
+  if (files.length === 1) {
+    $("#fileName").textContent = files[0].name;
+    $("#fileMeta").textContent = fmtSize(total);
+  } else {
+    $("#fileName").textContent = `${files.length} sayfa fotoğraf`;
+    $("#fileMeta").textContent = `${fmtSize(total)} · Sıra: ${files.map((f) => f.name).join(", ")}`;
+  }
 }
 
 function bindSource() {
@@ -185,13 +194,13 @@ function bindSource() {
   });
 
   const input = $("#fileInput");
-  input.addEventListener("change", () => setFile(input.files[0]));
+  input.addEventListener("change", () => setFiles(input.files));
   $("#fileChange").addEventListener("click", () => input.click());
-  $("#fileRemove").addEventListener("click", () => { setFile(null); input.focus(); });
+  $("#fileRemove").addEventListener("click", () => { setFiles([]); input.focus(); });
   const dz = $("#dropZone");
   ["dragenter", "dragover"].forEach((e) => dz.addEventListener(e, (ev) => { ev.preventDefault(); dz.classList.add("is-over"); }));
   ["dragleave", "drop"].forEach((e) => dz.addEventListener(e, (ev) => { ev.preventDefault(); dz.classList.remove("is-over"); }));
-  dz.addEventListener("drop", (ev) => { if (ev.dataTransfer.files[0]) setFile(ev.dataTransfer.files[0]); });
+  dz.addEventListener("drop", (ev) => { if (ev.dataTransfer.files.length) setFiles(ev.dataTransfer.files); });
 
   const ta = $("#contractText");
   let t = null;
@@ -322,8 +331,12 @@ function buildRequest() {
   const mark = (name, msg, focusEl) => { fieldError(name, msg); firstInvalid = firstInvalid || focusEl; };
 
   if (state.source === "file") {
-    if (!state.file) mark("file", "Bir dosya seçin ya da “Metin yapıştır” sekmesini kullanın.", $("#fileInput"));
-    else if (state.meta && state.file.size > state.meta.max_mb * 1024 * 1024) mark("file", `Dosya ${state.meta.max_mb} MB sınırını aşıyor.`, $("#fileInput"));
+    const files = state.files;
+    const total = files.reduce((t, f) => t + f.size, 0);
+    if (!files.length) mark("file", "Bir dosya seçin ya da “Metin yapıştır” sekmesini kullanın.", $("#fileInput"));
+    else if (files.length > 1 && !files.every((f) => IMAGE_RE.test(f.name))) mark("file", "Birden fazla dosya seçerken yalnızca sayfa fotoğrafları (JPG, PNG, WEBP) seçilebilir.", $("#fileInput"));
+    else if (files.length > MAX_PAGES) mark("file", `En fazla ${MAX_PAGES} sayfa fotoğrafı seçebilirsiniz.`, $("#fileInput"));
+    else if (state.meta && total > state.meta.max_mb * 1024 * 1024) mark("file", `Dosyalar toplam ${state.meta.max_mb} MB sınırını aşıyor.`, $("#fileInput"));
   } else {
     const len = $("#contractText").value.trim().length;
     if (!len) mark("text", "Sözleşme metnini yapıştırın.", $("#contractText"));
@@ -337,14 +350,14 @@ function buildRequest() {
   if (type === "diger" && !note) mark("role", "Bu sözleşmedeki rolünüzü kısaca yazın.", $("#roleNote"));
 
   if (firstInvalid) { firstInvalid.focus(); return null; }
-  return { source: state.source, file: state.file, text: $("#contractText").value.trim(),
+  return { source: state.source, files: state.files, text: $("#contractText").value.trim(),
            params: { sozlesme_turu: type, rol: role, mod: "otomatik", rol_aciklama: note } };
 }
 
 function sendRequest(req) {
   if (req.source === "file") {
     const fd = new FormData();
-    fd.append("dosya", req.file);
+    for (const f of req.files) fd.append("dosya", f);
     for (const [k, v] of Object.entries(req.params)) fd.append(k, v);
     return api("/api/analyze-file", { method: "POST", body: fd });
   }
@@ -364,7 +377,8 @@ async function submitAnalysis(reuse = false) {
   const btn = $("#analyzeBtn");
   btn.disabled = true;
   btn.textContent = req.source === "file" ? "Dosya yükleniyor…" : "İnceleniyor…";
-  $("#loadingTitle").textContent = req.source === "file" ? `“${req.file.name}” inceleniyor` : "Sözleşmeniz inceleniyor";
+  const label = req.files?.length > 1 ? `${req.files.length} sayfa` : req.files?.[0]?.name;
+  $("#loadingTitle").textContent = req.source === "file" ? `“${label}” inceleniyor` : "Sözleşmeniz inceleniyor";
   showView("Loading");
   window.scrollTo({ top: 0 });
   try {
