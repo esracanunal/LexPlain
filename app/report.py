@@ -33,8 +33,10 @@ _TYPE_WORDS = {
 
 
 def detect_contract_type(text: str) -> str:
-    low = tr_lower(text)
-    counts = {t: len(rx.findall(low)) for t, rx in _TYPE_WORDS.items()}
+    from .textutil import fold_tr
+
+    low = fold_tr(tr_lower(text))  # Türkçe karaktersiz yazılmış metinler de tanınsın
+    counts = {t: len(re.findall(fold_tr(rx.pattern), low)) for t, rx in _TYPE_WORDS.items()}
     best = max(counts, key=lambda t: counts[t])
     return best if counts[best] >= 2 else "diger"
 

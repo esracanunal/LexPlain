@@ -8,6 +8,7 @@ import re
 from functools import lru_cache
 
 from .config import BASE_DIR
+from .textutil import fold_tr
 
 DATA_DIR = BASE_DIR / "app" / "data"
 
@@ -35,8 +36,9 @@ def rules() -> list:
     compiled = []
     for rule in _raw_rules()["kurallar"]:
         r = dict(rule)
-        r["_groups"] = [[re.compile(p) for p in group] for group in rule["desenler"]]
-        r["_haric"] = re.compile(rule["haric"]) if rule.get("haric") else None
+        # Kalıplar Türkçe karakterleri sadeleştirilmiş metne uygulanır (bkz. textutil.fold_tr)
+        r["_groups"] = [[re.compile(fold_tr(p)) for p in group] for group in rule["desenler"]]
+        r["_haric"] = re.compile(fold_tr(rule["haric"])) if rule.get("haric") else None
         compiled.append(r)
     return compiled
 
@@ -46,7 +48,7 @@ def missing_checks() -> list:
     checks = []
     for item in _raw_rules()["eksik_kontrolleri"]:
         c = dict(item)
-        c["_kosul"] = re.compile(item["kosul"]) if item.get("kosul") else None
-        c["_aranan"] = re.compile(item["aranan"])
+        c["_kosul"] = re.compile(fold_tr(item["kosul"])) if item.get("kosul") else None
+        c["_aranan"] = re.compile(fold_tr(item["aranan"]))
         checks.append(c)
     return checks
