@@ -29,8 +29,8 @@ def _sentence_around(text: str, pos: int, max_len: int = 260):
     Dönen konum, gösterilen alıntının metinde birebir karşılığıdır; böylece arayüz yalnızca
     doğru bölümü işaretleyebilir.
     """
-    left = max((m.end() for m in _SENT_BOUNDARY.finditer(text, 0, pos)), default=0)
-    m = _SENT_BOUNDARY.search(text, pos)
+    left = max((m.end() for m in _SENT_BOUNDARY.finditer(text, 0, pos) if _is_sentence_end(text, m)), default=0)
+    m = next((x for x in _SENT_BOUNDARY.finditer(text, pos) if _is_sentence_end(text, x)), None)
     right = m.end() if m else len(text)
     # baştaki/sondaki boşlukları konumu bozmadan kırp
     while left < right and text[left].isspace():
@@ -49,12 +49,35 @@ def _sentence_around(text: str, pos: int, max_len: int = 260):
 
 
 _SENTENCE_SPLIT = re.compile(r"[.;!?](?=\s|$)|\n\s*\n")
+# Nokta her zaman cümle sonu değildir: "2. ayın", "vb. tüm", "m. 344", "No. 5"
+_ABBREVIATIONS = {"vb", "vs", "m", "md", "mad", "no", "örn", "bkz", "sn", "dr", "av", "tic", "ltd", "şti", "a.ş", "sok", "cad", "mah", "apt"}
+
+
+def _is_sentence_end(text: str, m) -> bool:
+    if m.group(0) != ".":
+        return True
+    before = re.search(r"([\wçğıöşüÇĞİÖŞÜ.]+)$", text[:m.start()])
+    word = before.group(1).lower().strip(".") if before else ""
+    if word.isdigit() and len(word) <= 2:  # sıra sayısı: "2. ay"
+        nxt = re.match(r"\s*(\S)", text[m.end():])
+        return bool(nxt and nxt.group(1).isupper())
+    if word in _ABBREVIATIONS:
+        return False
+    nxt = re.match(r"\s*(\S)", text[m.end():])
+    # Küçük harfle devam ediyorsa cümle bitmemiştir (orijinal metinde büyük/küçük harf bilgisi kullanılır)
+    return not (nxt and nxt.group(1).isalpha() and nxt.group(1).islower())
 
 
 def _sentence_spans(text: str):
-    """Metni cümlelere böler; (başlangıç, bitiş) konumlarını döndürür."""
+    """Metni cümlelere böler; (başlangıç, bitiş) konumlarını döndürür.
+
+    Büyük/küçük harf ayrımı gerektiği için orijinal metin verilmelidir (tr_lower uzunluğu korur,
+    bu yüzden konumlar küçük harfli metinde de geçerlidir).
+    """
     spans, start = [], 0
     for m in _SENTENCE_SPLIT.finditer(text):
+        if not _is_sentence_end(text, m):
+            continue
         spans.append((start, m.end()))
         start = m.end()
     if start < len(text):
@@ -62,14 +85,14 @@ def _sentence_spans(text: str):
     return spans
 
 
-def _match_rule(rule, low: str):
+def _match_rule(rule, low: str, original: str | None = None):
     """Kuralın bir desen grubundaki TÜM ifadeler AYNI cümlede geçiyorsa o cümledeki konumu döndürür.
 
     Ayrı cümlelerdeki kelimeleri birleştirmek (ör. elektrik faturası cezası + kira) yanlış alarma
     yol açtığı için eşleşme cümle düzeyinde aranır. "haric" ifadesi cümlede geçiyorsa (ör. maddenin
     aslında kullanıcı lehine olduğu "kiracı sorumlu değildir") kural uygulanmaz.
     """
-    for s_start, s_end in _sentence_spans(low):
+    for s_start, s_end in _sentence_spans(original if original is not None else low):
         sentence = low[s_start:s_end]
         if rule.get("_haric") and rule["_haric"].search(sentence):
             continue
@@ -274,7 +297,7 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
                 continue
             if rule.get("tek_sefer") and rule["id"] in fired_once:
                 continue  # yaygın maddeler sözleşme başına bir kez gösterilir
-            pos = _match_rule(rule, low)
+            pos = _match_rule(rule, low, clause.text)
             if pos is not None:
                 findings.append(_finding(rule, clause, pos, role))
                 fired_once.add(rule["id"])

@@ -3,8 +3,10 @@ import re
 from dataclasses import dataclass, asdict
 
 # "MADDE 5", "Madde 5 -", "5.", "5)", "5-" ile başlayan satırlar madde başlangıcı sayılır.
+# Numaradan sonra büyük harf gelmeli: PDF'te satır başına düşen "5. günü" gibi sıra sayıları madde değildir.
 _HEADING = re.compile(
-    r"^[ \t]*(?:(?:MADDE|Madde|madde)[ \t]*\d+(?:\.\d+)?|\d{1,2}(?:\.\d{1,2})?[\.\)\-](?=[ \t]))",
+    r"^[ \t]*(?:(?:MADDE|Madde|madde)[ \t]*\d+(?:\.\d+)?"
+    r"|\d{1,2}(?:\.\d{1,2})?[\.\)\-][ \t]+(?=[A-ZÇĞİÖŞÜ\"“(]))",
     re.MULTILINE,
 )
 _SENTENCE_END = re.compile(r"(?<=[.!?;])\s+(?=[A-ZÇĞİÖŞÜ0-9])")
