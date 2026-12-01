@@ -7,6 +7,7 @@
 import re
 
 from . import knowledge
+from .textutil import fold_tr
 from .report import (
     CONTRACT_TYPES, ROLES, WEAK_ROLES, count_by_risk, extract_dates, risk_label,
     risk_score, sort_findings, suggested_questions,
@@ -276,7 +277,7 @@ def _missing(contract_type: str, low_full: str, role: str) -> list:
                 continue
             out.append({"baslik": c["baslik"], "aciklama": c["aciklama"]})
     for pattern, title, desc in _STRONG_PARTY_MISSING.get(role, []):
-        if not re.search(pattern, low_full):
+        if not re.search(fold_tr(pattern), low_full):
             out.append({"baslik": title, "aciklama": desc})
     return out
 
@@ -297,7 +298,7 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
                 continue
             if rule.get("tek_sefer") and rule["id"] in fired_once:
                 continue  # yaygın maddeler sözleşme başına bir kez gösterilir
-            pos = _match_rule(rule, low, clause.text)
+            pos = _match_rule(rule, fold_tr(low), clause.text)
             if pos is not None:
                 findings.append(_finding(rule, clause, pos, role))
                 fired_once.add(rule["id"])
@@ -308,7 +309,7 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
                 if (f["madde_id"], superseded.get(f["id"].split("-")[0], "")) not in present]
     findings = sort_findings(findings)
 
-    low_full = tr_lower(text)
+    low_full = fold_tr(tr_lower(text))
     missing = _missing(contract_type, low_full, role)
     score = risk_score(findings, missing)
     counts = count_by_risk(findings)
