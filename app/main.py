@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import ai_engine, analyzer, config
-from .extract import ExtractionError, SUPPORTED_EXT, extract_text
+from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text
 from .report import CONTRACT_TYPES, ROLES
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
@@ -89,22 +89,26 @@ def analyze(req: AnalyzeRequest):
 
 @app.post("/api/analyze-file")
 async def analyze_file(
-    dosya: UploadFile = File(...),
+    dosya: list[UploadFile] = File(..., description="Tek dosya ya da birden fazla sayfa fotoğrafı"),
     sozlesme_turu: ContractType = Form("otomatik"),
     rol: Role = Form("otomatik"),
     mod: Mode = Form("otomatik"),
     rol_aciklama: str = Form("", max_length=120),
 ):
-    data = await dosya.read(config.MAX_UPLOAD_BYTES + 1)
-    if len(data) > config.MAX_UPLOAD_BYTES:
-        raise HTTPException(413, f"Dosya çok büyük (en fazla {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB).")
+    files, total = [], 0
+    for upload in dosya:
+        data = await upload.read(config.MAX_UPLOAD_BYTES + 1)
+        total += len(data)
+        if total > config.MAX_UPLOAD_BYTES:
+            raise HTTPException(413, f"Dosya çok büyük (toplam en fazla {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB).")
+        files.append((upload.filename or "", data))
     try:
-        text = extract_text(dosya.filename or "", data)
+        text = extract_text(*files[0]) if len(files) == 1 else extract_images(files)
     except ExtractionError as exc:
         raise HTTPException(422, str(exc)) from exc
     text = _check_text(text)
     result = analyzer.analyze(text, sozlesme_turu, rol, mod, rol_aciklama)
-    result["dosya_adi"] = dosya.filename
+    result["dosya_adi"] = files[0][0] if len(files) == 1 else f"{len(files)} sayfa fotoğraf"
     return result
 
 

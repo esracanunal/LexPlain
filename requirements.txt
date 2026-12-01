@@ -5,6 +5,8 @@ google-genai>=1.30
 anthropic>=0.40
 pypdf>=4.0
 python-docx>=1.1
+pypdfium2>=4.30  # taranmış PDF sayfalarını görüntüye çevirmek için
+pillow>=10.0
 
 # test
 pytest>=8.0
