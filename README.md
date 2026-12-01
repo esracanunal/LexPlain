@@ -158,7 +158,7 @@ Commit mesajlarında `feat:`, `fix:`, `test:`, `docs:`, `chore:` önekleri kulla
 - Mevzuat değişebilir (ör. kira artış sınırları). `legal_refs.json` düzenli olarak güncellenmelidir.
 - Kural tabanlı mod yalnızca bilinen kalıpları yakalar. Yapay zekâ modu daha kapsamlıdır ama yine de
   hata yapabilir. Her bulgu orijinal metinle birlikte gösterilir, böylece kullanıcı kontrol edebilir.
-- İsim ve adres gibi serbest metin kişisel veriler otomatik maskelenmez.
+- Ad-soyad ve adres yalnızca "Kiracı: …", "Adres: …" gibi etiketli alanlarda maskelenir; metin içinde geçen isimler maskelenmez.
 - Geliştirme sürecinde yapay zekâ destekli kodlama araçlarından yardım alınmıştır.
 
 ## Geliştirme fikirleri

@@ -25,7 +25,8 @@ def fold_tr(text: str) -> str:
 _LINE_HEADING = re.compile(
     r"^\s*(?:(?:MADDE|Madde|madde)\s*\d+|\d{1,2}(?:\.\d{1,2})?[.)\-]\s+[A-ZÇĞİÖŞÜ\"“(]|[-•*]\s)"
 )
-_FORM_FIELD = re.compile(r"^[^:]{2,30}:\s*\S")  # "Kiracı: Ayşe Yılmaz" gibi form satırları
+# "Kiracı: Ayşe Yılmaz" gibi form satırları (madde başlıkları hariç)
+_FORM_FIELD = re.compile(r"^(?!\s*(?:MADDE|Madde|madde|\d))[^:\n]{2,30}:\s*\S")
 
 
 def _is_title(line: str) -> bool:
@@ -46,7 +47,7 @@ def join_wrapped_lines(text: str) -> str:
             prev.strip() and line.strip()
             and not _LINE_HEADING.match(line)
             and not _is_title(prev) and not _is_title(line)
-            and not (_FORM_FIELD.match(prev) and _FORM_FIELD.match(line))
+            and not _FORM_FIELD.match(prev)  # "Adres: …" satırından sonraki cümle o alana eklenmez
         )
         if not joinable:
             out.append(line)
