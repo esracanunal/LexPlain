@@ -25,6 +25,28 @@
       "gecerlilik": "gecersiz_olabilir"
     },
     {
+      "id": "depozito_iade_yok",
+      "turler": [
+        "kira"
+      ],
+      "risk": "yuksek",
+      "kategori": "Depozito",
+      "baslik": "Depozitonun hiç iade edilmeyeceği yazılmış",
+      "desenler": [
+        [
+          "depozito|güvence bedeli|teminat",
+          "iade (edilmez|edilmeyecek|yapılmaz|yapılmayacak)|geri (verilmez|ödenmez|verilmeyecek|ödenmeyecek)|yanar"
+        ]
+      ],
+      "haric": "borc|borç|hasar|zarar|mahsup|hâlinde|halinde|takdirde|durumunda|erken|dolmadan|bitmeden|süresinden önce",
+      "sade": "Depozitonun kiracıya hiçbir koşulda geri verilmeyeceği yazılmış.",
+      "neden": "Güvence bedeli kiracının parasıdır; kira borcu veya hasar yoksa geri verilmesi gerekir. Bu hüküm, paranın hiçbir gerekçe olmadan tutulmasına yol açar.",
+      "oneri": "Depozitonun, borç ve hasar yoksa tahliyeden sonra belirli bir sürede iade edileceğini yazdırın.",
+      "alternatif": "Güvence bedeli, kira borcu ve olağan kullanım dışındaki hasarlar mahsup edildikten sonra, kiralananın tesliminden itibaren 30 gün içinde kiracının bildirdiği banka hesabına iade edilir.",
+      "ref": "TBK_342",
+      "gecerlilik": "gecersiz_olabilir"
+    },
+    {
       "id": "kira_artis_tek_tarafli",
       "turler": [
         "kira"
@@ -57,7 +79,7 @@
       "desenler": [
         [
           "kira",
-          "\\d[\\d.,]*\\s*(usd|eur|euro|dolar|avro|sterlin|gbp)\\b|döviz (cinsinden|olarak)|(dolar|euro|avro) (olarak|cinsinden)|kur(u|una|a) (göre|endeksli|bağlı)"
+          "\\d[\\d.,]*\\s*(usd|eur|euro|dolar|avro|sterlin|gbp)\\b|döviz (cinsinden|olarak)|(dolar|euro|avro|sterlin)\\w{0,2} (olarak|cinsinden)|kur(u|una|a) (göre|endeksli|bağlı)"
         ]
       ],
       "haric": "değiştirilemez|çevrilemez|belirlenemez|bağlanamaz",
@@ -148,6 +170,10 @@
       "desenler": [
         [
           "tahliye taahhüd|tahliye taahhüt|tahliye senedi|boş tahliye"
+        ],
+        [
+          "boşalt|tahliye ed",
+          "şimdiden|peşinen|kiraya verenin (istediği|talep ettiği|bildirdiği) (tarih|gün|zaman)"
         ]
       ],
       "haric": "istenmeyecek|istenemez|istenmez|alınmayacak|alınmaz|alınamaz|imzalatılmayacak|imzalatılamaz|verilmeyecek|aranmaz|yoktur|bulunmamaktadır",
@@ -445,7 +471,7 @@
       "baslik": "Taahhüt bozulursa ödeme / indirim iadesi isteniyor",
       "desenler": [
         [
-          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (ay|dönem)(lar)?(ın)? (ücret|bedel)"
+          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (tüm |bütün )?(ay|dönem)(lar)?(ın)? (ücret|bedel)"
         ]
       ],
       "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
@@ -733,7 +759,7 @@
       "baslik": "Yıllık izin hakkı kısıtlanmış",
       "desenler": [
         [
-          "yıllık (ücretli )?izin",
+          "yıllık (ücretli )?izi?n",
           "kullan(dırıl)?maz|kullanılmaz|feragat|vazgeç|ücrete dahil|paraya çevril|ödenerek"
         ]
       ],
