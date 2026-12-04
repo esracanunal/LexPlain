@@ -458,6 +458,11 @@ function verdictFor(r) {
 }
 
 function renderReport(r) {
+  // Yeni bir inceleme açıldığında önceki taslak karşılaştırması temizlenir
+  $("#compareOut").replaceChildren();
+  $("#compareText").value = "";
+  $("#compareError").hidden = true;
+
   // Bağlam satırı
   const ctx = $("#contextLine");
   ctx.replaceChildren();
@@ -696,6 +701,76 @@ function buildNegotiationText() {
   }
   lines.push("Bu değişiklikleri birlikte değerlendirebilirsek sevinirim.", "", "Saygılarımla");
   return lines.join("\n");
+}
+
+/* ================================================================ taslak karşılaştırma */
+const RISK_CHANGE = {
+  giderildi: ["Risk giderildi", "is-good"], azaldi: ["Risk azaldı", "is-good"],
+  artti: ["Risk arttı", "is-bad"], yeni_risk: ["Yeni risk", "is-bad"], ayni: ["Risk aynı", ""],
+};
+const CLAUSE_STATE = { degisti: "Değişti", eklendi: "Eklendi", silindi: "Silindi", degismedi: "Metin aynı" };
+
+async function compareDrafts() {
+  const text = $("#compareText").value.trim();
+  const err = $("#compareError");
+  err.hidden = true;
+  if (text.length < 40) {
+    err.textContent = "Yeni taslağın tamamını yapıştırın.";
+    err.hidden = false;
+    $("#compareText").focus();
+    return;
+  }
+  const btn = $("#compareBtn");
+  btn.disabled = true;
+  const out = $("#compareOut");
+  out.replaceChildren(el("p", { class: "lx-muted", text: "Taslaklar karşılaştırılıyor…" }));
+  try {
+    const r = state.report;
+    const c = await api("/api/compare", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eski_metin: r.metin, yeni_metin: text, sozlesme_turu: r.sozlesme_turu, rol: r.rol }),
+    });
+    renderComparison(c);
+  } catch (e) {
+    out.replaceChildren();
+    err.textContent = e.message;
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderComparison(c) {
+  const out = $("#compareOut");
+  out.replaceChildren();
+  const o = c.ozet;
+  if (!c.degisiklikler.length) {
+    out.append(el("p", { class: "lx-compare-summary", text: "İki taslak arasında anlamlı bir fark bulunamadı." }));
+    return;
+  }
+  const parts = [];
+  if (o.giderilen) parts.push(`${o.giderilen} risk giderildi`);
+  if (o.azalan) parts.push(`${o.azalan} risk azaldı`);
+  if (o.artan) parts.push(`${o.artan} risk arttı`);
+  if (o.yeni_risk) parts.push(`${o.yeni_risk} yeni risk eklendi`);
+  out.append(el("p", { class: "lx-compare-summary" },
+    el("b", { text: `Risk puanı ${c.eski_puan} → ${c.yeni_puan}. ` }),
+    `${o.degisen_madde} madde farklı.${parts.length ? " " + parts.join(", ") + "." : ""}`));
+  for (const ch of c.degisiklikler) {
+    const [riskText, riskCls] = RISK_CHANGE[ch.risk_degisimi];
+    const body = ch.fark
+      ? el("p", { class: "lx-compare-text" }, ch.fark.map((seg) =>
+          seg.tip === "eklendi" ? el("ins", { text: seg.metin + " " })
+          : seg.tip === "silindi" ? el("del", { text: seg.metin + " " })
+          : seg.metin + " "))
+      : el("p", { class: "lx-compare-text" }, ch.durum === "silindi" ? el("del", { text: ch.metin }) : el("ins", { text: ch.metin }));
+    out.append(el("div", { class: "lx-compare-item" },
+      el("h3", {}, el("span", { text: ch.baslik }),
+        el("span", { class: "lx-compare-tag", text: CLAUSE_STATE[ch.durum] }),
+        ch.risk_degisimi !== "ayni" ? el("span", { class: `lx-compare-tag ${riskCls}`, text: riskText }) : null),
+      ch.risk_basligi ? el("p", { class: "lx-muted", text: `${ch.risk_degisimi === "giderildi" ? "Giderilen" : "Risk"}: ${ch.risk_basligi}` }) : null,
+      body));
+  }
 }
 
 /* ---------- PDF ---------- */
@@ -944,6 +1019,7 @@ function bindResults() {
     $("#formTitle").focus({ preventScroll: true });
   });
   $("#chatForm").addEventListener("submit", sendQuestion);
+  $("#compareBtn").addEventListener("click", compareDrafts);
 }
 
 document.addEventListener("DOMContentLoaded", init);

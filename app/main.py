@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from . import ai_engine, analyzer, config
 from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text
 from .report import CONTRACT_TYPES, ROLES
+from . import compare
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
 
@@ -110,6 +111,19 @@ async def analyze_file(
     result = analyzer.analyze(text, sozlesme_turu, rol, mod, rol_aciklama)
     result["dosya_adi"] = files[0][0] if len(files) == 1 else f"{len(files)} sayfa fotoğraf"
     return result
+
+
+class CompareRequest(BaseModel):
+    eski_metin: str = Field(..., description="İlk taslak")
+    yeni_metin: str = Field(..., description="Düzeltilmiş taslak")
+    sozlesme_turu: ContractType = "otomatik"
+    rol: Role = "otomatik"
+
+
+@app.post("/api/compare")
+def compare_drafts(req: CompareRequest):
+    """İki taslağı karşılaştırır: değişen/eklenen/silinen maddeler ve risk değişimi."""
+    return compare.compare(_check_text(req.eski_metin), _check_text(req.yeni_metin), req.sozlesme_turu, req.rol)
 
 
 @app.post("/api/ask")

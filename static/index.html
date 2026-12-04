@@ -374,6 +374,18 @@
           </form>
         </section>
 
+        <section class="lx-tool" aria-labelledby="compareTitle">
+          <h2 id="compareTitle" class="lx-h3">Yeni taslağı karşılaştır</h2>
+          <p class="lx-muted">Karşı taraf düzeltilmiş bir taslak gönderdiyse buraya yapıştırın. Hangi maddelerin değiştiğini ve risklerin azalıp azalmadığını görün.</p>
+          <label for="compareText" class="lx-label">Yeni taslağın metni</label>
+          <textarea id="compareText" class="lx-textarea" rows="6" aria-describedby="compareError" placeholder="Yeni taslağın tamamını yapıştırın."></textarea>
+          <p id="compareError" class="lx-field-error" hidden></p>
+          <div class="lx-compare-actions">
+            <button type="button" id="compareBtn" class="lx-btn lx-btn-secondary"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Karşılaştır</button>
+          </div>
+          <div id="compareOut" class="lx-compare" aria-live="polite"></div>
+        </section>
+
         <section class="lx-tool" aria-labelledby="datesTitle">
           <div class="lx-row-between lx-align-start">
             <div>
