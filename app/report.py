@@ -2,7 +2,7 @@
 import re
 from datetime import date, timedelta
 
-from .textutil import tr_lower
+from .textutil import parse_tr_number, tr_lower
 
 CONTRACT_TYPES = {
     "kira": "Kira sözleşmesi",
@@ -87,13 +87,59 @@ def sort_findings(findings: list) -> list:
 
 
 # ---------- Tarih ve süre çıkarımı ----------
-_DATE = re.compile(r"(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)")
-_DURATION = re.compile(r"(?<!\d)(\d{1,2})\s*(?:\(\s*[a-zçğıöşü ]+\s*\)\s*)?(yıl|sene|ay)(?:lık)?\b")
-_START_CTX = re.compile(r"başla|itibaren|yürürlü")
-_END_CTX = re.compile(r"bitiş|sona er|bitecek|son bulur|kadar")
+_MONTHS = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
+           "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+_DATE_PATTERNS = [
+    # 01.09.2026, 1/9/2026, 01-09-2026
+    (re.compile(r"(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)"), lambda m: (m[3], m[2], m[1])),
+    # 2026-09-01 (ISO)
+    (re.compile(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)"), lambda m: (m[1], m[2], m[3])),
+    # 1 Eylül 2026
+    (re.compile(r"(?<!\d)(\d{1,2})\s+(" + "|".join(_MONTHS) + r")\s+(\d{4})(?!\d)"),
+     lambda m: (m[3], _MONTHS[m[2]], m[1])),
+]
+# Tarihten SONRA gelen ifade (en güvenilir ipucu): "... tarihinden itibaren", "... tarihine kadar"
+_START_AFTER = re.compile(r"^\W{0,3}(tarihi(nden|nde)?\s+)?(itibaren|başla|yürürlüğe)")
+_END_AFTER = re.compile(r"^\W{0,3}(tarihi(ne|nde)?\s+)?(kadar|sona er|son bul|bit)")
+# Tarihten ÖNCE gelen ifade: "başlangıç tarihi: ...", "bitiş tarihi ..."
+_START_BEFORE = re.compile(r"(başlangı[çc]ı?|başlama|yürürlük)( tarihi)?\W*$")
+_END_BEFORE = re.compile(r"(bitişi?|sona erme|son bulma|bitimi?)( tarihi)?\W*$")
+
+_DUR_NUM = r"(?P<num>\d{1,2}|yirmi dört|on sekiz|on iki|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"
+_DUR_UNIT = r"\s*(?:\(\s*[a-zçğıöşü ]+\s*\)\s*)?(?P<unit>yıl|sene|ay)(?:lık|dır|dir|dur|lıktır)?\b"
+# Yalnızca sözleşmenin kendi süresini anlatan cümleler: "kira süresi 1 yıl", "1 yıllık kira sözleşmesi"
+_DURATION = [
+    re.compile(r"(kira|sözleşme(nin)?|abonelik|taahhüt|kiralama|hizmet)\s+(süresi|müddeti)[^.;]{0,30}?(?<![\wçğıöşü])"
+               + _DUR_NUM + _DUR_UNIT),
+    # "1 yıllık kira sözleşmesi", "12 ay süreli abonelik" (ama "bir aylık kira karşılığı" süre değildir)
+    re.compile(r"(?<![\wçğıöşü])" + _DUR_NUM + _DUR_UNIT
+               + r"\s+(süreli\b|((kira|abonelik|hizmet)\s+)?sözleşme)"),
+]
+_NOT_DURATION = re.compile(r"deneme|bildirim|ihbar|önceden|içinde|uzar")
+
+
+def _valid(year, month, day):
+    try:
+        y, m, d = int(year), int(month), int(day)
+        if not 1900 <= y <= 2100:  # 9999 gibi uç yıllar hesaplamayı taşırır
+            return None
+        return date(y, m, d)
+    except (TypeError, ValueError):
+        return None
+
+
+def _find_dates(low: str):
+    found = []
+    for rx, parts in _DATE_PATTERNS:
+        for m in rx.finditer(low):
+            d = _valid(*parts(m))
+            if d:
+                found.append((m.start(), m.end(), d))
+    return sorted(found)
 
 
 def _add_months(d: date, months: int) -> date:
+    """d tarihine ay ekler; hedef ayda o gün yoksa ayın son günü döner (31 Ocak + 1 ay = 28/29 Şubat)."""
     y, m = divmod(d.month - 1 + months, 12)
     year, month = d.year + y, m + 1
     for day in (d.day, 30, 29, 28):
@@ -104,49 +150,68 @@ def _add_months(d: date, months: int) -> date:
     return date(year, month, 28)
 
 
-def extract_dates(text: str, contract_type: str) -> list:
+def _end_from_duration(start: date, months: int) -> date:
+    """Başlangıç + süre: aynı rakamlı günün bir gün öncesi; ay sonuna kırpıldıysa o günün kendisi."""
+    target = _add_months(start, months)
+    return target if target.day != start.day else target - timedelta(days=1)
+
+
+def _duration_months(low: str):
+    for rx in _DURATION:
+        for m in rx.finditer(low):
+            sentence_start = max(low.rfind(".", 0, m.start()), low.rfind(";", 0, m.start())) + 1
+            if _NOT_DURATION.search(low[sentence_start:m.end()]):
+                continue
+            num, unit = m.group("num"), m.group("unit")
+            n = parse_tr_number(num)
+            if n:
+                return n * 12 if unit in ("yıl", "sene") else n, f"{num} {unit}"
+    return None, None
+
+
+def extract_dates(text: str, contract_type: str, today: date | None = None) -> list:
     """Sözleşmedeki tarihleri ve süreyi bulup kritik hatırlatma tarihlerini hesaplar."""
     low = tr_lower(text)
+    today = today or date.today()
     items, start, end = [], None, None
 
-    for m in _DATE.finditer(low):
-        try:
-            d = date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-        except ValueError:
-            continue
-        ctx = low[max(0, m.start() - 70): m.start()]
-        if _START_CTX.search(ctx) or "başlangıç" in ctx:
+    for s_pos, e_pos, d in _find_dates(low):
+        after = low[e_pos:e_pos + 40]
+        before = low[max(0, s_pos - 70):s_pos]
+        if _START_AFTER.search(after) or (not _END_AFTER.search(after) and _START_BEFORE.search(before)):
             start = start or d
             kind = "Başlangıç tarihi"
-        elif _END_CTX.search(ctx) or "bitiş" in ctx:
+        elif _END_AFTER.search(after) or _END_BEFORE.search(before):
             end = end or d
             kind = "Bitiş tarihi"
         else:
             kind = "Sözleşmede geçen tarih"
         items.append({"aciklama": kind, "tarih": d.isoformat(), "kaynak": "metin"})
 
-    duration_months = None
-    for m in _DURATION.finditer(low):
-        ctx = low[max(0, m.start() - 60): m.end() + 30]
-        if "süre" in ctx or "müddet" in ctx or "taahhüt" in ctx:
-            n = int(m.group(1))
-            duration_months = n * 12 if m.group(2) in ("yıl", "sene") else n
-            items.append({"aciklama": f"Sözleşme süresi: {m.group(1)} {m.group(2)}", "tarih": None, "kaynak": "metin"})
-            break
+    duration_months, duration_text = _duration_months(low)
+    if duration_months:
+        items.append({"aciklama": f"Sözleşme süresi: {duration_text}", "tarih": None, "kaynak": "metin"})
 
     if start and not end and duration_months:
-        end = _add_months(start, duration_months) - timedelta(days=1)
+        end = _end_from_duration(start, int(duration_months))
         items.append({"aciklama": "Hesaplanan bitiş tarihi", "tarih": end.isoformat(), "kaynak": "hesap"})
 
-    if end and contract_type in ("kira", "hizmet"):
-        if contract_type == "kira":
+    if end and contract_type == "kira":
+        notice = end - timedelta(days=15)
+        note = ""
+        # Konut kirası her yıl kendiliğinden uzar (TBK m. 347): geçmiş tarihi bir sonraki döneme taşı.
+        while notice < today and notice.year < 2100:
+            end = _add_months(end, 12)
             notice = end - timedelta(days=15)
-            items.append({
-                "aciklama": "Kiracı için son bildirim günü: çıkmak istiyorsanız bu tarihe kadar yazılı bildirim yapın, aksi hâlde sözleşme 1 yıl uzar (TBK m. 347).",
-                "tarih": notice.isoformat(), "kaynak": "hesap", "hatirlatma": True,
-            })
-        else:
-            notice = end - timedelta(days=30)
+            note = " Sözleşme kendiliğinden uzadığı için bir sonraki dönemin tarihi gösteriliyor."
+        items.append({
+            "aciklama": "Kiracı için son bildirim günü: çıkmak istiyorsanız bu tarihe kadar yazılı bildirim yapın, "
+                        "aksi hâlde sözleşme 1 yıl uzar (TBK m. 347)." + note,
+            "tarih": notice.isoformat(), "kaynak": "hesap", "hatirlatma": True,
+        })
+    elif end and contract_type == "hizmet":
+        notice = end - timedelta(days=30)
+        if notice >= today:
             items.append({
                 "aciklama": "Yenileme öncesi kontrol: otomatik yenilemeyi istemiyorsanız iptal talebini bu tarih civarında iletin.",
                 "tarih": notice.isoformat(), "kaynak": "hesap", "hatirlatma": True,

@@ -456,6 +456,16 @@ def _clauses_block(clauses) -> str:
         for c in clauses)
 
 
+def _valid_iso_date(value: str) -> bool:
+    """'2026-02-28' gibi gerçek bir takvim tarihi mi? ('2026-02-30' geçersiz.)"""
+    from datetime import date
+
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or "")) and date.fromisoformat(value) is not None
+    except ValueError:
+        return False
+
+
 def _locate_quote(text: str, quote: str):
     """Alıntının metindeki (başlangıç, bitiş) konumunu döndürür; bulunamazsa None.
 
@@ -535,7 +545,7 @@ def analyze(clauses, contract_type: str, role: str, role_note: str = "") -> dict
             continue
         t = (d.get("tarih") or "").strip()
         dates.append({"aciklama": d.get("aciklama", ""),
-                      "tarih": t if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t) else None, "kaynak": "ai"})
+                      "tarih": t if _valid_iso_date(t) else None, "kaynak": "ai"})
 
     return {
         "sozlesme_turu": data.get("sozlesme_turu") if data.get("sozlesme_turu") in CONTRACT_TYPES else contract_type,
