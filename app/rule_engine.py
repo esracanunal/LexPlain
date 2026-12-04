@@ -299,7 +299,7 @@ _STRONG_PARTY_MISSING = {
          "Müşteri verilerini işliyorsanız aydınlatma metni ve gerekiyorsa ayrı açık rıza almalısınız."),
     ],
     "isveren": [
-        ("gizli|sır", "Gizlilik maddesi yok",
+        ("gizli|\\bsır(lar)?(ı|ın|ları|larını)?\\b", "Gizlilik maddesi yok",
          "Çalışanın ticari sırları ve müşteri bilgilerini koruma yükümlülüğü yazılmamış."),
         ("kişisel veri|kvkk|aydınlatma", "KVKK aydınlatma metni yok",
          "Çalışan verilerini işlediğiniz için aydınlatma metni vermeniz gerekir."),

@@ -376,6 +376,7 @@
           "otomatik(man)?( olarak)? (yenilen|uzar|devam)|kendiliğinden (yenilen|uzar)|aynı şartlarla (yenilen|uzar)"
         ]
       ],
+      "haric": "yenilenmez|yenilenmeyecek|uzamaz|uzamayacak|devam etmez",
       "sade": "Süre bitince siz iptal etmezseniz sözleşme kendiliğinden yeni bir dönem için uzuyor ve ücret çekilmeye devam ediyor.",
       "neden": "Bildirim tarihini kaçırırsanız istemediğiniz bir dönem için ödeme yapmak zorunda kalabilirsiniz.",
       "oneri": "Yenileme tarihini takviminize ekleyin; yenilemeden önce size hatırlatma yapılmasını isteyin.",
@@ -401,6 +402,7 @@
           "(ücret|fiyat|tarife)(ler)?(de|i|ı)? (değiştirme|değişiklik yapma|güncelleme) hakkı"
         ]
       ],
+      "haric": "değiştiremez|değiştirilemez|artıramaz|artırılamaz|güncelleyemez|yapamaz|yapılamaz|karşılıklı",
       "sade": "Firma, siz imzaladıktan sonra fiyatı veya kuralları kendi başına değiştirebileceğini yazmış.",
       "neden": "Tüketiciyle müzakere edilmeden konan ve tek tarafa üstünlük veren şartlar 'haksız şart' sayılabilir ve geçersizdir.",
       "oneri": "Değişikliklerin önceden bildirileceğini ve kabul etmezseniz cezasız fesih hakkınızın olduğunu yazdırın.",
@@ -446,6 +448,7 @@
           "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (ay|dönem)(lar)?(ın)? (ücret|bedel)"
         ]
       ],
+      "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
       "sade": "Taahhüt süresi dolmadan iptal ederseniz, aldığınız indirimleri veya kalan ayların ücretini ödemeniz gerekebilir.",
       "neden": "Bu bedel çoğu zaman yasaldır ancak alınan indirim tutarını aşamaz; tutarın nasıl hesaplanacağı açık olmalıdır.",
       "oneri": "İptal halinde ödenecek tutarın ay ay tablosunu isteyin.",
@@ -487,9 +490,11 @@
       "desenler": [
         [
           "(üçüncü|3\\.) (kişi|taraf|şahıs)(lar)?|iş ortak|yurt ?dışı|pazarlama",
-          "paylaş|aktar|kullan|işlen"
+          "paylaş|aktar|kullan|işlen",
+          "veri|bilgi"
         ]
       ],
+      "haric": "paylaşılmaz|paylaşılmayacak|paylaşılamaz|paylaşmaz|aktarılmaz|aktarılmayacak|aktarılamaz|aktarmaz",
       "sade": "Kimlik, iletişim gibi bilgilerinizin başka şirketlerle paylaşılabileceği veya reklam için kullanılabileceği yazıyor.",
       "neden": "Açık rıza belirli bir konuya ilişkin ve özgür iradeyle verilmiş olmalıdır. Sözleşmeye gömülü genel rıza maddeleri tartışmalıdır.",
       "oneri": "Pazarlama ve yurt dışı aktarım için ayrı onay kutusu isteyin; istemiyorsanız onay vermeyin.",
@@ -512,6 +517,7 @@
           "fes|iptal|sona erdir"
         ]
       ],
+      "haric": "e-posta|uygulama|internet|online|çevrim ?içi|telefon",
       "sade": "Aboneliği iptal etmek için noter, şahsen başvuru gibi zahmetli yollar şart koşulmuş.",
       "neden": "Abonelik sözleşmelerinde fesih, en az sözleşmenin kurulduğu kadar kolay bir yöntemle yapılabilmelidir.",
       "oneri": "Online/çağrı merkezi üzerinden iptal imkânını yazdırın; iptal talebinizi yazılı (e-posta, KEP) delillendirin.",
@@ -623,6 +629,7 @@
           "ücret(e|in)? (dahil|içinde|kapsamında)|ayrıca (ücret )?ödenmez|ücret ödenmeyece|karşılığı ödenmez"
         ]
       ],
+      "haric": "dahil değil|ayrıca ödenir|ayrıca ödenecek|%\\s?50|yüzde elli|zamlı",
       "sade": "Mesai dışında çalışsanız bile bunun için ayrıca para ödenmeyeceği, maaşınızın içinde sayıldığı yazıyor.",
       "neden": "Haftalık 45 saati aşan çalışma için en az yüzde elli zamlı ücret ödenmesi gerekir. Mahkemeler 'ücrete dahil' maddesini yalnızca yıllık 270 saate kadar ve ücret buna uygunsa kabul edebilir; sınırsız fazla mesai ücretsiz yaptırılamaz.",
       "oneri": "Fazla mesainin nasıl ödeneceğini (yüzde elli zamlı ya da serbest zaman) yazdırın ve çalıştığınız saatleri kaydedin.",
@@ -664,6 +671,7 @@
           "işçi|çalışan|personel"
         ]
       ],
+      "haric": "ödemeyecek|ödemez|istenemez|istenmeyecek|fesheden taraf|taraflardan (biri|hangisi)|karşılıklı|her iki taraf|diğer tarafa|diğerine",
       "sade": "Sözleşmeyi bozarsanız ya da erken ayrılırsanız size ceza ödetileceği yazıyor; işveren için benzer bir ceza yok.",
       "neden": "Hizmet sözleşmelerinde yalnızca işçi aleyhine konan ceza koşulu geçersizdir. Karşılıklı olsa bile işçinin yükü işverenden ağır olamaz. Rekabet yasağına bağlanan ceza bu kuralın istisnasıdır.",
       "oneri": "Cezanın karşılıklı ve eşit olmasını isteyin ya da maddenin çıkarılmasını talep edin.",
@@ -686,6 +694,7 @@
           "iade|geri öde|tazmin|karşıla"
         ]
       ],
+      "haric": "işveren (tarafından )?(karşılan|öden|üstlen)|işverene ait|işçiden (geri )?(istenmez|talep edilmez)",
       "sade": "Size verilen eğitimin masrafını, belirli bir süre dolmadan işten ayrılırsanız geri ödemeniz isteniyor.",
       "neden": "Bu tür madde geçerli olabilir, ancak yalnızca gerçekten yapılan ve belgelenen giderle sınırlı olmalı, çalıştığınız süreye göre azalmalıdır. Sabit ve yüksek bir tutar ceza niteliği taşıyabilir.",
       "oneri": "Tutarın belgelenmiş gerçek gider olmasını ve çalıştığınız her ay için oransal olarak azalmasını yazdırın.",
@@ -706,6 +715,7 @@
           "(ücret|maaş)(ın|ından|tan|ten|ından)? (kes|kesinti)|(ücret|maaş)tan (kes|düş)|kesinti yap"
         ]
       ],
+      "haric": "hiçbir kesinti|kesinti yapma(z|yacak)|kesinti yapılamaz|kesinti yapılmaz|kanuni kesinti|yasal kesinti",
       "sade": "Belirli durumlarda maaşınızdan para kesilebileceği yazıyor.",
       "neden": "Ücret kesme cezası yalnızca sözleşmede açıkça yazılı sebeplerle verilebilir ve bir ayda iki günlük ücreti aşamaz. 'İşverenin uygun göreceği hâllerde' gibi belirsiz ifadeler kabul edilmez.",
       "oneri": "Kesinti sebeplerinin tek tek yazılmasını ve ayda iki günlük ücret sınırının belirtilmesini isteyin.",
@@ -748,6 +758,7 @@
           "feragat|vazgeç|talep (etmeye|edemez|etmeyece)|ödenmeyece|ödenmez|hakkı (yoktur|olmayacak)"
         ]
       ],
+      "haric": "feragat edemez|vazgeçemez|kanunda sayılan|kanuni (hal|şart|sebep)|1475|istifa (ederse|etmesi hâlinde|etmesi halinde)",
       "sade": "İşten ayrıldığınızda kıdem tazminatı istemeyeceğinizi şimdiden kabul ettiğiniz yazıyor.",
       "neden": "Kıdem tazminatı hakkı kanundan doğar; işe girerken imzalanan bir maddeyle önceden ortadan kaldırılamaz.",
       "oneri": "Bu maddeyi imzalamayın ya da çıkarılmasını isteyin.",
@@ -769,6 +780,7 @@
           "işveren|şirket|uygun gör|dilediği|gerekli gör|kabul eder"
         ]
       ],
+      "haric": "değiştiremez|değiştirilemez|onayı olmadan|rızası olmadan|onayı alınmadan|yazılı onay(ı)? ile|muvafakat(i)? ile|uyum içinde|iş birliği|koordinasyon",
       "sade": "Şirketin sizi başka bir şehre, şubeye ya da göreve kendi kararıyla gönderebileceği, sizin bunu şimdiden kabul ettiğiniz yazıyor.",
       "neden": "Çalışma koşullarında esaslı değişiklik ancak yazılı bildirimle yapılabilir ve kabul etmediğiniz değişiklik sizi bağlamaz. Ancak sözleşmede açık bir 'nakil' maddesi varsa ileride buna dayanılabilir.",
       "oneri": "Naklin hangi şehirlerle sınırlı olduğunu, masrafların kimde olduğunu ve önceden ne kadar süre bildirileceğini yazdırın.",
