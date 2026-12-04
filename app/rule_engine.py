@@ -13,14 +13,22 @@ from .report import (
     risk_score, sort_findings, suggested_questions,
 )
 from .splitter import Clause
-from .textutil import parse_tr_number, tr_lower
+from .textutil import WORD_NUMBER_PATTERN, format_tr_number, parse_tl_amount, parse_tr_number, tr_lower
 
 _SENT_BOUNDARY = re.compile(r"[.;:!?\n]")
-_NUM = r"(\d+|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)"
+# Sayı tek başına bir kelime olmalı: "son" içindeki "on", "1,5" içindeki "5" sayı sayılmaz.
+_NUM = r"(?<![\wçğıöşü,])(\d+(?:,\d+)?|" + WORD_NUMBER_PATTERN + r")(?![\wçğıöşü]|,\d)"
 _DEPOSIT_MONTHS = [
-    re.compile(r"(depozito|güvence bedeli|teminat)[^.;]{0,90}?" + _NUM + r"\s*(?:\(\s*[\wçğıöşü]+\s*\)\s*)?aylık"),
-    re.compile(_NUM + r"\s*(?:\(\s*[\wçğıöşü]+\s*\)\s*)?aylık kira[^.;]{0,40}?(depozito|güvence|teminat)"),
+    re.compile(r"(depozito|güvence bedeli|teminat)[^.;]{0,90}?" + _NUM
+               + r"\s*(?:\(\s*[\wçğıöşü]+\s*\)\s*)?ay(?:lık)? kira"),
+    re.compile(_NUM + r"\s*(?:\(\s*[\wçğıöşü]+\s*\)\s*)?ay(?:lık)? kira[^.;]{0,40}?(depozito|güvence|teminat)"),
 ]
+# "depozito alınmaz" gibi depozito olmadığını söyleyen ifadeler
+_NO_DEPOSIT = re.compile(r"(depozito|güvence bedeli|teminat)[^.;]{0,20}(alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur|bulunmamaktadır)")
+_TL = r"(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*(?:tl|₺|türk lirası)"
+_RENT_AMOUNT = re.compile(r"aylık kira(?: bedeli)?(?: tutarı)?\s*:?\s*" + _TL)
+_DEPOSIT_AMOUNT = re.compile(r"(depozito|güvence bedeli|teminat)[^;]{0,60}?" + _TL)
+_LATE_FEE = re.compile(r"gecikme|geç öde|temerrüt|faiz")
 _PERCENT_INCREASE = re.compile(r"(%\s?\d+|yüzde\s?\d+)[^.;]{0,60}(artış|artırıl|\bzam\b|zamm)|(artış|artırıl|\bzam\b|zamm)[^.;]{0,60}(%\s?\d+|yüzde\s?\d+)")
 
 
@@ -147,14 +155,18 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
 _PAREN = r"\s*(?:\(\s*[\wçğıöşü]+\s*\)\s*)?"
 # Sayı, anahtar kelimeden önce de sonra da gelebilir ("4 aylık deneme süresi" / "deneme süresi 4 aydır")
 _PROBATION = [
-    re.compile(r"deneme (?:süresi|kaydı|dönemi)[^.;]{0,60}?" + _NUM + _PAREN + r"(ay|hafta)"),
-    re.compile(_NUM + _PAREN + r"(ay|hafta)\w*[^.;]{0,25}?deneme"),
+    re.compile(r"deneme (?:süresi|kaydı|dönemi)[^.;]{0,60}?" + _NUM + _PAREN + r"(ay|hafta|gün)"),
+    re.compile(_NUM + _PAREN + r"(ay|hafta|gün)\w*[^.;]{0,25}?deneme"),
 ]
+_UNIT_MONTHS = {"ay": 1, "hafta": 1 / 4.3, "gün": 1 / 30}
 _NONCOMPETE_YEARS = [
     re.compile(r"(?:rekabet|rakip)[^.;]{0,120}?" + _NUM + _PAREN + r"(yıl|sene)"),
     re.compile(_NUM + _PAREN + r"(yıl|sene)\w*[^.;]{0,140}?(?:rekabet|rakip)"),
 ]
 _WEEKLY_HOURS = re.compile(r"haftalık[^.;]{0,30}?(\d{2})\s*saat|haftada[^.;]{0,20}?(\d{2})\s*saat")
+# "Haftada 6 gün, günde 11 saat" gibi gün × saat yazımı
+_DAYS_PER_WEEK = re.compile(r"haftada[^.;]{0,15}?" + _NUM + r"\s*gün")
+_HOURS_PER_DAY = re.compile(r"(?:günde|günlük)[^.;]{0,15}?" + _NUM + r"\s*saat")
 
 
 def _first_number(m):
@@ -166,12 +178,14 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
     m = next((x for x in (rx.search(low) for rx in _PROBATION) if x), None)
     if m:
         n = _first_number(m)
-        months = n if m.group(m.lastindex) == "ay" else (n or 0) / 4.3
+        unit = m.group(m.lastindex)
+        months = (n or 0) * _UNIT_MONTHS[unit]
         if n and months > 2:
+            shown = f"{format_tr_number(n)} {unit}"
             out.append(_finding({
                 "id": "deneme_suresi_uzun", "risk": "yuksek", "kategori": "Deneme süresi",
-                "baslik": f"Deneme süresi yasal sınırın üstünde ({n} {m.group(m.lastindex)})",
-                "sade": f"Deneme süreniz {n} {m.group(m.lastindex)} olarak yazılmış. Bu sürede işveren sizi tazminatsız ve haber vermeden çıkarabilir.",
+                "baslik": f"Deneme süresi yasal sınırın üstünde ({shown})",
+                "sade": f"Deneme süreniz {shown} olarak yazılmış. Bu sürede işveren sizi tazminatsız ve haber vermeden çıkarabilir.",
                 "neden": "Deneme süresi en çok iki ay olabilir (yalnızca toplu iş sözleşmesiyle dört aya kadar). Fazlası geçersizdir; iki ay dolunca deneme süresi biter.",
                 "oneri": "Deneme süresinin en fazla 2 ay olarak düzeltilmesini isteyin.",
                 "alternatif": "İş sözleşmesinde 2 (iki) aylık deneme süresi uygulanır.",
@@ -183,15 +197,21 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
         if n and n > 2:
             out.append(_finding({
                 "id": "rekabet_suresi_uzun", "risk": "yuksek", "kategori": "Rekabet yasağı",
-                "baslik": f"Rekabet yasağı {n} yıl: kural olarak sınır 2 yıl",
-                "sade": f"İşten ayrıldıktan sonra {n} yıl boyunca rakip işlerde çalışamayacağınız yazıyor.",
+                "baslik": f"Rekabet yasağı {format_tr_number(n)} yıl: kural olarak sınır 2 yıl",
+                "sade": f"İşten ayrıldıktan sonra {format_tr_number(n)} yıl boyunca rakip işlerde çalışamayacağınız yazıyor.",
                 "neden": "Rekabet yasağının süresi özel durumlar dışında iki yılı aşamaz; hâkim aşırı yasağı daraltabilir.",
                 "oneri": "Süreyi en fazla 1-2 yıla indirin; şehir ve iş alanını da sınırlayın.",
                 "alternatif": None, "ref": "TBK_445", "gecerlilik": "gecersiz_olabilir",
             }, clause, m.start(), role))
-    m = _WEEKLY_HOURS.search(low)
+    days, hours = _DAYS_PER_WEEK.search(low), _HOURS_PER_DAY.search(low)
+    if days and hours:
+        m = days
+        n = (parse_tr_number(days.group(1)) or 0) * (parse_tr_number(hours.group(1)) or 0)
+    else:
+        m = _WEEKLY_HOURS.search(low)
+        n = _first_number(m) if m else None
     if m:
-        n = _first_number(m)
+        n = int(n) if n else n
         if n and n > 45:
             out.append(_finding({
                 "id": "haftalik_saat", "risk": "orta", "kategori": "Fazla mesai",
@@ -204,18 +224,41 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
     return out
 
 
-def _custom_checks(contract_type: str, clause: Clause, low: str, role: str) -> list:
+def _deposit_months(low: str, rent):
+    """Depozitonun kaç aylık kiraya denk geldiğini döndürür: (ay, eşleşme) ya da (None, None)."""
+    if _NO_DEPOSIT.search(low):
+        return None, None
+    for rx in _DEPOSIT_MONTHS:
+        m = rx.search(low)
+        if not m or "peşin" in m.group(0):
+            continue
+        months = next((parse_tr_number(g) for g in m.groups() if parse_tr_number(g or "") is not None), None)
+        if months:
+            return months, m
+    m = _DEPOSIT_AMOUNT.search(low)
+    if m and rent:
+        amount = parse_tl_amount(m.group(2))
+        if amount:
+            return round(amount / rent, 1), m
+    return None, None
+
+
+def find_rent(low_full: str):
+    """Sözleşmedeki aylık kira tutarı (TL) ya da None."""
+    m = _RENT_AMOUNT.search(low_full)
+    return parse_tl_amount(m.group(1)) if m else None
+
+
+def _custom_checks(contract_type: str, clause: Clause, low: str, role: str, rent=None) -> list:
     out = []
     if contract_type == "is":
         return _employment_checks(clause, low, role)
     if contract_type != "kira":
         return out
-    for rx in _DEPOSIT_MONTHS:
-        m = rx.search(low)
-        if not m:
-            continue
-        months = next((parse_tr_number(g) for g in m.groups() if parse_tr_number(g or "") is not None), None)
-        if months and months > 3:
+    months, m = _deposit_months(low, rent)
+    if m:
+        if months > 3:
+            months = format_tr_number(months)
             out.append(_finding({
                 "id": "depozito_fazla", "risk": "yuksek", "kategori": "Depozito",
                 "baslik": f"Depozito yasal sınırın üstünde ({months} aylık kira)",
@@ -225,9 +268,8 @@ def _custom_checks(contract_type: str, clause: Clause, low: str, role: str) -> l
                 "alternatif": "Kiracı, üç aylık kira bedelini aşmamak üzere ……… TL güvence bedelini, kiracı adına açılacak vadeli tasarruf hesabına yatırır.",
                 "ref": "TBK_342", "gecerlilik": "gecersiz_olabilir",
             }, clause, m.start(), role))
-            break
     m = _PERCENT_INCREASE.search(low)
-    if m and "tüfe" not in low and "üfe" not in low:
+    if m and "tüfe" not in low and "üfe" not in low and not _LATE_FEE.search(m.group(0)):
         out.append(_finding({
             "id": "kira_artis_yuzde", "risk": "orta", "kategori": "Kira artışı",
             "baslik": "Sabit yüzdeyle kira artışı",
@@ -285,11 +327,12 @@ def _missing(contract_type: str, low_full: str, role: str) -> list:
 def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
     findings = []
     fired_once = set()
+    rent = find_rent(tr_lower(text)) if contract_type == "kira" else None
     for clause in clauses:
         if clause.preamble:
             continue  # başlık, taraf ve form alanları madde değildir
         low = tr_lower(clause.text)
-        findings.extend(_custom_checks(contract_type, clause, low, role))
+        findings.extend(_custom_checks(contract_type, clause, low, role, rent))
         for rule in knowledge.rules():
             if contract_type not in rule["turler"]:
                 continue
