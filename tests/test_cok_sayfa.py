@@ -89,3 +89,14 @@ def test_taranmis_pdf_yapay_zeka_yokken_anlasilir_mesaj(monkeypatch):
                     data={"mod": "kural"})
     assert r.status_code == 422
     assert "taranmış" in r.json()["detail"]
+
+
+def test_karisik_pdfte_atlanan_sayfa_uyari_kutusunda_gorunur(monkeypatch):
+    from tests.test_pdf_ve_rol import _birlestir, _metin_pdf
+    monkeypatch.setattr(ai_engine, "is_enabled", lambda: False)
+    pdf = _birlestir(_metin_pdf("MADDE 1 - Kiraci kira bedelini her ayin besinde banka hesabina oder."),
+                     _taranmis_pdf(1))
+    r = client.post("/api/analyze-file", files={"dosya": ("karisik.pdf", pdf, "application/pdf")},
+                    data={"sozlesme_turu": "kira", "rol": "kiraci", "mod": "kural"})
+    assert r.status_code == 200, r.text
+    assert "2. sayfa" in r.json()["uyari"]

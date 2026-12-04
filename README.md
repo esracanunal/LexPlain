@@ -10,7 +10,7 @@ daha dengeli madde metnini hazırlar.
 
 | Özellik | Açıklama |
 |---|---|
-| Çoklu giriş | Metin yapıştırma, PDF, Word (.docx), TXT, fotoğraf (JPG/PNG, yapay zekâ ile OCR) |
+| Çoklu giriş | Metin yapıştırma, PDF, Word (.docx), TXT, fotoğraf (JPG/PNG, yapay zekâ ile OCR). PDF'te metin katmanı olmayan (taranmış) her sayfa ayrıca okunur; okunamayan sayfa varsa kullanıcı uyarılır |
 | Rol seçimi | Kiracı / ev sahibi, çalışan / işveren, müşteri / firma ve "başka bir sözleşme" (rol serbest metinle yazılır): riskler kimin gözünden bakıldığına göre değişir |
 | Sözleşme türleri | Kira (TBK), iş (İş Kanunu, TBK hizmet sözleşmesi), hizmet/abonelik (TKHK) için ayrıntılı kurallar; diğer türler yapay zekâ ile |
 | Yapay zekâ analizi | **Google Gemini** (varsayılan) veya Anthropic Claude ile madde madde risk tespiti, sade açıklama, öneri ve alternatif metin |
@@ -23,8 +23,9 @@ daha dengeli madde metnini hazırlar.
 | Önemli tarihler | Başlangıç/bitiş ve son bildirim günü hesabı, **.ics takvim dosyası** |
 | Hesaplayıcılar | Yasal kira artışı (TÜFE), depozito sınırı, erken çıkış maliyeti |
 | Soru-cevap | Sözleşme hakkında sohbet; cevaplar madde atıflı, tıklanabilir |
+| Taslak karşılaştırma | Karşı taraftan gelen düzeltilmiş taslağı ilk taslakla karşılaştırır: değişen, eklenen ve silinen maddeler ile risk değişimi (`/api/compare`) |
 | Pazarlık mesajı | Alternatif metinlerden karşı tarafa gönderilecek hazır değişiklik talebi |
-| KVKK | TC kimlik no (algoritma kontrollü), IBAN, cep ve sabit telefon, e-posta analizden **önce** maskelenir; sohbet soruları da maskelenir; hiçbir şey saklanmaz. Fotoğraflar metne çevrilmek için yapay zekâya gönderilir, maskeleme okunan metne uygulanır. |
+| KVKK | TC kimlik no (algoritma kontrollü), IBAN, cep ve sabit telefon, e-posta analizden **önce** maskelenir; sohbet soruları ve "Diğer" türdeki serbest rol açıklaması da maskelenir; hiçbir şey saklanmaz. Fotoğraflar metne çevrilmek için yapay zekâya gönderilir, maskeleme okunan metne uygulanır. |
 | Rapor | Yazdırma / PDF olarak kaydetme |
 | Web sitesi | Menü, karşılama bölümü, "Nasıl çalışır?", "Neleri yakalar?", örnek karşılaştırma, sık sorulanlar ve alt bilgi; mobilde açılır menü |
 
@@ -179,7 +180,6 @@ Commit mesajlarında `feat:`, `fix:`, `test:`, `docs:`, `chore:` önekleri kulla
 
 ## Geliştirme fikirleri
 
-- Sözleşme versiyonlarını karşılaştırma (iki taslak arasındaki fark)
-- İş sözleşmesi, kredi, araç kiralama gibi yeni sözleşme türleri
+- Kredi, araç kiralama gibi yeni sözleşme türleri için ayrıntılı kurallar
 - İngilizce/Arapça/Rusça açıklama (Türkiye'de kira sözleşmesi imzalayan yabancılar için)
 - Kullanıcı hesabı ve geçmiş raporlar (veritabanı)

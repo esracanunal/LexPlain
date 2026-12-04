@@ -50,7 +50,23 @@ def _from_txt(data: bytes) -> str:
     raise ExtractionError("Metin dosyasının karakter kodlaması okunamadı.")
 
 
-def _from_pdf(data: bytes) -> str:
+MAX_PAGES = 10          # tek seferde yapay zekâ ile okunabilecek en fazla sayfa (fotoğraf ya da taranmış PDF sayfası)
+MIN_PAGE_CHARS = 20    # bundan az metin içeren PDF sayfası taranmış (görüntü) sayfa kabul edilir
+
+
+def _page_list(indexes: list[int]) -> str:
+    """[1, 3] -> '2. ve 4. sayfa'"""
+    names = [f"{i + 1}." for i in indexes]
+    joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " ve " + names[-1]
+    return f"{joined} sayfa"
+
+
+def _from_pdf(data: bytes, notes: list) -> str:
+    """PDF'i sayfa sayfa okur. Metin katmanı olmayan (taranmış) her sayfa ayrıca yapay zekâ ile okunur.
+
+    Önceki sürüm yalnızca PDF'in TAMAMI taranmışsa görüntü okumaya geçiyordu; metin ve tarama karışık
+    PDF'lerde taranmış sayfalar sessizce atlanıyordu. Okunamayan sayfa artık kullanıcıya bildirilir.
+    """
     from pypdf import PdfReader
 
     try:
@@ -65,35 +81,63 @@ def _from_pdf(data: bytes) -> str:
         if "decrypt" in str(exc).lower() or "encrypt" in str(exc).lower():
             raise ExtractionError(MSG_PDF_ENCRYPTED) from exc
         raise ExtractionError(MSG_PDF_UNREADABLE) from exc
-    text = "\n\n".join(pages).strip()
-    if len(text) < 20:
-        return _from_scanned_pdf(data)
-    return text
 
+    scanned = [i for i, t in enumerate(pages) if len(t.strip()) < MIN_PAGE_CHARS]
+    if not scanned:
+        return "\n\n".join(pages).strip()
 
-MAX_PAGES = 10
-
-
-def _from_scanned_pdf(data: bytes) -> str:
-    """Metin içermeyen (taranmış) PDF: sayfalar görüntüye çevrilip yapay zekâ ile okunur."""
     if not ai_engine.is_enabled():
-        raise ExtractionError(
-            "Bu PDF taranmış (resim) bir belge gibi görünüyor ve şu an fotoğraftan metin okuma kullanılamıyor. "
-            "Metni kopyalayıp yapıştırın ya da sözleşmeyi Word dosyası olarak yükleyin."
+        if len(scanned) == len(pages):
+            raise ExtractionError(
+                "Bu PDF taranmış (resim) bir belge gibi görünüyor ve şu an fotoğraftan metin okuma kullanılamıyor. "
+                "Metni kopyalayıp yapıştırın ya da sözleşmeyi Word dosyası olarak yükleyin."
+            )
+        notes.append(
+            f"PDF'in {_page_list(scanned)}sında metin bulunamadı (taranmış görüntü olabilir) ve şu an fotoğraftan "
+            "metin okuma kullanılamıyor; bu sayfalardaki maddeler incelenmedi."
         )
+        return "\n\n".join(t for i, t in enumerate(pages) if i not in scanned).strip()
+
+    if len(scanned) > MAX_PAGES:
+        raise ExtractionError(
+            f"Bu PDF'te metin yerine görüntü olarak taranmış {len(scanned)} sayfa var; tek seferde en fazla "
+            f"{MAX_PAGES} taranmış sayfa okunabilir. Sözleşmeyi bölümlere ayırıp yükleyin ya da metnini yapıştırın."
+        )
+
+    for i, text in _ocr_pdf_pages(data, scanned).items():
+        pages[i] = text or pages[i]
+    return "\n\n".join(t for t in pages if t.strip()).strip()
+
+
+def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
+    """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: metin}.
+
+    Okunacak metin olmayan sayfa (boş ayraç sayfası) hata sayılmaz, boş metin döner.
+    """
     import pypdfium2 as pdfium
 
     try:
         pdf = pdfium.PdfDocument(data)
-        images = []
-        for i in range(min(len(pdf), MAX_PAGES)):
+        images = {}
+        for i in indexes:
             buf = io.BytesIO()
             pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
-            images.append(buf.getvalue())
+            images[i] = buf.getvalue()
     except Exception as exc:  # noqa: BLE001
         log.warning("Taranmış PDF görüntüye çevrilemedi: %s", exc)
         raise ExtractionError(MSG_PDF_UNREADABLE) from exc
-    return "\n\n".join(_from_image(img, ".png") for img in images)
+    out = {}
+    for i, img in images.items():
+        try:
+            out[i] = ai_engine.transcribe_image(img, "image/png")
+        except ai_engine.EmptyImageError:
+            out[i] = ""
+        except ai_engine.AIError as exc:
+            raise ExtractionError(
+                f"PDF'in {i + 1}. sayfası taranmış görüntü olduğu için yapay zekâ ile okunmalı, ancak bu şu an "
+                "yapılamadı. Birkaç dakika sonra tekrar deneyin ya da metni yapıştırın."
+            ) from exc
+    return out
 
 
 def _numbering(paragraph):
@@ -177,16 +221,22 @@ def _natural_key(name: str):
     return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name or "")]
 
 
-def extract_text(filename: str, data: bytes) -> str:
+def extract_text_with_notes(filename: str, data: bytes) -> tuple[str, list[str]]:
+    """Metni ve kullanıcıya gösterilecek notları (ör. okunamayan sayfalar) döndürür."""
+    notes: list[str] = []
     ext = _ext(filename)
     if ext not in SUPPORTED_EXT:
         raise ExtractionError(
             "Desteklenmeyen dosya türü. PDF, DOCX, TXT, JPG, PNG veya WEBP yükleyin."
         )
     if ext in TEXT_EXT:
-        return _from_txt(data)
+        return _from_txt(data), notes
     if ext in PDF_EXT:
-        return _from_pdf(data)
+        return _from_pdf(data, notes), notes
     if ext in DOCX_EXT:
-        return _from_docx(data)
-    return _from_image(data, ext)
+        return _from_docx(data), notes
+    return _from_image(data, ext), notes
+
+
+def extract_text(filename: str, data: bytes) -> str:
+    return extract_text_with_notes(filename, data)[0]
