@@ -471,3 +471,16 @@ button { font: inherit; }
   .lx-sub summary { display: none; }
   .lx-disclaimer { margin-top: 18pt; }
 }
+
+/* ---------- Taslak karşılaştırma ---------- */
+.lx-compare-actions { margin-top: var(--s-3); }
+.lx-compare { margin-top: var(--s-4); }
+.lx-compare-summary { font-size: var(--fs-sm); margin: 0 0 var(--s-3); }
+.lx-compare-item { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+.lx-compare-item h3 { font-size: var(--fs-sm); margin: 0 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; }
+.lx-compare-tag { font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
+.lx-compare-tag.is-good { background: var(--primary-tint); color: var(--primary); }
+.lx-compare-tag.is-bad { background: var(--high-bg); color: var(--high); }
+.lx-compare-text { font-family: var(--font-doc); font-size: var(--fs-sm); line-height: 1.6; margin: 0; }
+.lx-compare-text ins { background: var(--primary-tint); color: var(--primary); text-decoration: none; padding: 0 2px; border-radius: 3px; }
+.lx-compare-text del { background: var(--high-bg); color: var(--high); padding: 0 2px; border-radius: 3px; }
