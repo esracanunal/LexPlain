@@ -9,7 +9,7 @@
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 302",
     "baslik": "Yan giderler ve vergiler",
-    "ozet": "Kiralananla ilgili zorunlu vergi ve benzeri yükümlülükler kural olarak kiraya verene aittir."
+    "ozet": "Kiraya veren, sözleşmede aksi kararlaştırılmadıkça veya aksine yerel âdet yoksa kiralananla ilgili zorunlu vergi, sigorta ve benzeri yükümlülüklere katlanır. Konut ve çatılı işyeri kiralarında bu giderlerin kiracıya yüklenmesi, kira ve yan giderler dışında ödeme yasağı (TBK m. 346) nedeniyle tartışmalıdır."
   },
   "TBK_317": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
@@ -27,19 +27,19 @@
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 334",
     "baslik": "Kiralananın geri verilmesi",
-    "ozet": "Kiracı, olağan kullanımdan doğan eskimelerden sorumlu değildir. Sözleşmeye aykırı kullanımdan doğan zararlar dışında, kiracının önceden tazminat ödemeyi üstlendiği anlaşmalar geçersizdir."
+    "ozet": "Kiracı kiralananı teslim aldığı durumda geri vermekle yükümlüdür; ancak sözleşmeye uygun kullanımdan doğan eskime ve bozulmalardan sorumlu değildir. Kiracının, olası bir zarar için sözleşme sona erdiğinde önceden belirlenmiş bir tazminat ödemeyi üstlendiği anlaşmalar geçersizdir."
   },
   "TBK_342": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 342",
     "baslik": "Güvence bedeli (depozito)",
-    "ozet": "Konut ve çatılı işyeri kiralarında güvence bedeli üç aylık kirayı aşamaz. Para olarak verilmişse kiracı adına vadeli tasarruf hesabına yatırılır; kiraya veren kiracının rızası olmadan bu parayı çekemez."
+    "ozet": "Konut ve çatılı işyeri kiralarında güvence bedeli üç aylık kirayı aşamaz. Para olarak verilmişse kiracı adına vadeli tasarruf hesabına yatırılır; banka bu parayı ancak iki tarafın rızasıyla ya da kesinleşmiş icra takibi veya mahkeme kararıyla geri verebilir. Kiraya veren, sözleşme bittikten sonra üç ay içinde kiracıya karşı dava açtığını veya icra takibi başlattığını bildirmezse banka, kiracının istemi üzerine güvenceyi kiracıya geri verir."
   },
   "TBK_344": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 344",
     "baslik": "Kira bedelinin belirlenmesi",
-    "ozet": "Yenilenen kira dönemlerinde kira artışı, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçemez. Bu oranı aşan artış anlaşmaları aşan kısım bakımından geçersizdir."
+    "ozet": "Yenilenen kira dönemlerinde kira artışı, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçemez; bu oranı aşan artış anlaşmaları aşan kısım bakımından geçersizdir. Beş yıldan uzun süreli ya da beş yıldan sonra yenilenen sözleşmelerde yeni kira bedeli hâkim tarafından hakkaniyete göre belirlenebilir."
   },
   "TBK_346": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
@@ -57,7 +57,7 @@
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 352",
     "baslik": "Tahliye taahhüdü",
-    "ozet": "Yazılı tahliye taahhüdü ancak kiralananın tesliminden sonra verilmişse geçerlidir. Sözleşmeyle aynı anda imzalatılan tahliye taahhüdü, Yargıtay uygulamasında geçersiz sayılmaktadır."
+    "ozet": "Kiracı, kiralananın tesliminden sonra belirli bir tarihte boşaltmayı yazılı olarak üstlenir ve boşaltmazsa kiraya veren bu tarihten başlayarak bir ay içinde tahliye isteyebilir. Kira sözleşmesiyle aynı anda ya da teslimden önce alınan taahhüt Yargıtay uygulamasında geçersizdir; ancak tarihi boş imzalanan bir taahhüdün sonradan doldurulduğunu ispat yükü kiracıdadır."
   },
   "TBK_20_25": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
@@ -91,15 +91,15 @@
   },
   "ABONELIK_YON": {
     "kanun": "Abonelik Sözleşmeleri Yönetmeliği",
-    "madde": "Fesih hükümleri",
+    "madde": "Fesih ve taahhütlü abonelik hükümleri",
     "baslik": "Abonelikte fesih",
-    "ozet": "Tüketici belirsiz süreli abonelik sözleşmesini istediği zaman feshedebilir. Fesih, en az sözleşmenin kurulduğu yöntem kadar kolay bir yolla yapılabilmelidir."
+    "ozet": "Tüketici belirsiz süreli abonelik sözleşmesini istediği zaman feshedebilir; fesih en az sözleşmenin kurulduğu yöntem kadar kolay bir yolla yapılabilmelidir. Taahhütlü aboneliği süresinden önce sona erdiren tüketiciden istenebilecek tutar, taahhüt nedeniyle sağlanan indirim ve faydaların henüz tahsil edilmemiş kısmıyla sınırlıdır."
   },
   "HMK_18": {
     "kanun": "6100 sayılı Hukuk Muhakemeleri Kanunu",
     "madde": "m. 17–18",
     "baslik": "Yetki sözleşmesi",
-    "ozet": "Yetkili mahkemeyi belirleyen sözleşme maddeleri yalnızca tacirler veya kamu tüzel kişileri arasında geçerlidir. Tüketici uyuşmazlıklarında tüketici kendi yerleşim yerindeki tüketici mahkemesinde dava açabilir (TKHK m. 73)."
+    "ozet": "Yetkili mahkemeyi belirleyen sözleşme maddeleri yalnızca tacirler veya kamu tüzel kişileri arasında geçerlidir (HMK m. 17). Bu koşul yoksa dava kanundaki genel kurallara göre (ör. davalının yerleşim yeri, sözleşmenin ifa edildiği yer) açılır; tüketici ise kendi yerleşim yerindeki tüketici mahkemesinde de dava açabilir (TKHK m. 73)."
   },
   "KVKK_5": {
     "kanun": "6698 sayılı Kişisel Verilerin Korunması Kanunu",
@@ -159,6 +159,30 @@
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 444–446",
     "baslik": "Rekabet yasağı",
-    "ozet": "Rekabet yasağı yazılı olmalı; işçinin ekonomik geleceğini hakkaniyete aykırı biçimde tehlikeye düşürecek yer, zaman ve iş türü sınırlamaları içeremez ve süresi özel durumlar dışında iki yılı aşamaz. Hâkim aşırı yasağı daraltabilir."
+    "ozet": "Rekabet yasağı yazılı olmalı ve ancak işçinin müşteri çevresini ya da üretim sırlarını öğrenebildiği, bunların kullanılmasının işverene önemli zarar verebileceği durumlarda geçerlidir. Yer, zaman ve iş türü bakımından işçinin ekonomik geleceğini hakkaniyete aykırı biçimde tehlikeye düşüremez; süresi özel durumlar dışında iki yılı aşamaz. Hâkim aşırı yasağı daraltabilir."
+  },
+  "TBK_319": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 319",
+    "baslik": "Kiralananın gösterilmesine katlanma",
+    "ozet": "Kiracı, bakım, satış veya sonraki kiralama için zorunlu olduğu ölçüde kiralananın gezilip görülmesine izin vermek zorundadır. Kiraya veren bunu uygun bir süre önce kiracıya bildirmek ve kiracının yararlarını gözetmek zorundadır."
+  },
+  "TBK_322": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 322",
+    "baslik": "Alt kira ve kullanım hakkının devri",
+    "ozet": "Konut ve çatılı işyeri kiralarında kiracı, kiraya verenin yazılı rızası olmadıkça kiralananı başkasına kiralayamaz ve kullanım hakkını devredemez."
+  },
+  "TBK_354": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 354",
+    "baslik": "Tahliye sebeplerinin kiracı aleyhine değiştirilemezliği",
+    "ozet": "Konut ve çatılı işyeri kiralarında kiraya verenin sözleşmeyi sona erdirme (tahliye) sebepleri kanunda sayılmıştır; bu hükümler kiracı aleyhine değiştirilemez. Sözleşmeye eklenen ek tahliye veya fesih sebepleri kiracıyı bağlamaz."
+  },
+  "KARAR_32": {
+    "kanun": "32 sayılı Türk Parası Kıymetini Koruma Hakkında Karar",
+    "madde": "m. 4/g",
+    "baslik": "Döviz cinsinden kira yasağı",
+    "ozet": "Türkiye'de yerleşik kişiler arasında yapılan konut ve çatılı işyeri kira sözleşmelerinde kira bedeli kural olarak döviz cinsinden veya dövize endeksli kararlaştırılamaz; böyle kararlaştırılan bedel Türk lirası üzerinden belirlenir. Bazı istisnalar ilgili Tebliğde sayılmıştır."
   }
 }

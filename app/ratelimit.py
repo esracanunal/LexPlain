@@ -4,6 +4,7 @@ Site yayına alındığında (ör. Render) yapay zekâ kotasının birkaç kişi
 Sınırlar ortam değişkenleriyle açılır; değer verilmezse sınır yoktur (yerel geliştirme):
 RATE_LIMIT_ANALYZE (analiz, dosya, karşılaştırma) ve RATE_LIMIT_ASK (soru-cevap).
 """
+import ipaddress
 import os
 import threading
 import time
@@ -46,11 +47,33 @@ class RateLimiter:
             return True
 
 
+def _public_ip(value: str) -> str | None:
+    """Geçerli ve özel ağa ait olmayan bir IP adresiyse adresi, değilse None döndürür."""
+    try:
+        ip = ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+    return None if (ip.is_private or ip.is_loopback or ip.is_link_local) else str(ip)
+
+
 def client_ip(request: Request) -> str:
-    """Gerçek istemci adresi. Render gibi servisler isteği bir vekil sunucu üzerinden iletir."""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """Gerçek istemci adresi.
+
+    X-Forwarded-For başlığının İLK değeri istemcinin kendisi tarafından yazılabilir; Render'ın vekil
+    sunucusu bu başlığı silmez, yalnızca sonuna ekler. İlk değere güvenmek, her istekte farklı bir
+    adres yazarak sınırın aşılmasına izin verir. Bu yüzden sırasıyla:
+    1. True-Client-IP / CF-Connecting-IP: Render'ın önündeki Cloudflare yazar, istemci değiştiremez.
+    2. X-Forwarded-For listesinde SAĞDAN sola ilk genel (özel ağ dışı) adres: en yakın vekilin eklediği.
+    3. Bağlantının kendi adresi (yerel geliştirme).
+    """
+    for header in ("true-client-ip", "cf-connecting-ip"):
+        ip = _public_ip(request.headers.get(header, ""))
+        if ip:
+            return ip
+    for part in reversed(request.headers.get("x-forwarded-for", "").split(",")):
+        ip = _public_ip(part)
+        if ip:
+            return ip
     return request.client.host if request.client else "bilinmiyor"
 
 

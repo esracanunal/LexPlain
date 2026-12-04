@@ -18,11 +18,12 @@
       ],
       "haric": "bakılmaksızın|bırakılmaksızın|bağlı olmaksızın",
       "sade": "Depozitonun geri verilip verilmeyeceğine ev sahibi tek başına karar veriyor; ölçü belirtilmemiş.",
-      "neden": "Çıkışta 'boya gerekiyor, temizlik yapılacak' gibi gerekçelerle paranın tamamı veya bir kısmı tutulabilir.",
-      "oneri": "İade süresini ve kesinti şartlarını somutlaştırın; giriş tutanağı ve fotoğraf isteyin.",
+      "neden": "Kanuna göre nakit depozito kiracı adına vadeli banka hesabına yatırılır ve ev sahibi bu parayı sizin rızanız olmadan çekemez. Sözleşme bittikten sonra üç ay içinde size karşı dava ya da icra takibi başlatmazsa banka parayı size geri verir. Bu madde ise paranın akıbetini ev sahibinin takdirine bırakıyor.",
+      "oneri": "Depozitonun sizin adınıza vadeli banka hesabına yatırılmasını, iade süresini ve kesinti şartlarını yazdırın; girişte fotoğraflı teslim tutanağı isteyin.",
       "alternatif": "Güvence bedeli, olağan kullanımdan doğan yıpranmalar hariç, kiralananın tesliminden itibaren 30 gün içinde kiracının bildirdiği banka hesabına iade edilir. Kesinti yapılacaksa kalemler belgeleriyle birlikte yazılı olarak bildirilir.",
       "ref": "TBK_342",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "iade|geri ver|geri al|takdir|keyf"
     },
     {
       "id": "depozito_iade_yok",
@@ -44,7 +45,8 @@
       "oneri": "Depozitonun, borç ve hasar yoksa tahliyeden sonra belirli bir sürede iade edileceğini yazdırın.",
       "alternatif": "Güvence bedeli, kira borcu ve olağan kullanım dışındaki hasarlar mahsup edildikten sonra, kiralananın tesliminden itibaren 30 gün içinde kiracının bildirdiği banka hesabına iade edilir.",
       "ref": "TBK_342",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "iade|geri ver|geri al|yan(ar|ması)"
     },
     {
       "id": "kira_artis_tek_tarafli",
@@ -66,7 +68,8 @@
       "oneri": "Artışın 'TÜFE on iki aylık ortalama değişim oranını geçmemek üzere' yapılacağını yazdırın.",
       "alternatif": "Yenilenen kira dönemlerinde kira bedeli, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranında artırılır.",
       "ref": "TBK_344",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "artış|artır|tüfe|zam|belirle"
     },
     {
       "id": "kira_doviz",
@@ -84,12 +87,13 @@
       ],
       "haric": "değiştirilemez|çevrilemez|belirlenemez|bağlanamaz",
       "sade": "Kira Türk lirası yerine döviz üzerinden yazılmış ya da dövize bağlanmış.",
-      "neden": "Kur yükselirse lira cinsinden ödeyeceğiniz kira kendiliğinden artar. Konut kiralarında döviz cinsinden sözleşmeye ciddi sınırlamalar getirilmiştir; geçerliliği güncel mevzuata göre kontrol edilmelidir.",
+      "neden": "Türkiye'de yerleşik kişiler arasında konut kirası kural olarak döviz cinsinden veya dövize endeksli belirlenemez; böyle yazılmış bedel Türk lirası üzerinden belirlenir. Ayrıca kur yükselirse ödeyeceğiniz tutarın kendiliğinden artması riski doğar.",
       "oneri": "Kira bedelinin Türk lirası olarak sabitlenmesini isteyin.",
       "alternatif": "Aylık kira bedeli ……… Türk lirasıdır.",
-      "ref": null,
-      "gecerlilik": "belirsiz",
-      "tek_sefer": true
+      "ref": "KARAR_32",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "döviz|dolar|euro|avro|sterlin|kur"
     },
     {
       "id": "cezai_sart_gec_odeme",
@@ -107,11 +111,12 @@
         ]
       ],
       "sade": "Kirayı geç öderseniz ayrıca bir ceza ödemeniz gerektiği yazıyor.",
-      "neden": "Konut kirasında kiranın geç ödenmesine bağlanan ceza koşulu kanunen geçersizdir. Ev sahibi en fazla yasal gecikme faizi isteyebilir.",
+      "neden": "Konut kirasında kiranın geç ödenmesine bağlanan ceza koşulu kanunen geçersizdir; ev sahibi en fazla yasal gecikme faizi isteyebilir. Yine de kirayı geciktirmek, kanundaki şartlar oluşursa tahliye sebebi olabilir.",
       "oneri": "Bu maddenin çıkarılmasını isteyin; imzalasanız bile kanunen geçersiz olduğunu bilin.",
       "alternatif": "Kira bedelinin zamanında ödenmemesi hâlinde kiraya veren, kanuni gecikme faizi talep edebilir.",
       "ref": "TBK_346",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "ceza"
     },
     {
       "id": "muacceliyet",
@@ -135,7 +140,8 @@
       "oneri": "Maddenin çıkarılmasını isteyin. Buna dayanarak icra takibi yapılırsa süresinde itiraz edin.",
       "alternatif": null,
       "ref": "TBK_346",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "muaccel|kalan (tüm|bütün)|tüm kira|bütün kira|hemen (iste|öde)|toplu"
     },
     {
       "id": "erken_tahliye_ceza",
@@ -157,7 +163,8 @@
       "oneri": "Sabit ceza yerine 'makul süre / yeni kiracı bulunana kadar' esasını ve bildirim süresini yazdırın.",
       "alternatif": "Kiracı sözleşmeyi süresinden önce sona erdirmek isterse 30 gün önceden yazılı bildirimde bulunur. Kiracının sorumluluğu, kiralananın benzer koşullarla yeniden kiraya verilebileceği makul süreyle sınırlıdır.",
       "ref": "TBK_325",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "erken|süre(si)? (dol|bit)|tazminat|ceza"
     },
     {
       "id": "tahliye_taahhudu",
@@ -178,11 +185,12 @@
       ],
       "haric": "istenmeyecek|istenemez|istenmez|alınmayacak|alınmaz|alınamaz|imzalatılmayacak|imzalatılamaz|verilmeyecek|aranmaz|yoktur|bulunmamaktadır",
       "sade": "Evi belirli bir tarihte boşaltacağınıza dair önceden imza atmanız isteniyor.",
-      "neden": "Bu belge icra yoluyla hızlı tahliyeye imkân verir. Sözleşmeyle aynı anda (ev teslim edilmeden) alınan tahliye taahhüdü Yargıtay uygulamasında geçersiz sayılır, ancak yine de başınızı ağrıtabilir.",
-      "oneri": "Tarihi boş bir tahliye taahhüdünü kesinlikle imzalamayın.",
+      "neden": "Bu belge ev sahibine, başka bir sebep göstermeden ve icra yoluyla hızlı tahliye imkânı verir. Ev teslim edilmeden önce veya sözleşmeyle aynı anda alınan taahhüt Yargıtay uygulamasında geçersizdir; ancak tarihi boş bırakılmış bir taahhüt imzalarsanız, tarihin sonradan doldurulduğunu sizin yazılı belgeyle ispatlamanız gerekir ve bu çoğu zaman mümkün olmaz.",
+      "oneri": "Tahliye taahhüdü imzalamayın; tarihi boş bırakılmış bir taahhüdü ise kesinlikle imzalamayın.",
       "alternatif": null,
       "ref": "TBK_352",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "tahliye taahhüd|tahliye taahhüt|taahhütname|boşaltma taahhüd"
     },
     {
       "id": "tum_tamirat_kiraci",
@@ -204,7 +212,8 @@
       "oneri": "'Olağan kullanımdan doğan küçük bakım ve temizlik giderleri kiracıya, diğer onarımlar kiraya verene aittir' şeklinde ayrım yaptırın.",
       "alternatif": "Kiracı, olağan kullanım için gerekli temizlik ve küçük bakım giderlerini karşılar. Kiralananın kullanıma elverişli durumda bulundurulması için gereken diğer onarımlar kiraya verene aittir.",
       "ref": "TBK_317",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "onarım|tamir|bakım|kombi|tesisat|arıza"
     },
     {
       "id": "boya_badana",
@@ -225,7 +234,8 @@
       "oneri": "Girişte evin durumunu fotoğraflı tutanakla kayda geçirin; maddeyi 'olağan eskime hariç' şeklinde yumuşatın.",
       "alternatif": "Kiracı kiralananı, olağan kullanımdan doğan eskimeler hariç, teslim aldığı durumda geri verir.",
       "ref": "TBK_334",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "boya|badana|temizlik"
     },
     {
       "id": "emlak_vergisi_kiraci",
@@ -242,11 +252,12 @@
       ],
       "haric": "kiraya veren (tarafından|öder|ödeyecek)|kiraya verene ait",
       "sade": "Normalde ev sahibinin ödediği vergi veya sigorta gibi giderleri sizin ödemeniz isteniyor.",
-      "neden": "Bu giderler kural olarak kiraya verene aittir; ayrıca kira dışındaki ek ödeme yükleri kanunen sınırlıdır.",
+      "neden": "Kanuna göre bu giderler, sözleşmede aksi yazılmadıkça ev sahibine aittir. Sözleşmeyle size yüklenmesi konut kiralarında kira ve yan giderler dışında ödeme yasağı nedeniyle tartışmalıdır; her durumda fiilen kiranızı artırır.",
       "oneri": "Bu kalemlerin ev sahibine ait olduğunu yazdırın veya kira bedelinden düşülmesini konuşun.",
       "alternatif": "Kiralananla ilgili vergi, harç ve zorunlu deprem sigortası giderleri kiraya verene aittir.",
       "ref": "TBK_302",
-      "gecerlilik": "belirsiz"
+      "gecerlilik": "belirsiz",
+      "anahtar": "vergi|dask|sigorta"
     },
     {
       "id": "ek_odeme",
@@ -267,7 +278,8 @@
       "oneri": "Bu ödemenin dayanağını sorun ve maddenin çıkarılmasını isteyin.",
       "alternatif": null,
       "ref": "TBK_346",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "ek ödeme|ayrıca|ödeme"
     },
     {
       "id": "habersiz_giris",
@@ -288,11 +300,12 @@
       ],
       "haric": "giremez|girmeyecek|giremeyecek|girilemez|izni olmadan|rızası olmadan|izni alınmadan|onayı olmadan|dekont|makbuz",
       "sade": "Ev sahibinin size haber vermeden eve girebileceği ya da yedek anahtar tutacağı yazıyor.",
-      "neden": "Kiracı yalnızca makul bir önceden bildirimle evin gezilmesine katlanmak zorundadır. Habersiz giriş konut dokunulmazlığını ihlal edebilir.",
+      "neden": "Kanuna göre ev sahibi, evi göstermek veya onarım yaptırmak için girmeden önce size uygun bir süre önce haber vermek ve sizin yararınızı gözetmek zorundadır. Habersiz giriş ayrıca konut dokunulmazlığını ihlal edebilir.",
       "oneri": "Girişlerin 'en az 48 saat önceden haber verilerek ve kiracının uygun olduğu saatte' yapılacağını yazdırın.",
       "alternatif": "Kiraya veren, kiralananı ancak acil durumlar dışında en az 48 saat önceden haber vermek ve kiracının uygun olduğu bir zamanda olmak kaydıyla gezebilir.",
-      "ref": null,
-      "gecerlilik": "gecersiz_olabilir"
+      "ref": "TBK_319",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "habersiz|haber ver|izinsiz|giri|girm|anahtar"
     },
     {
       "id": "otomatik_fesih",
@@ -315,8 +328,9 @@
       "neden": "Konut kirasında ev sahibinin fesih hakları kanunda sınırlı sayıda sayılmıştır; sözleşmeye eklenen ek fesih sebepleri kiracı aleyhine geçersizdir.",
       "oneri": "Maddenin çıkarılmasını isteyin; fesih için kanuni süre ve ihtarın uygulanacağını yazdırın.",
       "alternatif": null,
-      "ref": "TBK_347",
-      "gecerlilik": "gecersiz_olabilir"
+      "ref": "TBK_354",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "fesih|feshed|sona erdir|ihtarsız|tahliye"
     },
     {
       "id": "belirsiz_giderler",
@@ -337,7 +351,33 @@
       "alternatif": "Kiracı, kiralananın aylık işletme aidatı ile elektrik, su, doğalgaz ve internet giderlerini öder. Yatırım ve demirbaş niteliğindeki giderler kiraya verene aittir.",
       "ref": "TBK_346",
       "gecerlilik": "belirsiz",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "gider|aidat|masraf"
+    },
+    {
+      "id": "kefil_azami_yok",
+      "turler": [
+        "diger",
+        "hizmet",
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Kefalet",
+      "baslik": "Kefilin sorumlu olacağı azami tutar yazılmamış",
+      "desenler": [
+        [
+          "müteselsil kefil|müteselsilen kefil|kefil(ler)?"
+        ]
+      ],
+      "haric": "kefil (aranmaz|aranmayacak|istenmez|istenmeyecek|gerekmez|yoktur|bulunmamaktadır)|azami|en fazla|en çok|ile sınırlı|\\d[\\d.,]*\\s*(tl\\b|₺|türk lirası)|(tl|₺)\\s*\\d",
+      "sade": "Kefilin borcunuzdan sınırsız sorumlu tutulduğu yazıyor; sorumlu olacağı en yüksek tutar belirtilmemiş.",
+      "neden": "Kanuna göre kefalet, kefilin sorumlu olacağı azami tutar ve kefalet tarihi yazılmadıkça geçersizdir (kefalet ayrı bir belgeyle yapılacaksa bu şartlar o belgede aranır); kefil bu bilgileri ve müteselsil kefil olduğunu kendi el yazısıyla yazmalıdır. Kefil evliyse kural olarak eşinin yazılı rızası da gerekir. Bu şartlar eksikse yakınınız belirsiz bir risk altına girer, ev sahibi de ileride başka bir güvence isteyebilir.",
+      "oneri": "Kefilin sorumluluğunu belirli bir tutarla sınırlayın; tutar, tarih ve müteselsil kefil ifadesini kefilin kendi el yazısıyla yazmasını sağlayın.",
+      "alternatif": "Kefil ………, kiracının bu sözleşmeden doğan borçlarından ……… TL'yi aşmamak üzere müteselsil kefil olarak sorumludur. Kefil; azami tutarı, kefalet tarihini ve müteselsil kefil sıfatını kendi el yazısıyla belirtir.",
+      "ref": "TBK_583",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "kefil|kefalet"
     },
     {
       "id": "kefil_muteselsil",
@@ -351,17 +391,19 @@
       "baslik": "Kefil isteniyor",
       "desenler": [
         [
-          "müteselsil kefil|müteselsilen kefil|kefil(ler)?"
+          "müteselsil kefil|müteselsilen kefil|kefil(ler)?",
+          "azami|en fazla|en çok|ile sınırlı|\\d[\\d.,]*\\s*(tl\\b|₺|türk lirası)|(tl|₺)\\s*\\d"
         ]
       ],
       "haric": "kefil (aranmaz|aranmayacak|istenmez|istenmeyecek|gerekmez|yoktur|bulunmamaktadır)",
       "sade": "Bir yakınınız borcunuza kefil oluyor; 'müteselsil' ise alacaklı önce size değil doğrudan kefile gidebilir.",
-      "neden": "Kira sözleşmelerinde yaygın bir maddedir. Kefil, borcunuzdan sizinle birlikte sorumlu olur; kefaletin geçerli olması için kefilin azami tutarı ve tarihi kendi el yazısıyla yazması gerekir.",
+      "neden": "Kira sözleşmelerinde yaygın bir maddedir. Kefil, borcunuzdan yazılan tutara kadar sizinle birlikte sorumlu olur. Kefaletin geçerli olması için kefilin azami tutarı, kefalet tarihini ve müteselsil kefil olduğunu kendi el yazısıyla yazması gerekir; kefil evliyse kural olarak eşinin yazılı rızası da aranır.",
       "oneri": "Kefaletin azami tutarını sınırlayın ve kefile bu sorumluluğu açıkça anlatın.",
       "alternatif": null,
       "ref": "TBK_583",
       "gecerlilik": "gecerli_ama_riskli",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "kefil|kefalet"
     },
     {
       "id": "yetkili_mahkeme",
@@ -381,12 +423,13 @@
       ],
       "haric": "(kiralananın|taşınmazın) bulunduğu|kiracının yerleşim|tüketicinin yerleşim|tüketici hakem",
       "sade": "Bir anlaşmazlık olursa davanın belirli bir şehirde görüleceği yazıyor.",
-      "neden": "Bu tür yetki maddeleri yalnızca tacirler arasında geçerlidir; kendi yaşadığınız yerdeki mahkemede de dava açabilirsiniz. Pratikte etkisi sınırlıdır.",
-      "oneri": "Maddeyi önemsemeyin ama varlığını bilin; tüketici uyuşmazlıklarında önce Tüketici Hakem Heyeti'ne başvurabilirsiniz.",
+      "neden": "Yetkili mahkemeyi belirleyen maddeler yalnızca tacirler veya kamu kurumları arasında geçerlidir; siz tacir değilseniz bu madde sizi bağlamaz. Dava kanundaki genel kurallara göre (ör. karşı tarafın yerleşim yeri ya da sözleşmenin ifa edildiği yer) açılır; tüketiciyseniz kendi yerleşim yerinizde de dava açabilirsiniz.",
+      "oneri": "Maddeye güvenmeyin ama varlığını bilin. Kira uyuşmazlıklarında dava açmadan önce arabulucuya başvurmak zorunludur; belirli bir tutarın altındaki tüketici uyuşmazlıklarında ise Tüketici Hakem Heyeti'ne başvurulur.",
       "alternatif": null,
       "ref": "HMK_18",
       "gecerlilik": "gecersiz_olabilir",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "mahkeme|yetki|dava"
     },
     {
       "id": "otomatik_yenileme",
@@ -408,7 +451,8 @@
       "oneri": "Yenileme tarihini takviminize ekleyin; yenilemeden önce size hatırlatma yapılmasını isteyin.",
       "alternatif": "Sözleşme süresi sonunda, müşteriye en az 15 gün önceden yazılı hatırlatma yapılır ve müşteri onay vermedikçe yenilenmez.",
       "ref": "ABONELIK_YON",
-      "gecerlilik": "gecerli_ama_riskli"
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "yenilen|uza"
     },
     {
       "id": "tek_tarafli_degisiklik",
@@ -434,7 +478,8 @@
       "oneri": "Değişikliklerin önceden bildirileceğini ve kabul etmezseniz cezasız fesih hakkınızın olduğunu yazdırın.",
       "alternatif": "Hizmet şartlarında veya ücrette yapılacak değişiklikler en az 30 gün önceden müşteriye bildirilir. Değişikliği kabul etmeyen müşteri sözleşmeyi herhangi bir bedel ödemeden feshedebilir.",
       "ref": "TKHK_5",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "değiştir|tek taraflı|fiyat|ücret"
     },
     {
       "id": "sorumluluk_reddi",
@@ -458,7 +503,8 @@
       "oneri": "Sorumsuzluğun en azından 'kasıt ve ağır ihmal hariç' olarak sınırlandırılmasını isteyin.",
       "alternatif": "Taraflar, kasıt veya ağır ihmalden doğan zararlardan kanun hükümleri uyarınca sorumludur.",
       "ref": "TBK_115",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "sorumlu|zarar"
     },
     {
       "id": "cayma_bedeli",
@@ -476,11 +522,12 @@
       ],
       "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
       "sade": "Taahhüt süresi dolmadan iptal ederseniz, aldığınız indirimleri veya kalan ayların ücretini ödemeniz gerekebilir.",
-      "neden": "Bu bedel çoğu zaman yasaldır ancak alınan indirim tutarını aşamaz; tutarın nasıl hesaplanacağı açık olmalıdır.",
+      "neden": "Taahhüt süresi dolmadan çıkarsanız istenebilecek tutar, taahhüt nedeniyle size sağlanan indirim ve faydaların henüz ödenmemiş kısmıyla sınırlıdır; bunun üzerinde ceza istenemez. Tutarın nasıl hesaplanacağı açıkça yazılmalıdır.",
       "oneri": "İptal halinde ödenecek tutarın ay ay tablosunu isteyin.",
       "alternatif": null,
-      "ref": "TKHK_5",
-      "gecerlilik": "gecerli_ama_riskli"
+      "ref": "ABONELIK_YON",
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "cayma|taahhüt|indirim|iptal"
     },
     {
       "id": "cayma_hakki_yok",
@@ -500,7 +547,8 @@
       "oneri": "Sözleşmenin nasıl kurulduğunu (online/yüz yüze) kontrol edin; online ise 14 günlük cayma hakkınızı kullanabilirsiniz.",
       "alternatif": null,
       "ref": "TKHK_48",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "cayma|iade|14 gün|on dört"
     },
     {
       "id": "veri_paylasim",
@@ -527,7 +575,8 @@
       "alternatif": null,
       "ref": "KVKK_5",
       "gecerlilik": "belirsiz",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "veri|kişisel|paylaş|kvkk"
     },
     {
       "id": "fesih_zor",
@@ -549,7 +598,8 @@
       "oneri": "Online/çağrı merkezi üzerinden iptal imkânını yazdırın; iptal talebinizi yazılı (e-posta, KEP) delillendirin.",
       "alternatif": "Müşteri sözleşmeyi, sözleşmenin kurulduğu kanal dahil yazılı, elektronik ortam veya çağrı merkezi aracılığıyla feshedebilir.",
       "ref": "ABONELIK_YON",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "iptal|fesih|feshed|noter"
     },
     {
       "id": "genel_feragat",
@@ -572,7 +622,8 @@
       "oneri": "Bu ifadenin çıkarılmasını isteyin.",
       "alternatif": null,
       "ref": "TBK_20_25",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "feragat|vazgeç"
     },
     {
       "id": "yuksek_faiz",
@@ -595,7 +646,8 @@
       "oneri": "Oranı yıllığa çevirip kontrol edin; kanuni faiz oranının uygulanmasını isteyin.",
       "alternatif": null,
       "ref": null,
-      "gecerlilik": "belirsiz"
+      "gecerlilik": "belirsiz",
+      "anahtar": "faiz"
     },
     {
       "id": "alt_kira_yasak",
@@ -612,12 +664,13 @@
       ],
       "haric": "verebilir|izin ver",
       "sade": "Ev sahibinin izni olmadan evi başkasına kiralayamaz, devredemez veya yanınıza ev arkadaşı alamazsınız.",
-      "neden": "Bu madde genelde geçerlidir; ancak ev arkadaşıyla yaşamayı planlıyorsanız sorun olabilir.",
-      "oneri": "Ev arkadaşı planınız varsa bunu sözleşmeye açıkça yazdırın.",
+      "neden": "Bu madde kanunla uyumludur: konut kirasında ev sahibinin yazılı izni olmadan evi başkasına kiralayamaz veya kullanım hakkını devredemezsiniz.",
+      "oneri": "Ev arkadaşıyla yaşamayı planlıyorsanız bunu sözleşmeye yazdırın ya da yazılı izin alın.",
       "alternatif": null,
-      "ref": null,
+      "ref": "TBK_322",
       "gecerlilik": "gecerli_ama_riskli",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "alt kira|devr|devir|başkasına|ev arkadaş"
     },
     {
       "id": "evcil_hayvan",
@@ -639,7 +692,8 @@
       "alternatif": null,
       "ref": null,
       "gecerlilik": "gecerli_ama_riskli",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "hayvan"
     },
     {
       "id": "fazla_mesai_dahil",
@@ -661,7 +715,8 @@
       "oneri": "Fazla mesainin nasıl ödeneceğini (yüzde elli zamlı ya da serbest zaman) yazdırın ve çalıştığınız saatleri kaydedin.",
       "alternatif": "Haftalık 45 saati aşan çalışmalar fazla çalışma sayılır ve her saat için yüzde elli zamlı ücret ödenir ya da işçinin talebiyle serbest zaman olarak kullandırılır.",
       "ref": "IK_41",
-      "gecerlilik": "belirsiz"
+      "gecerlilik": "belirsiz",
+      "anahtar": "fazla (mesai|çalışma)|mesai"
     },
     {
       "id": "rekabet_yasagi",
@@ -681,7 +736,8 @@
       "oneri": "Yasağın süresini (en fazla 2 yıl), şehrini ve kapsadığı işi daraltın. Mümkünse yasak süresince size ödeme yapılmasını isteyin.",
       "alternatif": "İşçi, iş sözleşmesinin sona ermesinden itibaren 1 yıl süreyle, yalnızca ……… ilinde ve işverenle doğrudan rekabet eden ……… alanında faaliyet göstermeyecektir.",
       "ref": "TBK_445",
-      "gecerlilik": "gecerli_ama_riskli"
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "rekabet|rakip"
     },
     {
       "id": "cezai_sart_isci",
@@ -703,7 +759,8 @@
       "oneri": "Cezanın karşılıklı ve eşit olmasını isteyin ya da maddenin çıkarılmasını talep edin.",
       "alternatif": "Taraflardan hangisi sözleşmeyi haklı bir neden olmaksızın süresinden önce sona erdirirse, diğer tarafa ……… TL ceza koşulu öder.",
       "ref": "TBK_420",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "ceza"
     },
     {
       "id": "egitim_gideri",
@@ -726,7 +783,8 @@
       "oneri": "Tutarın belgelenmiş gerçek gider olmasını ve çalıştığınız her ay için oransal olarak azalmasını yazdırın.",
       "alternatif": "İşçi, eğitimin tamamlanmasından itibaren 12 ay dolmadan istifa ederse, işverenin belgelenmiş eğitim giderini çalışmadığı süreyle orantılı olarak öder.",
       "ref": "TBK_420",
-      "gecerlilik": "gecerli_ama_riskli"
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "eğitim"
     },
     {
       "id": "ucret_kesinti",
@@ -747,7 +805,8 @@
       "oneri": "Kesinti sebeplerinin tek tek yazılmasını ve ayda iki günlük ücret sınırının belirtilmesini isteyin.",
       "alternatif": null,
       "ref": "IK_38",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "kesinti|kesil|kesme"
     },
     {
       "id": "izin_feragat",
@@ -768,7 +827,8 @@
       "oneri": "Maddenin çıkarılmasını isteyin; izin günlerinizi yazılı olarak kayıt altına alın.",
       "alternatif": "İşçi, kanunda belirtilen yıllık ücretli izin haklarından tam olarak yararlanır.",
       "ref": "IK_53",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "izin"
     },
     {
       "id": "kidem_feragat",
@@ -790,7 +850,8 @@
       "oneri": "Bu maddeyi imzalamayın ya da çıkarılmasını isteyin.",
       "alternatif": null,
       "ref": "IK_KIDEM",
-      "gecerlilik": "gecersiz_olabilir"
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "kıdem"
     },
     {
       "id": "tek_tarafli_gorev_yer",
@@ -812,7 +873,8 @@
       "oneri": "Naklin hangi şehirlerle sınırlı olduğunu, masrafların kimde olduğunu ve önceden ne kadar süre bildirileceğini yazdırın.",
       "alternatif": "İşverenin görev yeri veya görev değişikliği talepleri en az 30 gün önceden yazılı olarak bildirilir ve işçinin yazılı onayına tabidir.",
       "ref": "IK_22",
-      "gecerlilik": "belirsiz"
+      "gecerlilik": "belirsiz",
+      "anahtar": "görev|nakil|şehir|yer değiş|şube"
     },
     {
       "id": "ek_tahliye_sebebi",
@@ -831,9 +893,10 @@
       "neden": "Konut kirasında ev sahibinin sözleşmeyi sona erdirme sebepleri kanunda sınırlı olarak sayılmıştır; sözleşmeye eklenen ek tahliye sebepleri kiracı aleyhine geçersiz sayılabilir.",
       "oneri": "Bu ifadenin çıkarılmasını isteyin; yükümlülüğü yerine getirdiğinizi belgeleyin.",
       "alternatif": null,
-      "ref": "TBK_347",
+      "ref": "TBK_354",
       "gecerlilik": "gecersiz_olabilir",
-      "tek_sefer": true
+      "tek_sefer": true,
+      "anahtar": "tahliye|fesih|sona erdir"
     }
   ],
   "eksik_kontrolleri": [
@@ -875,7 +938,7 @@
       "baslik": "Kira artış yöntemi yazılmamış",
       "aciklama": "Yeni dönemde kiranın nasıl artırılacağı belirtilmemiş. Uyuşmazlığı önlemek için 'TÜFE 12 aylık ortalama değişim oranında' ifadesini yazdırın.",
       "kosul": null,
-      "aranan": "artış|artırıl|tüfe|üfe|\\bzam(?!an)"
+      "aranan": "artış|artırıl|tüfe|üfe|\\bzam(?!an)|kira bedeli[^.;]{0,80}(belirlen|güncellen|değiştiril)|yenilenen (kira )?dönem"
     },
     {
       "id": "eksik_sure",

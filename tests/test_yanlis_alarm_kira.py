@@ -44,7 +44,9 @@ RISKLI_CUMLELER = [
     ("Kiracı çıkarken evin boyasını yaptırır.", "boya_badana"),
     ("Kiracı ayrıca hava parası öder.", "ek_odeme"),
     ("Kira bedeli 500 USD olarak ödenir.", "kira_doviz"),
-    ("Kiracı bir müteselsil kefil gösterir.", "kefil_muteselsil"),
+    # Azami tutar yazılmamış kefalet TBK m. 583'e göre geçersiz olabilir
+    ("Kiracı bir müteselsil kefil gösterir.", "kefil_azami_yok"),
+    ("Kefil, kiracının borçlarından 300.000 TL'yi aşmamak üzere müteselsil kefil olarak sorumludur.", "kefil_muteselsil"),
     ("Kiracı evcil hayvan besleyemez.", "evcil_hayvan"),
     ("Uyuşmazlıklarda İstanbul mahkemeleri yetkilidir.", "yetkili_mahkeme"),
     ("Kiraya veren, kiracının eşyalarına gelecek zararlardan sorumlu değildir.", "sorumluluk_reddi"),
