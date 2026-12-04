@@ -115,6 +115,8 @@ FastAPI  app/main.py
 
 ## Canlı demo (Render)
 
+**Canlı adres:** <https://lexplain-w5ac.onrender.com>
+
 Depoda bir `render.yaml` dosyası var; Render bu dosyaya göre servisi kendisi kurar.
 
 1. <https://render.com> adresinde GitHub hesabınızla oturum açın.
