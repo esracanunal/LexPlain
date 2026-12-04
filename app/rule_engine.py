@@ -16,6 +16,14 @@ from .splitter import Clause
 from .textutil import WORD_NUMBER_PATTERN, format_tr_number, parse_tl_amount, parse_tr_number, tr_lower
 
 _SENT_BOUNDARY = re.compile(r"[.;:!?\n]")
+# Koddaki özel kontrollerin konu ifadeleri (rules.json'daki kuralların "anahtar" alanının karşılığı)
+CUSTOM_TOPICS = {
+    "depozito_fazla": r"üç ay|3 ay|yasal sınır|sınırın|aşamaz|aşıyor|fazla|yüksek",
+    "kira_artis_yuzde": r"artış|artır|tüfe|zam|yüzde|%",
+    "deneme_suresi_uzun": r"deneme",
+    "rekabet_suresi_uzun": r"rekabet|rakip",
+    "haftalik_saat": r"saat|mesai|çalışma süresi",
+}
 # Sayı tek başına bir kelime olmalı: "son" içindeki "on", "1,5" içindeki "5" sayı sayılmaz.
 _NUM = r"(?<![\wçğıöşü,])(\d+(?:,\d+)?|" + WORD_NUMBER_PATTERN + r")(?![\wçğıöşü]|,\d)"
 _DEPOSIT_MONTHS = [
@@ -136,6 +144,8 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
         "gecerlilik": rule_like.get("gecerlilik", "belirsiz"),
         "kaynak": "kural",
         "_pos": clause.start + pos,
+        # Bulgunun konusunu tanıyan ifade; yapay zekâ bulgularıyla birleştirirken tekrarı önler.
+        "_anahtar": rule_like.get("anahtar") or CUSTOM_TOPICS.get(rule_like["id"]),
     }
     quote, q_start, q_end = _sentence_around(clause.text, pos)
     f["alinti"] = quote

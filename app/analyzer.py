@@ -9,7 +9,7 @@ from .report import (
     risk_label, risk_score, sort_findings, suggested_questions,
 )
 from .splitter import split_clauses
-from .textutil import normalize_space, tr_lower
+from .textutil import fold_tr, normalize_space, tr_lower
 
 log = logging.getLogger("sade.analyzer")
 
@@ -51,14 +51,25 @@ def _merge(ai_report: dict, rule_report: dict) -> list:
     """Yapay zekâ bulgularına kural bulgularını güvenlik ağı olarak ekler.
 
     Kural bulgusu eklenir: kanuna dayalıysa ("yasaya aykırı olabilir") ya da yüksek riskliyse VE
-    yapay zekâ aynı maddede aynı konuya (kategori ya da alıntı örtüşmesi) değinmemişse. Yapay zekânın
-    aynı maddede başka bir konuya değinmesi, kuralın bulduğu ciddi riski silmez.
+    yapay zekâ aynı maddede aynı konuya değinmemişse. Yapay zekânın aynı maddede başka bir konuya
+    değinmesi, kuralın bulduğu ciddi riski silmez.
+
+    "Aynı konu" kuralın "anahtar" ifadesiyle belirlenir: yapay zekânın başlığında ya da açıklamasında
+    bu ifade geçiyorsa konu ele alınmış sayılır. Kategori adı tek başına yeterli değildir; örneğin
+    "depozito çok yüksek" ile "depozito iade edilmeyebilir" aynı kategoride ama farklı iki risktir.
     """
     findings = [f for f in ai_report["bulgular"] if (f.get("baslik") or "").strip()]
+
+    def ai_text(ai_f) -> str:
+        return fold_tr(tr_lower(" ".join(str(ai_f.get(k) or "") for k in ("baslik", "sade", "neden"))))
 
     def same_topic(rule_f, ai_f):
         if ai_f["madde_id"] != rule_f["madde_id"]:
             return False
+        topic = rule_f.get("_anahtar")
+        if topic:
+            return bool(re.search(fold_tr(topic), ai_text(ai_f)))
+        # Konu ifadesi olmayan bulgularda eski davranış: aynı kategori ya da örtüşen alıntı
         if tr_lower(ai_f.get("kategori") or "") == tr_lower(rule_f.get("kategori") or ""):
             return True
         a, b = ai_f.get("alinti_konum"), rule_f.get("alinti_konum")
@@ -123,6 +134,7 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
 
     for f in report["bulgular"]:
         f.pop("_pos", None)
+        f.pop("_anahtar", None)
 
     return {
         **report,

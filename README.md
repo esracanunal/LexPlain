@@ -68,7 +68,7 @@ hatası alırsanız <https://ai.google.dev/gemini-api/docs/models> sayfasındaki
 pytest -q
 ```
 
-59 test vardır: maskeleme, maddelere ayırma, kural motoru, tarih hesabı, tüm API uç noktaları, dosya
+200'den fazla test vardır: maskeleme, maddelere ayırma, kural motoru, tarih hesabı, tüm API uç noktaları, dosya
 yükleme ve yapay zekâ çıktısının doğrulanması. Yapay zekâ çağrıları **mock** ile taklit edildiği için testler
 internet veya API anahtarı gerektirmez.
 
@@ -133,7 +133,8 @@ tükenmemesi için IP başına dakikada 5 analiz ve 20 soru sınırı açıktır
   otomatik olarak kullanabilir hâle gelir.
 - **Yeni kural:** `app/data/rules.json` → `kurallar` listesine ekleyin. `desenler` alanında her iç liste bir
   **VE** grubudur, gruplar birbirine **VEYA** ile bağlanır. Düzenli ifadeler Türkçe küçük harfe çevrilmiş
-  metne uygulanır.
+  metne uygulanır. `anahtar` alanı kuralın konusunu tanıyan bir düzenli ifadedir: yapay zekâ aynı maddede
+  bu konuya değinmişse kural bulgusu tekrar gösterilmez, değinmemişse ayrı bir risk olarak eklenir.
 - Her yeni kural için `tests/` altına bir test eklemeyi unutmayın.
 
 ## Ekip
