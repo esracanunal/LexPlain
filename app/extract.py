@@ -20,6 +20,10 @@ MSG_DOCX_UNREADABLE = ("Word dosyası okunamadı. Dosya bozuk ya da gerçek bir 
                        "Eski .doc dosyalarını Word'de .docx olarak kaydedip tekrar yükleyin.")
 
 
+MSG_IMAGE_EMPTY = ("Fotoğrafta okunabilir bir metin bulunamadı. Fotoğrafın net olduğundan ve sözleşme sayfasının "
+                   "tamamını gösterdiğinden emin olun.")
+
+
 class ExtractionError(Exception):
     """Kullanıcıya gösterilebilecek, anlaşılır hata mesajı taşır."""
 
@@ -104,24 +108,50 @@ def _from_pdf(data: bytes, notes: list) -> str:
             f"{MAX_PAGES} taranmış sayfa okunabilir. Sözleşmeyi bölümlere ayırıp yükleyin ya da metnini yapıştırın."
         )
 
-    for i, text in _ocr_pdf_pages(data, scanned).items():
-        pages[i] = text or pages[i]
-    return "\n\n".join(t for t in pages if t.strip()).strip()
+    unread = []
+    for i, (text, blank) in _ocr_pdf_pages(data, scanned).items():
+        if text:
+            pages[i] = text
+        elif not blank and len(pages[i].strip()) < MIN_PAGE_CHARS:
+            unread.append(i)
+    text = "\n\n".join(t for t in pages if t.strip()).strip()
+    if unread:
+        # OCR boş döndü ama sayfada içerik var: sayfa boş ayraç sanılıp sessizce atlanmaz.
+        note = (f"PDF'in {_page_list(unread)}sı görüntü olarak taranmış ancak içindeki metin okunamadı; bu "
+                "sayfalardaki maddeler incelenmedi. Sayfanın daha net bir fotoğrafını yükleyin ya da metnini yapıştırın.")
+        if len(text) < MIN_PAGE_CHARS:
+            raise ExtractionError(note)  # hiçbir sayfa okunamadıysa "metin çok kısa" yerine gerçek sebep söylenir
+        notes.append(note)
+    return text
+
+
+# Bu orandan az koyu piksel içeren sayfa gerçekten boş (ayraç) sayfa kabul edilir.
+BLANK_DARK_RATIO = 0.001
+
+
+def _is_blank(image) -> bool:
+    """Sayfa görüntüsü neredeyse tamamen beyaz mı? (tarama gürültüsüne karşı küçük bir pay bırakılır)"""
+    hist = image.convert("L").histogram()
+    dark = sum(hist[:200])
+    return dark <= BLANK_DARK_RATIO * sum(hist)
 
 
 def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
-    """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: metin}.
+    """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: (metin, boş_sayfa_mı)}.
 
-    Okunacak metin olmayan sayfa (boş ayraç sayfası) hata sayılmaz, boş metin döner.
+    OCR'nin boş dönmesi tek başına "sayfa boş" anlamına gelmez: üzerinde içerik olan bir sayfada da
+    okuma başarısız olabilir. Bu yüzden sayfanın gerçekten boş olup olmadığı görüntüden ayrıca kontrol edilir.
     """
     import pypdfium2 as pdfium
 
     try:
         pdf = pdfium.PdfDocument(data)
-        images = {}
+        images, blank = {}, {}
         for i in indexes:
+            image = pdf[i].render(scale=2).to_pil()
+            blank[i] = _is_blank(image)
             buf = io.BytesIO()
-            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
+            image.save(buf, format="PNG")
             images[i] = buf.getvalue()
     except Exception as exc:  # noqa: BLE001
         log.warning("Taranmış PDF görüntüye çevrilemedi: %s", exc)
@@ -129,9 +159,9 @@ def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
     out = {}
     for i, img in images.items():
         try:
-            out[i] = ai_engine.transcribe_image(img, "image/png")
+            out[i] = (ai_engine.transcribe_image(img, "image/png"), blank[i])
         except ai_engine.EmptyImageError:
-            out[i] = ""
+            out[i] = ("", blank[i])
         except ai_engine.AIError as exc:
             raise ExtractionError(
                 f"PDF'in {i + 1}. sayfası taranmış görüntü olduğu için yapay zekâ ile okunmalı, ancak bu şu an "
@@ -198,6 +228,8 @@ def _from_image(data: bytes, ext: str) -> str:
     media = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[ext]
     try:
         return ai_engine.transcribe_image(data, media)
+    except ai_engine.EmptyImageError as exc:
+        raise ExtractionError(MSG_IMAGE_EMPTY) from exc
     except ai_engine.AIError as exc:
         raise ExtractionError(
             "Fotoğraftaki metin şu an okunamadı. Birkaç dakika sonra tekrar deneyin ya da metni yapıştırın."
@@ -211,7 +243,16 @@ def extract_images(files: list[tuple[str, bytes]]) -> str:
     if any(_ext(name) not in IMAGE_EXT for name, _ in files):
         raise ExtractionError("Birden fazla dosya yüklerken yalnızca sayfa fotoğrafları (JPG, PNG, WEBP) seçilebilir.")
     ordered = sorted(files, key=lambda f: _natural_key(f[0]))
-    return "\n\n".join(_from_image(data, _ext(name)) for name, data in ordered)
+    texts = []
+    for name, data in ordered:
+        try:
+            texts.append(_from_image(data, _ext(name)))
+        except ExtractionError as exc:
+            if str(exc) == MSG_IMAGE_EMPTY:  # hangi sayfanın okunamadığı söylenir; sessizce atlanmaz
+                raise ExtractionError(f"“{name}” adlı fotoğrafta okunabilir bir metin bulunamadı. "
+                                      "Bu sayfanın daha net bir fotoğrafını yükleyin.") from exc
+            raise
+    return "\n\n".join(texts)
 
 
 def _natural_key(name: str):
