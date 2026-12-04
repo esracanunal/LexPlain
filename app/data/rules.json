@@ -839,7 +839,7 @@
       "baslik": "Kiranın nasıl ödeneceği belirsiz",
       "aciklama": "Kiranın banka havalesi/EFT ile hangi hesaba ödeneceği yazılmamış. Banka yoluyla ödeme hem delil oluşturur hem de konut kiralarında vergisel yükümlülükler açısından önemlidir.",
       "kosul": null,
-      "aranan": "banka|hesab|havale|eft|ıban|\\[iban\\]"
+      "aranan": "banka|\\bhesab(ı|ın|a)|havale|\\beft\\b|ıban|\\[iban\\]"
     },
     {
       "id": "eksik_artis",
@@ -849,7 +849,7 @@
       "baslik": "Kira artış yöntemi yazılmamış",
       "aciklama": "Yeni dönemde kiranın nasıl artırılacağı belirtilmemiş. Uyuşmazlığı önlemek için 'TÜFE 12 aylık ortalama değişim oranında' ifadesini yazdırın.",
       "kosul": null,
-      "aranan": "artış|artırıl|tüfe|üfe|zam"
+      "aranan": "artış|artırıl|tüfe|üfe|\\bzam(?!an)"
     },
     {
       "id": "eksik_sure",
@@ -860,7 +860,7 @@
       "baslik": "Başlangıç tarihi veya süre belirsiz",
       "aciklama": "Sözleşmenin başlangıç tarihi ya da süresi bulunamadı. Bildirim sürelerinin doğru hesaplanabilmesi için bu bilgiler açıkça yazılmalı.",
       "kosul": null,
-      "aranan": "başlangıç|süre(si)?\\s*:|\\d+\\s*(yıl|ay)\\b|\\d{1,2}[./]\\d{1,2}[./]\\d{4}"
+      "aranan": "başlangıç|süre(si)?\\s*:|\\d+\\s*(\\(\\w+\\)\\s*)?(yıl|sene|ay)(?!rı)|\\b(bir|iki|üç|dört|beş|altı) (yıl|sene)|\\d{1,2}[./]\\d{1,2}[./]\\d{4}"
     },
     {
       "id": "eksik_fesih_yolu",
@@ -870,7 +870,7 @@
       "baslik": "Nasıl iptal edeceğiniz yazılmamış",
       "aciklama": "Sözleşmeyi sona erdirmenin yolu (e-posta, uygulama, çağrı merkezi) ve bildirim süresi belirtilmemiş.",
       "kosul": null,
-      "aranan": "fes|iptal|sona erdir"
+      "aranan": "\\bfes(ih|h)|iptal|sona erdir"
     },
     {
       "id": "eksik_ucret",
@@ -880,7 +880,7 @@
       "baslik": "Ücret açıkça belirtilmemiş",
       "aciklama": "Ödeyeceğiniz toplam tutar ya da aylık ücret bulunamadı. Vergiler dahil toplam tutarı yazılı olarak isteyin.",
       "kosul": null,
-      "aranan": "ücret|bedel|fiyat|tl\\b|₺|türk lirası"
+      "aranan": "ücret|bedel|fiyat|(?<![a-zçğıöşü])tl\\b|₺|türk lirası"
     },
     {
       "id": "eksik_is_ucret",
