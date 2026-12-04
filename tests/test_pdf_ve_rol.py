@@ -149,3 +149,43 @@ def test_soru_cevapta_rol_alani_maskeli_gider(monkeypatch):
     monkeypatch.setattr(ai_engine, "ask", ask)
     analyzer.answer_question(SOZLESME, "İade var mı?", "diger", "taraf", [], "Müşteri, tel 0532 111 22 33")
     assert "0532 111 22 33" not in gelen["rol"]
+
+
+# ------------------------------------------------------------------ OCR boş döndüğünde
+def _icerikli_taranmis_pdf() -> bytes:
+    """Üzerinde yazı benzeri koyu satırlar olan (boş olmayan) taranmış sayfa."""
+    from PIL import Image, ImageDraw
+    sayfa = Image.new("RGB", (200, 280), "white")
+    cizim = ImageDraw.Draw(sayfa)
+    for y in range(30, 250, 18):
+        cizim.rectangle([20, y, 180, y + 6], fill="black")
+    buf = io.BytesIO()
+    sayfa.save(buf, format="PDF")
+    return buf.getvalue()
+
+
+def test_icerikli_sayfada_ocr_bos_donerse_uyari_verilir(monkeypatch):
+    """İçinde madde olan taranmış sayfada OCR boş dönerse sayfa boş ayraç sanılıp sessizce atlanmaz."""
+    _sahte_okuma(monkeypatch, [None])
+    metin, notlar = extract_text_with_notes("s.pdf", _birlestir(_metin_pdf(METIN_SAYFASI), _icerikli_taranmis_pdf()))
+    assert "MADDE 1" in metin
+    assert len(notlar) == 1 and "2. sayfa" in notlar[0] and "okunamadı" in notlar[0]
+
+
+def test_hicbir_sayfa_okunamazsa_gercek_sebep_soylenir(monkeypatch):
+    _sahte_okuma(monkeypatch, [None])
+    with pytest.raises(ExtractionError, match="okunamadı"):
+        extract_text_with_notes("s.pdf", _icerikli_taranmis_pdf())
+
+
+def test_gercekten_bos_sayfa_uyari_uretmez(monkeypatch):
+    _sahte_okuma(monkeypatch, [None])
+    _, notlar = extract_text_with_notes("s.pdf", _birlestir(_metin_pdf(METIN_SAYFASI), _taranmis_pdf(1)))
+    assert notlar == []
+
+
+def test_bos_okunan_fotograf_adiyla_bildirilir(monkeypatch):
+    from app.extract import extract_images
+    _sahte_okuma(monkeypatch, ["MADDE 1 - Kiraci kira bedelini her ay banka hesabina oder.", None])
+    with pytest.raises(ExtractionError, match="sayfa2.jpg"):
+        extract_images([("sayfa1.jpg", b"a"), ("sayfa2.jpg", b"b")])
