@@ -5,7 +5,7 @@ import re
 from . import ai_engine, rule_engine
 from .privacy import mask_personal_data
 from .report import (
-    CONTRACT_TYPES, ROLES, count_by_risk, detect_contract_type, normalize_role,
+    CONTRACT_TYPES, ROLES, WEAK_ROLES, count_by_risk, detect_contract_type, normalize_role,
     risk_label, risk_score, sort_findings, suggested_questions,
 )
 from .splitter import split_clauses
@@ -38,19 +38,28 @@ def prepare(text: str, contract_type: str = "otomatik", role: str = "otomatik"):
 
 
 def _merge(ai_report: dict, rule_report: dict) -> list:
-    """Yapay zekâ bulgularına, yalnızca yüksek güvenli kural bulgularını ekler.
+    """Yapay zekâ bulgularına kural bulgularını güvenlik ağı olarak ekler.
 
-    Kural bulgusu eklenir: yapay zekâ o maddeye hiç değinmemişse ve bulgu kanuna dayalı
-    ("yasaya aykırı olabilir") ya da yüksek riskliyse. Böylece kurallar güvenlik ağı olur ama
-    yaygın/standart maddeler sonuca gürültü olarak eklenmez.
+    Kural bulgusu eklenir: kanuna dayalıysa ("yasaya aykırı olabilir") ya da yüksek riskliyse VE
+    yapay zekâ aynı maddede aynı konuya (kategori ya da alıntı örtüşmesi) değinmemişse. Yapay zekânın
+    aynı maddede başka bir konuya değinmesi, kuralın bulduğu ciddi riski silmez.
     """
-    findings = list(ai_report["bulgular"])
-    ai_clauses = {f["madde_id"] for f in findings}
+    findings = [f for f in ai_report["bulgular"] if (f.get("baslik") or "").strip()]
+
+    def same_topic(rule_f, ai_f):
+        if ai_f["madde_id"] != rule_f["madde_id"]:
+            return False
+        if tr_lower(ai_f.get("kategori") or "") == tr_lower(rule_f.get("kategori") or ""):
+            return True
+        a, b = ai_f.get("alinti_konum"), rule_f.get("alinti_konum")
+        return bool(a and b and a["start"] < b["end"] and b["start"] < a["end"])
+
     for f in rule_report["bulgular"]:
-        if f["madde_id"] in ai_clauses:
+        if not (f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] == "yuksek"):
             continue
-        if f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] == "yuksek":
-            findings.append(f)
+        if any(same_topic(f, ai_f) for ai_f in findings):
+            continue
+        findings.append(f)
     return sort_findings(findings)
 
 
@@ -87,7 +96,8 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
                 "bulgular": findings,
                 "eksik_maddeler": missing,
                 "onemli_tarihler": dates,
-                "sorulacak_sorular": ai["sorulacak_sorular"] or suggested_questions(findings),
+                # Hazır sorular zayıf taraf (kiracı, çalışan, müşteri) için yazıldı; güçlü tarafa gösterilmez.
+                "sorulacak_sorular": ai["sorulacak_sorular"] or (suggested_questions(findings) if role in WEAK_ROLES else []),
             }
         except ai_engine.AIError as exc:
             log.warning("Ayrıntılı inceleme yapılamadı, temel kontrol gösteriliyor: %s", exc)

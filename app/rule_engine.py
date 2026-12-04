@@ -141,8 +141,13 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
     f["alinti"] = quote
     f["alinti_konum"] = {"start": clause.start + q_start, "end": clause.start + q_end}
     if role not in WEAK_ROLES:
-        # Güçlü taraf (ev sahibi / firma) için: kanuna aykırı madde koruma sağlamaz.
-        f["risk"] = "orta"
+        # Güçlü taraf (ev sahibi / firma / işveren) için: kanuna aykırı madde koruma sağlamaz.
+        # Başlık karşı tarafın gözünden yazıldığı için ("Karşı taraf ... yazmış") güçlü tarafa göre değişir.
+        # Yüksek risk ortaya iner; düşük risk yükseltilmez.
+        f["risk"] = "orta" if f["risk"] == "yuksek" else f["risk"]
+        f["baslik"] = (f"{rule_like['kategori']}: bu madde kanuna aykırı olabilir"
+                       if f["gecerlilik"] == "gecersiz_olabilir"
+                       else f"{rule_like['kategori']}: yasal sınırı aşabilir")
         f["sade"] = "Bu madde lehinize yazılmış görünüyor, ancak kanuna aykırı olabilir. " + f["sade"]
         f["neden"] = (
             "Uyuşmazlıkta mahkeme bu maddeyi geçersiz sayarsa ona dayanarak hak talep edemezsiniz. "
@@ -380,8 +385,11 @@ def _summary(contract_type, role, n_clauses, counts, missing, findings) -> str:
                 "dikkatle okuyun.")
     invalid = sum(1 for f in findings if f["gecerlilik"] == "gecersiz_olabilir")
     if role not in WEAK_ROLES:
-        return (f"{invalid} madde yasaya aykırı olabilir. Bir anlaşmazlıkta bu maddelere dayanamayabilirsiniz; "
-                "yasal sınırlar içinde yeniden yazmanız önerilir.")
+        if invalid:
+            return (f"{invalid} madde yasaya aykırı olabilir. Bir anlaşmazlıkta bu maddelere dayanamayabilirsiniz; "
+                    "yasal sınırlar içinde yeniden yazmanız önerilir.")
+        return (f"{len(findings)} madde yasal sınırlara yakın ya da belirsiz. Bir anlaşmazlıkta sorun çıkmaması için "
+                "bu maddeleri gözden geçirmeniz önerilir.")
     top = findings[0]["baslik"].rstrip(".")
     parts = [f"En önemli sorun: {tr_lower(top[0]) + top[1:]}."]
     if invalid:
