@@ -19,6 +19,18 @@ def _load_dotenv(path: Path) -> None:
 
 _load_dotenv(BASE_DIR / ".env")
 
+
+def _env_number(name: str, default, cast):
+    """Sayısal ayarı okur; boş ya da hatalı değerde varsayılanı kullanır (uygulama çökmesin)."""
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = cast(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
 # --- Yapay zekâ sağlayıcısı ---
 # AI_PROVIDER: "gemini", "anthropic" ya da boş (otomatik: hangi anahtar varsa o; ikisi de varsa Gemini).
 AI_PROVIDER = os.getenv("AI_PROVIDER", "").strip().lower()
@@ -38,16 +50,18 @@ def gemini_models() -> list[str]:
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 AI_MODEL = os.getenv("AI_MODEL", "claude-sonnet-5-5").strip()  # Anthropic modeli
 
-AI_TIMEOUT_SECONDS = float(os.getenv("AI_TIMEOUT_SECONDS", "60"))  # tek istek için süre sınırı
+AI_TIMEOUT_SECONDS = _env_number("AI_TIMEOUT_SECONDS", 60.0, float)  # tek istek için süre sınırı
 # Kütüphanenin kendi tekrar denemesi (1 = tekrar yok). Yedek denemeleri uygulama kendisi yapar.
-AI_MAX_ATTEMPTS = int(os.getenv("AI_MAX_ATTEMPTS", "1"))
+AI_MAX_ATTEMPTS = _env_number("AI_MAX_ATTEMPTS", 1, int)
 # Bazı ev/okul ağlarında IPv6 bağlantısı cevap vermeden asılı kalır; Gemini'ye IPv4 ile bağlan.
 AI_FORCE_IPV4 = os.getenv("AI_FORCE_IPV4", "1").strip().lower() not in ("0", "false", "hayir", "no")
 
 # Yükleme sınırları
-MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "8")) * 1024 * 1024
-MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "60000"))
+MAX_UPLOAD_BYTES = _env_number("MAX_UPLOAD_MB", 8, int) * 1024 * 1024
+MAX_TEXT_CHARS = _env_number("MAX_TEXT_CHARS", 60000, int)
 MIN_TEXT_CHARS = 40
+# Arayüz isteği 210 sn'de keser; sunucu tüm denemeleri bundan önce bitirmeli.
+AI_TOTAL_SECONDS = 180
 
 
 def active_provider() -> str | None:
