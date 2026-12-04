@@ -34,6 +34,10 @@ class AIError(Exception):
     pass
 
 
+class EmptyImageError(AIError):
+    """Görüntüde okunabilir metin yok (ör. PDF'teki boş ayraç sayfası). Servis hatası değildir."""
+
+
 def is_enabled() -> bool:
     return config.ai_available()
 
@@ -638,5 +642,5 @@ _OCR_PROMPT = (
 def transcribe_image(data: bytes, media_type: str) -> str:
     text = _image_call(data, media_type, _OCR_PROMPT)
     if len(text) < 20:
-        raise AIError("Fotoğrafta okunabilir bir metin bulunamadı.")
+        raise EmptyImageError("Fotoğrafta okunabilir bir metin bulunamadı.")
     return text

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import ai_engine, analyzer, config
-from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text
+from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text_with_notes
 from .report import CONTRACT_TYPES, ROLES
 from . import compare, ratelimit
 
@@ -110,12 +110,18 @@ async def analyze_file(
             raise HTTPException(413, f"Dosya çok büyük (toplam en fazla {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB).")
         files.append((upload.filename or "", data))
     try:
-        text = extract_text(*files[0]) if len(files) == 1 else extract_images(files)
+        if len(files) == 1:
+            text, notes = extract_text_with_notes(*files[0])
+        else:
+            text, notes = extract_images(files), []
     except ExtractionError as exc:
         raise HTTPException(422, str(exc)) from exc
     text = _check_text(text)
     result = analyzer.analyze(text, sozlesme_turu, rol, mod, rol_aciklama)
     result["dosya_adi"] = files[0][0] if len(files) == 1 else f"{len(files)} sayfa fotoğraf"
+    if notes:
+        # Okunamayan sayfalar sessizce atlanmaz; kullanıcı uyarı kutusunda görür.
+        result["uyari"] = " ".join(notes + ([result["uyari"]] if result.get("uyari") else []))
     return result
 
 
