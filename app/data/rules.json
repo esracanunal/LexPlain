@@ -16,6 +16,7 @@
           "takdir|uygun gör|dilediği|keyfi|edilmeyebilir"
         ]
       ],
+      "haric": "bakılmaksızın|bırakılmaksızın|bağlı olmaksızın",
       "sade": "Depozitonun geri verilip verilmeyeceğine ev sahibi tek başına karar veriyor; ölçü belirtilmemiş.",
       "neden": "Çıkışta 'boya gerekiyor, temizlik yapılacak' gibi gerekçelerle paranın tamamı veya bir kısmı tutulabilir.",
       "oneri": "İade süresini ve kesinti şartlarını somutlaştırın; giriş tutanağı ve fotoğraf isteyin.",
@@ -37,6 +38,7 @@
           "kiraya veren(in)? (tarafından )?(.{0,40})?(belirle|tespit)|serbest(çe)?|dilediği (oran|miktar)|piyasa koşullarına göre|emsal (kira|rayiç)|tek taraflı"
         ]
       ],
+      "haric": "artıramaz|artırılamaz|belirleyemez|değiştiremez|hesab|\\biban\\b|\\[iban\\]",
       "sade": "Yeni dönem kirasını ev sahibinin istediği gibi belirleyebileceği yazıyor.",
       "neden": "Konut kirasında yenilenen dönemde artış, son 12 aylık TÜFE ortalamasını geçemez. Bu madde yasal sınırı aşan bir artışa kapı aralıyor.",
       "oneri": "Artışın 'TÜFE on iki aylık ortalama değişim oranını geçmemek üzere' yapılacağını yazdırın.",
@@ -58,6 +60,7 @@
           "\\d[\\d.,]*\\s*(usd|eur|euro|dolar|avro|sterlin|gbp)\\b|döviz (cinsinden|olarak)|(dolar|euro|avro) (olarak|cinsinden)|kur(u|una|a) (göre|endeksli|bağlı)"
         ]
       ],
+      "haric": "değiştirilemez|çevrilemez|belirlenemez|bağlanamaz",
       "sade": "Kira Türk lirası yerine döviz üzerinden yazılmış ya da dövize bağlanmış.",
       "neden": "Kur yükselirse lira cinsinden ödeyeceğiniz kira kendiliğinden artar. Konut kiralarında döviz cinsinden sözleşmeye ciddi sınırlamalar getirilmiştir; geçerliliği güncel mevzuata göre kontrol edilmelidir.",
       "oneri": "Kira bedelinin Türk lirası olarak sabitlenmesini isteyin.",
@@ -104,6 +107,7 @@
           "(kalan|geri kalan|tüm|bütün) (ay(lar)?(ın)?|sürenin|yılın) kira"
         ]
       ],
+      "haric": "^(?!.*(ödenmez|ödenmemesi|ödemediği|gecik|geç öden|temerrüt|muaccel)).*peşin",
       "sade": "Tek bir ayı geç öderseniz, sözleşme sonuna kadarki bütün kiraları birden ödemeniz gerektiği yazıyor.",
       "neden": "Bu tür 'muacceliyet' maddeleri konut kiralarında kanunen geçersizdir.",
       "oneri": "Maddenin çıkarılmasını isteyin. Buna dayanarak icra takibi yapılırsa süresinde itiraz edin.",
@@ -125,6 +129,7 @@
           "ceza|tazminat|aylık kira|kira bedeli tutarında|depozito (yanar|iade edilmez)"
         ]
       ],
+      "haric": "hiçbir (ceza|tazminat|bedel)|ceza (ödemez|ödemeyecek|alınmaz|istenmez)|tazminat (ödemez|ödemeyecek|istenmez)",
       "sade": "Sözleşme bitmeden çıkarsanız birkaç aylık kira tutarında ceza ödemeniz veya depozitoyu kaybetmeniz öngörülmüş.",
       "neden": "Kanuna göre erken çıkan kiracı, ev makul sürede yeniden kiralanana kadar olan kirayla sorumludur; peşinen belirlenmiş sabit ceza geçersiz sayılabilir. Uygun yeni kiracı bulmanız sorumluluğu azaltır.",
       "oneri": "Sabit ceza yerine 'makul süre / yeni kiracı bulunana kadar' esasını ve bildirim süresini yazdırın.",
@@ -145,6 +150,7 @@
           "tahliye taahhüd|tahliye taahhüt|tahliye senedi|boş tahliye"
         ]
       ],
+      "haric": "istenmeyecek|istenemez|istenmez|alınmayacak|alınmaz|alınamaz|imzalatılmayacak|imzalatılamaz|verilmeyecek|aranmaz|yoktur|bulunmamaktadır",
       "sade": "Evi belirli bir tarihte boşaltacağınıza dair önceden imza atmanız isteniyor.",
       "neden": "Bu belge icra yoluyla hızlı tahliyeye imkân verir. Sözleşmeyle aynı anda (ev teslim edilmeden) alınan tahliye taahhüdü Yargıtay uygulamasında geçersiz sayılır, ancak yine de başınızı ağrıtabilir.",
       "oneri": "Tarihi boş bir tahliye taahhüdünü kesinlikle imzalamayın.",
@@ -166,6 +172,7 @@
           "kiracı"
         ]
       ],
+      "haric": "muaf|kiraya verene ait|kiraya veren tarafından (karşılan|öden|yapıl|yaptırıl)",
       "sade": "Evdeki küçük-büyük her arızanın masrafını sizin ödeyeceğiniz yazıyor.",
       "neden": "Kanunen kiracı yalnızca olağan kullanımdan doğan küçük bakımları üstlenir. Kombi, çatı, tesisat gibi büyük onarımlar ev sahibine aittir.",
       "oneri": "'Olağan kullanımdan doğan küçük bakım ve temizlik giderleri kiracıya, diğer onarımlar kiraya verene aittir' şeklinde ayrım yaptırın.",
@@ -186,6 +193,7 @@
           "boya|badana|temizlet"
         ]
       ],
+      "haric": "kiraya verene ait|kiraya veren (tarafından|öder|yaptırır|karşılar)",
       "sade": "Evi bırakırken boya yaptırmanız veya profesyonel temizlik ödemeniz isteniyor.",
       "neden": "Kiracı olağan kullanımdan doğan eskimelerden sorumlu değildir. Önceden yapılan bu tür ödeme taahhütleri geçersiz olabilir; yalnızca sözleşmeye aykırı kullanımdan doğan zarar istenebilir.",
       "oneri": "Girişte evin durumunu fotoğraflı tutanakla kayda geçirin; maddeyi 'olağan eskime hariç' şeklinde yumuşatın.",
@@ -206,6 +214,7 @@
           "emlak vergisi|dask|bina sigortası|çevre temizlik vergisi"
         ]
       ],
+      "haric": "kiraya veren (tarafından|öder|ödeyecek)|kiraya verene ait",
       "sade": "Normalde ev sahibinin ödediği vergi veya sigorta gibi giderleri sizin ödemeniz isteniyor.",
       "neden": "Bu giderler kural olarak kiraya verene aittir; ayrıca kira dışındaki ek ödeme yükleri kanunen sınırlıdır.",
       "oneri": "Bu kalemlerin ev sahibine ait olduğunu yazdırın veya kira bedelinden düşülmesini konuşun.",
@@ -226,6 +235,7 @@
           "hava parası|anahtar parası|bağış|ek ödeme|ilave bedel|yıllık sabit (ücret|bedel)"
         ]
       ],
+      "haric": "alınmaz|alınmayacak|alınamaz|istenmez|istenmeyecek|istenemez|yoktur",
       "sade": "Kira ve ortak giderler dışında ayrı bir para ödemeniz bekleniyor.",
       "neden": "Kiracıya kira bedeli ve yan giderler dışında başka bir ödeme yükümlülüğü getirilemez.",
       "oneri": "Bu ödemenin dayanağını sorun ve maddenin çıkarılmasını isteyin.",
@@ -250,6 +260,7 @@
           "anahtar(ın|ların)? (bir )?(kopya|yedeğ|yedek)"
         ]
       ],
+      "haric": "giremez|girmeyecek|giremeyecek|girilemez|izni olmadan|rızası olmadan|izni alınmadan|onayı olmadan|dekont|makbuz",
       "sade": "Ev sahibinin size haber vermeden eve girebileceği ya da yedek anahtar tutacağı yazıyor.",
       "neden": "Kiracı yalnızca makul bir önceden bildirimle evin gezilmesine katlanmak zorundadır. Habersiz giriş konut dokunulmazlığını ihlal edebilir.",
       "oneri": "Girişlerin 'en az 48 saat önceden haber verilerek ve kiracının uygun olduğu saatte' yapılacağını yazdırın.",
@@ -317,6 +328,7 @@
           "müteselsil kefil|müteselsilen kefil|kefil(ler)?"
         ]
       ],
+      "haric": "kefil (aranmaz|aranmayacak|istenmez|istenmeyecek|gerekmez|yoktur|bulunmamaktadır)",
       "sade": "Bir yakınınız borcunuza kefil oluyor; 'müteselsil' ise alacaklı önce size değil doğrudan kefile gidebilir.",
       "neden": "Kira sözleşmelerinde yaygın bir maddedir. Kefil, borcunuzdan sizinle birlikte sorumlu olur; kefaletin geçerli olması için kefilin azami tutarı ve tarihi kendi el yazısıyla yazması gerekir.",
       "oneri": "Kefaletin azami tutarını sınırlayın ve kefile bu sorumluluğu açıkça anlatın.",
@@ -341,6 +353,7 @@
           "mahkeme|icra"
         ]
       ],
+      "haric": "(kiralananın|taşınmazın) bulunduğu|kiracının yerleşim|tüketicinin yerleşim|tüketici hakem",
       "sade": "Bir anlaşmazlık olursa davanın belirli bir şehirde görüleceği yazıyor.",
       "neden": "Bu tür yetki maddeleri yalnızca tacirler arasında geçerlidir; kendi yaşadığınız yerdeki mahkemede de dava açabilirsiniz. Pratikte etkisi sınırlıdır.",
       "oneri": "Maddeyi önemsemeyin ama varlığını bilin; tüketici uyuşmazlıklarında önce Tüketici Hakem Heyeti'ne başvurabilirsiniz.",
@@ -411,13 +424,13 @@
           "(hiçbir|herhangi bir) (sorumluluk|sorumluluğu|sorumluluğa)|sorumlu (tutulamaz|değildir|olmayacak)|sorumluluk kabul (etmez|edilmez)"
         ]
       ],
+      "haric": "^\\s*(madde\\s*\\d+\\s*[-–:.)]?\\s*)?(kiracı|müşteri|üye|abone|işçi|çalışan|tüketici)(lar)?\\b[^.;]{0,120}sorumlu (değil|tutulamaz|olmayacak|tutulmayacak)|\\b(kiracı|müşteri|üye|abone|işçi|çalışan|tüketici)(lar)?\\b[^.;,]{0,40}sorumlu (değil|tutulamaz|olmayacak|tutulmayacak)",
       "sade": "Hizmette veya mülkte bir sorun çıkıp zarar görseniz bile karşı tarafın sorumlu olmayacağı yazıyor.",
       "neden": "Ağır kusurdan doğan sorumluluğu önceden ortadan kaldıran anlaşmalar kesin olarak hükümsüzdür; tüketici sözleşmelerinde ayrıca haksız şart sayılabilir.",
       "oneri": "Sorumsuzluğun en azından 'kasıt ve ağır ihmal hariç' olarak sınırlandırılmasını isteyin.",
       "alternatif": "Taraflar, kasıt veya ağır ihmalden doğan zararlardan kanun hükümleri uyarınca sorumludur.",
       "ref": "TBK_115",
-      "gecerlilik": "gecersiz_olabilir",
-      "haric": "(?s)^(?!.*(kiraya veren|mal sahibi|ev sahibi|firma|şirket|işveren|hizmet sağlayıcı)).*(kiracı|müşteri|üye|abone|işçi|çalışan|tüketici)\\w*[^.;]{0,40}sorumlu (değil|tutulamaz|olmayacak|tutulmayacak)"
+      "gecerlilik": "gecersiz_olabilir"
     },
     {
       "id": "cayma_bedeli",
@@ -565,6 +578,7 @@
           "başkasına (kirala|devred|devret|bırak)|alt kira|kısmen veya tamamen kiraya veremez|ortak (alamaz|alınamaz)"
         ]
       ],
+      "haric": "verebilir|izin ver",
       "sade": "Ev sahibinin izni olmadan evi başkasına kiralayamaz, devredemez veya yanınıza ev arkadaşı alamazsınız.",
       "neden": "Bu madde genelde geçerlidir; ancak ev arkadaşıyla yaşamayı planlıyorsanız sorun olabilir.",
       "oneri": "Ev arkadaşı planınız varsa bunu sözleşmeye açıkça yazdırın.",
@@ -586,6 +600,7 @@
           "evcil hayvan|hayvan besle|kedi|köpek"
         ]
       ],
+      "haric": "izin veril(miştir|ir|ecektir)|besleyebilir|serbest",
       "sade": "Evde evcil hayvan beslemeniz kısıtlanmış veya yasaklanmış.",
       "neden": "Sözleşmeye aykırılık tahliye sebebi olarak ileri sürülebilir.",
       "oneri": "Hayvanınız varsa izni sözleşmeye yazdırın.",
