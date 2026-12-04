@@ -148,7 +148,8 @@ def test_clean_contract_has_low_score():
 def test_landlord_role_gets_different_framing():
     report = analyzer.analyze(KIRA, "kira", "kiraya_veren", "kural")
     assert report["rol"] == "kiraya_veren"
-    assert all(f["risk"] == "orta" for f in report["bulgular"])
+    # Güçlü tarafta yüksek risk ortaya iner, düşük risk düşük kalır (yükseltilmez).
+    assert all(f["risk"] in ("orta", "dusuk") for f in report["bulgular"])
     assert all(f["gecerlilik"] == "gecersiz_olabilir" for f in report["bulgular"])
 
 
@@ -203,7 +204,8 @@ def test_short_probation_not_flagged():
 def test_employer_role_gets_no_employee_questions():
     report = analyzer.analyze(IS, "is", "isveren", "kural")
     assert report["sorulacak_sorular"] == []
-    assert all(f["risk"] == "orta" for f in report["bulgular"])
+    # Güçlü tarafta yüksek risk ortaya iner, düşük risk düşük kalır (yükseltilmez).
+    assert all(f["risk"] in ("orta", "dusuk") for f in report["bulgular"])
 
 
 def test_other_contract_uses_role_note_and_warns_without_ai():
