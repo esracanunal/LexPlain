@@ -5,6 +5,7 @@ Arayüz:      http://127.0.0.1:8000
 API belgesi: http://127.0.0.1:8000/docs
 """
 import logging
+import re
 from typing import Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -44,7 +45,7 @@ class AnalyzeRequest(BaseModel):
 
 class ChatTurn(BaseModel):
     rol: Literal["user", "assistant"]
-    metin: str
+    metin: str = Field(..., max_length=4000)
 
 
 class AskRequest(BaseModel):
@@ -53,11 +54,15 @@ class AskRequest(BaseModel):
     sozlesme_turu: ContractType = "otomatik"
     rol: Role = "otomatik"
     rol_aciklama: str = Field("", max_length=120)
-    gecmis: list[ChatTurn] = []
+    gecmis: list[ChatTurn] = Field(default_factory=list, max_length=20)
+
+
+# Görünmez karakterler (sıfır genişlikli boşluk vb.) uzunluk sınırını aşmak için kullanılamasın.
+_INVISIBLE = re.compile("[\u200b-\u200f\u2060\ufeff]")
 
 
 def _check_text(text: str) -> str:
-    text = (text or "").strip()
+    text = _INVISIBLE.sub("", text or "").strip()
     if len(text) < config.MIN_TEXT_CHARS:
         raise HTTPException(422, "Metin çok kısa. Lütfen sözleşmenin tamamını yapıştırın.")
     if len(text) > config.MAX_TEXT_CHARS:

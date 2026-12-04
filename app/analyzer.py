@@ -26,6 +26,16 @@ MSG_OTHER_BASIC_ONLY = (
     "Bu sözleşme türü için ayrıntılı inceleme şu an yapılamadı. Yalnızca her sözleşmede görülebilen "
     "genel riskli ifadeler kontrol edildi."
 )
+MSG_NOT_CONTRACT = ("Bu metin bir sözleşmeye benzemiyor; sonuçlar anlamlı olmayabilir. "
+                    "Sözleşmenin tamamını eklediğinizden emin olun.")
+_CONTRACT_WORDS = re.compile(
+    r"sözleşme|madde|taraf|kira|kiracı|ücret|bedel|işçi|işveren|müşteri|abone|hizmet|ödeme|fesih|taahhüt|depozito"
+)
+
+
+def looks_like_contract(text: str) -> bool:
+    """Metinde sözleşmeye özgü kelimelerden en az üç farklısı geçiyor mu?"""
+    return len({m.group(0) for m in _CONTRACT_WORDS.finditer(tr_lower(text))}) >= 3
 
 
 def prepare(text: str, contract_type: str = "otomatik", role: str = "otomatik"):
@@ -107,6 +117,9 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
         warning = MSG_OTHER_BASIC_ONLY
     if role_note:
         report["rol_ad"] = f"{report['rol_ad']}: {role_note}" if ctype != "diger" else role_note
+
+    if not looks_like_contract(masked):
+        warning = f"{MSG_NOT_CONTRACT} {warning}" if warning else MSG_NOT_CONTRACT
 
     for f in report["bulgular"]:
         f.pop("_pos", None)

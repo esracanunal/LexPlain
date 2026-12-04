@@ -50,7 +50,8 @@ MAX_FALLBACK_STEPS = 4  # en fazla bu kadar istek (şemalı/şemasız, ana/yedek
 
 def _deadline() -> float:
     """Bir yapay zekâ çağrısının en fazla süreceği toplam süre (tüm denemeler dahil)."""
-    return config.AI_TIMEOUT_SECONDS * max(1, config.AI_MAX_ATTEMPTS) * MAX_FALLBACK_STEPS + 10
+    full = config.AI_TIMEOUT_SECONDS * max(1, config.AI_MAX_ATTEMPTS) * MAX_FALLBACK_STEPS + 10
+    return min(full, config.AI_TOTAL_SECONDS)
 
 
 def _with_deadline(fn, *args):
@@ -163,7 +164,7 @@ def _is_auth_or_network_error(exc: Exception) -> bool:
     return "connect" in name or "timeout" in name
 
 
-def _gemini_error(exc: Exception) -> AIError:
+def _gemini_error(exc: Exception, model: str | None = None) -> AIError:
     from google.genai import errors
 
     if isinstance(exc, AIError):
@@ -175,7 +176,8 @@ def _gemini_error(exc: Exception) -> AIError:
         if code in (401, 403) or "API_KEY_INVALID" in text or "API key not valid" in text:
             return AIError("Gemini API anahtarı geçersiz. .env dosyasındaki GEMINI_API_KEY değerini kontrol edin.")
         if code == 404:
-            return AIError(f"'{config.GEMINI_MODEL}' adlı Gemini modeli bulunamadı. .env dosyasında GEMINI_MODEL değerini değiştirin.")
+            name = model or config.GEMINI_MODEL
+            return AIError(f"'{name}' adlı Gemini modeli bulunamadı. .env dosyasında GEMINI_MODEL / GEMINI_FALLBACK_MODEL değerini kontrol edin.")
         if code == 429:
             return AIError("Gemini ücretsiz kullanım sınırına ulaşıldı. Bir dakika bekleyip tekrar deneyin.")
         if isinstance(exc, errors.ServerError):
@@ -234,12 +236,17 @@ def _json_call_inner(system: str, user: str, schema: dict) -> dict:
         # Her model için önce sade şemalı istek; model şemayı reddederse (400) aynı modelle şemasız istek.
         # Yoğunluk (503), kota (429) veya model yok (404) gibi hatalarda sıradaki modele geçilir.
         gemini_schema = _simplify_schema_for_gemini(schema)
-        last_exc, steps = None, 0
+        last_exc, last_model, steps = None, None, 0
+        # Süre dolduktan sonra yeni deneme başlatılmaz (kullanıcı vazgeçmişken kota harcanmasın).
+        budget_end = time.monotonic() + _deadline() - 10
         for model in config.gemini_models():
             for with_schema in (True, False):
                 if steps >= MAX_FALLBACK_STEPS:
                     break
+                if steps and time.monotonic() + config.AI_TIMEOUT_SECONDS > budget_end:
+                    break
                 steps += 1
+                last_model = model
                 try:
                     return _gemini_json(model, system, user, gemini_schema, with_schema)
                 except Exception as exc:  # noqa: BLE001 - tüm SDK/ağ hataları kullanıcı mesajına çevrilir
@@ -247,10 +254,10 @@ def _json_call_inner(system: str, user: str, schema: dict) -> dict:
                     log.warning("Gemini denemesi başarısız (model=%s, şema=%s): %s",
                                 model, "var" if with_schema else "yok", _error_detail(exc))
                     if _is_auth_or_network_error(exc):
-                        raise _gemini_error(exc) from exc
+                        raise _gemini_error(exc, model) from exc
                     if not (with_schema and _is_schema_error(exc)):
                         break  # şema sorunu değilse aynı modeli şemasız denemenin anlamı yok
-        raise _gemini_error(last_exc) from last_exc
+        raise _gemini_error(last_exc, last_model) from last_exc
 
     if provider == "anthropic":
         try:
@@ -300,8 +307,9 @@ def _text_call_inner(system: str, messages: list) -> str:
             {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
             for m in messages
         ]
-        last_exc = None
+        last_exc, last_model = None, None
         for model in config.gemini_models()[:3]:
+            last_model = model
             try:
                 resp = _gemini_client().models.generate_content(
                     model=model, contents=contents,
@@ -313,7 +321,7 @@ def _text_call_inner(system: str, messages: list) -> str:
                 log.warning("Gemini sohbet denemesi başarısız (model=%s): %s", model, _error_detail(exc))
                 if _is_auth_or_network_error(exc):
                     break
-        raise _gemini_error(last_exc) from last_exc
+        raise _gemini_error(last_exc, last_model) from last_exc
 
     if provider == "anthropic":
         try:
