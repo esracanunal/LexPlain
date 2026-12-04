@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from . import ai_engine, analyzer, config
 from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text
 from .report import CONTRACT_TYPES, ROLES
-from . import compare
+from . import compare, ratelimit
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%H:%M:%S")
 
@@ -24,6 +24,7 @@ app = FastAPI(
     description="Kira ve hizmet sözleşmelerindeki riskli maddeleri yapay zekâ ile sade Türkçeye çeviren servis.",
     version="1.0.0",
 )
+ratelimit.install(app)  # yalnızca RATE_LIMIT_* ayarları verilince devreye girer
 
 STATIC_DIR = config.BASE_DIR / "static"
 SAMPLES_DIR = config.BASE_DIR / "samples"

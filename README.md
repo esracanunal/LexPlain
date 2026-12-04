@@ -108,9 +108,22 @@ FastAPI  app/main.py
 | GET | `/api/health` | Durum, yapay zekâ aktif mi |
 | GET | `/api/meta` | Sözleşme türleri, roller, dosya türleri |
 | POST | `/api/analyze` | `{metin, sozlesme_turu, rol, mod}` → rapor |
-| POST | `/api/analyze-file` | multipart: `dosya`, `sozlesme_turu`, `rol`, `mod` → rapor |
+| POST | `/api/analyze-file` | multipart: `dosya` (tek dosya ya da en fazla 10 sayfa fotoğrafı), `sozlesme_turu`, `rol`, `mod` → rapor |
+| POST | `/api/compare` | `{eski_metin, yeni_metin, sozlesme_turu, rol}` → değişen maddeler ve risk değişimi |
 | POST | `/api/ask` | `{metin, soru, rol, gecmis[]}` → `{cevap, ilgili_maddeler}` |
 | GET | `/api/samples/{kira\|hizmet\|is}` | Örnek sözleşmeler |
+
+## Canlı demo (Render)
+
+Depoda bir `render.yaml` dosyası var; Render bu dosyaya göre servisi kendisi kurar.
+
+1. <https://render.com> adresinde GitHub hesabınızla oturum açın.
+2. **New → Blueprint** seçin ve `LexPlain` deposunu bağlayın.
+3. İstendiğinde `GEMINI_API_KEY` değerini girin (yalnızca Render'da saklanır, depoya girmez).
+4. Kurulum bitince verilen `https://lexplain-….onrender.com` adresini açın.
+
+Ücretsiz sunucu bir süre kullanılmayınca uyur; ilk açılış 30-60 saniye sürebilir. Yapay zekâ kotasının
+tükenmemesi için IP başına dakikada 5 analiz ve 20 soru sınırı açıktır (`RATE_LIMIT_ANALYZE`, `RATE_LIMIT_ASK`).
 
 ## Bilgi tabanını genişletme
 
