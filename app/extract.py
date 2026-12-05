@@ -109,49 +109,37 @@ def _from_pdf(data: bytes, notes: list) -> str:
         )
 
     unread = []
-    for i, (text, blank) in _ocr_pdf_pages(data, scanned).items():
+    for i, text in _ocr_pdf_pages(data, scanned).items():
         if text:
             pages[i] = text
-        elif not blank and len(pages[i].strip()) < MIN_PAGE_CHARS:
+        else:
             unread.append(i)
     text = "\n\n".join(t for t in pages if t.strip()).strip()
     if unread:
-        # OCR boş döndü ama sayfada içerik var: sayfa boş ayraç sanılıp sessizce atlanmaz.
-        note = (f"PDF'in {_page_list(unread)}sı görüntü olarak taranmış ancak içindeki metin okunamadı; bu "
-                "sayfalardaki maddeler incelenmedi. Sayfanın daha net bir fotoğrafını yükleyin ya da metnini yapıştırın.")
+        # OCR'nin boş dönmesi sayfanın boş olduğunu kanıtlamaz: tek satırlık bir madde ya da açık gri yazı da
+        # okunamayabilir. Pikselden "boş sayfa" tahmini yapılmaz; metin çıkarılamayan her sayfa bildirilir.
+        note = (f"PDF'in {_page_list(unread)}sından metin çıkarılamadı. "
+                f"{'Bu sayfa' if len(unread) == 1 else 'Bu sayfalar'} analize dahil edilmedi; sayfada madde varsa "
+                "daha net bir taramasını yükleyin ya da metnini yapıştırın.")
         if len(text) < MIN_PAGE_CHARS:
             raise ExtractionError(note)  # hiçbir sayfa okunamadıysa "metin çok kısa" yerine gerçek sebep söylenir
         notes.append(note)
     return text
 
 
-# Bu orandan az koyu piksel içeren sayfa gerçekten boş (ayraç) sayfa kabul edilir.
-BLANK_DARK_RATIO = 0.001
-
-
-def _is_blank(image) -> bool:
-    """Sayfa görüntüsü neredeyse tamamen beyaz mı? (tarama gürültüsüne karşı küçük bir pay bırakılır)"""
-    hist = image.convert("L").histogram()
-    dark = sum(hist[:200])
-    return dark <= BLANK_DARK_RATIO * sum(hist)
-
-
 def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
-    """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: (metin, boş_sayfa_mı)}.
+    """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: metin}.
 
-    OCR'nin boş dönmesi tek başına "sayfa boş" anlamına gelmez: üzerinde içerik olan bir sayfada da
-    okuma başarısız olabilir. Bu yüzden sayfanın gerçekten boş olup olmadığı görüntüden ayrıca kontrol edilir.
+    Okunabilir metin bulunamayan sayfa için boş metin döner; çağıran taraf bu sayfayı kullanıcıya bildirir.
     """
     import pypdfium2 as pdfium
 
     try:
         pdf = pdfium.PdfDocument(data)
-        images, blank = {}, {}
+        images = {}
         for i in indexes:
-            image = pdf[i].render(scale=2).to_pil()
-            blank[i] = _is_blank(image)
             buf = io.BytesIO()
-            image.save(buf, format="PNG")
+            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
             images[i] = buf.getvalue()
     except Exception as exc:  # noqa: BLE001
         log.warning("Taranmış PDF görüntüye çevrilemedi: %s", exc)
@@ -159,9 +147,9 @@ def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
     out = {}
     for i, img in images.items():
         try:
-            out[i] = (ai_engine.transcribe_image(img, "image/png"), blank[i])
+            out[i] = ai_engine.transcribe_image(img, "image/png")
         except ai_engine.EmptyImageError:
-            out[i] = ("", blank[i])
+            out[i] = ""
         except ai_engine.AIError as exc:
             raise ExtractionError(
                 f"PDF'in {i + 1}. sayfası taranmış görüntü olduğu için yapay zekâ ile okunmalı, ancak bu şu an "

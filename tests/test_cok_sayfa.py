@@ -100,3 +100,34 @@ def test_karisik_pdfte_atlanan_sayfa_uyari_kutusunda_gorunur(monkeypatch):
                     data={"sozlesme_turu": "kira", "rol": "kiraci", "mod": "kural"})
     assert r.status_code == 200, r.text
     assert "2. sayfa" in r.json()["uyari"]
+
+
+
+def _okunamayan_ikinci_sayfa(monkeypatch):
+    """İkinci (taranmış) sayfa için OCR'nin boş sonuç vermesini taklit eder."""
+    def transcribe(data, media):
+        raise ai_engine.EmptyImageError("Fotoğrafta okunabilir bir metin bulunamadı.")
+    monkeypatch.setattr(ai_engine, "is_enabled", lambda: True)
+    monkeypatch.setattr(ai_engine, "transcribe_image", transcribe)
+
+
+def _iki_sayfali_pdf(renk):
+    from tests.test_pdf_ve_rol import _birlestir, _metin_pdf, _tek_satirli_sayfa_pdf
+    return _birlestir(_metin_pdf("MADDE 1 - Kiraci kira bedelini her ayin besinde banka hesabina oder."),
+                      _tek_satirli_sayfa_pdf(renk))
+
+
+def test_seyrek_siyah_yazili_sayfa_okunamazsa_uyari_ikinci_sayfayi_belirtir(monkeypatch):
+    _okunamayan_ikinci_sayfa(monkeypatch)
+    r = client.post("/api/analyze-file", files={"dosya": ("s.pdf", _iki_sayfali_pdf((0, 0, 0)), "application/pdf")},
+                    data={"sozlesme_turu": "kira", "rol": "kiraci", "mod": "kural"})
+    assert r.status_code == 200, r.text
+    assert r.json()["uyari"] and "2. sayfasından metin çıkarılamadı" in r.json()["uyari"]
+
+
+def test_acik_gri_yazili_sayfa_okunamazsa_uyari_ikinci_sayfayi_belirtir(monkeypatch):
+    _okunamayan_ikinci_sayfa(monkeypatch)
+    r = client.post("/api/analyze-file", files={"dosya": ("s.pdf", _iki_sayfali_pdf((215, 215, 215)), "application/pdf")},
+                    data={"sozlesme_turu": "kira", "rol": "kiraci", "mod": "kural"})
+    assert r.status_code == 200, r.text
+    assert r.json()["uyari"] and "2. sayfasından metin çıkarılamadı" in r.json()["uyari"]
