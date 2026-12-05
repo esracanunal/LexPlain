@@ -82,10 +82,12 @@ def test_yapay_zeka_yokken_atlanan_sayfa_bildirilir(monkeypatch):
     assert len(notlar) == 1 and "2. sayfa" in notlar[0] and "incelenmedi" in notlar[0]
 
 
-def test_bos_ayrac_sayfasi_yuklemeyi_bozmaz(monkeypatch):
+def test_bos_ayrac_sayfasi_yuklemeyi_bozmaz_ama_bildirilir(monkeypatch):
+    """Boş sayfa ile soluk yazılı sayfa pikselden güvenilir ayırt edilemez; ikisi de bildirilir."""
     _sahte_okuma(monkeypatch, [None])
     metin, notlar = extract_text_with_notes("s.pdf", _birlestir(_metin_pdf(METIN_SAYFASI), _taranmis_pdf(1)))
-    assert "MADDE 1" in metin and notlar == []
+    assert "MADDE 1" in metin
+    assert len(notlar) == 1 and "2. sayfasından metin çıkarılamadı" in notlar[0]
 
 
 def test_tamami_metin_olan_pdf_yapay_zekaya_gitmez(monkeypatch):
@@ -169,19 +171,43 @@ def test_icerikli_sayfada_ocr_bos_donerse_uyari_verilir(monkeypatch):
     _sahte_okuma(monkeypatch, [None])
     metin, notlar = extract_text_with_notes("s.pdf", _birlestir(_metin_pdf(METIN_SAYFASI), _icerikli_taranmis_pdf()))
     assert "MADDE 1" in metin
-    assert len(notlar) == 1 and "2. sayfa" in notlar[0] and "okunamadı" in notlar[0]
+    assert len(notlar) == 1 and "2. sayfasından metin çıkarılamadı" in notlar[0]
+    assert "analize dahil edilmedi" in notlar[0]
 
 
 def test_hicbir_sayfa_okunamazsa_gercek_sebep_soylenir(monkeypatch):
     _sahte_okuma(monkeypatch, [None])
-    with pytest.raises(ExtractionError, match="okunamadı"):
+    with pytest.raises(ExtractionError, match="çıkarılamadı"):
         extract_text_with_notes("s.pdf", _icerikli_taranmis_pdf())
 
 
-def test_gercekten_bos_sayfa_uyari_uretmez(monkeypatch):
+def _tek_satirli_sayfa_pdf(renk) -> bytes:
+    """Geniş beyaz A4 zeminde tek satırlık depozito maddesi (seyrek siyah ya da açık gri yazı)."""
+    from PIL import Image, ImageDraw
+    sayfa = Image.new("RGB", (1240, 1754), "white")
+    ImageDraw.Draw(sayfa).text((100, 200), "MADDE 2 - Depozito 4 aylik kira bedelidir ve iade edilmez.", fill=renk)
+    buf = io.BytesIO()
+    sayfa.save(buf, format="PDF")
+    return buf.getvalue()
+
+
+SEYREK_SIYAH = (0, 0, 0)
+ACIK_GRI = (215, 215, 215)
+
+
+@pytest.mark.parametrize("renk", [SEYREK_SIYAH, ACIK_GRI], ids=["seyrek-siyah", "acik-gri"])
+def test_soluk_ya_da_seyrek_yazili_sayfa_bos_sayilmaz(monkeypatch, renk):
     _sahte_okuma(monkeypatch, [None])
-    _, notlar = extract_text_with_notes("s.pdf", _birlestir(_metin_pdf(METIN_SAYFASI), _taranmis_pdf(1)))
-    assert notlar == []
+    pdf = _birlestir(_metin_pdf(METIN_SAYFASI), _tek_satirli_sayfa_pdf(renk))
+    _, notlar = extract_text_with_notes("s.pdf", pdf)
+    assert len(notlar) == 1 and "2. sayfasından metin çıkarılamadı" in notlar[0]
+
+
+def test_birden_fazla_okunamayan_sayfa_birlikte_bildirilir(monkeypatch):
+    _sahte_okuma(monkeypatch, [None, None])
+    pdf = _birlestir(_metin_pdf(METIN_SAYFASI), _tek_satirli_sayfa_pdf(ACIK_GRI), _tek_satirli_sayfa_pdf(SEYREK_SIYAH))
+    _, notlar = extract_text_with_notes("s.pdf", pdf)
+    assert "2. ve 3. sayfasından metin çıkarılamadı" in notlar[0] and "Bu sayfalar" in notlar[0]
 
 
 def test_bos_okunan_fotograf_adiyla_bildirilir(monkeypatch):
