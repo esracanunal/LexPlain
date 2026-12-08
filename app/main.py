@@ -11,6 +11,7 @@ from typing import Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
 from . import ai_engine, analyzer, config
@@ -117,14 +118,16 @@ async def analyze_file(
             raise HTTPException(413, f"Dosya çok büyük (toplam en fazla {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB).")
         files.append((upload.filename or "", data))
     try:
+        # Dosya okuma (PDF, OCR) ve analiz uzun sürebilir; ayrı iş parçacığında çalışır ki sunucu bu sırada
+        # diğer isteklere cevap verebilsin (async fonksiyon içinde doğrudan çağrılırsa bütün site bekler).
         if len(files) == 1:
-            text, notes = extract_text_with_notes(*files[0])
+            text, notes = await run_in_threadpool(extract_text_with_notes, *files[0])
         else:
-            text, notes = extract_images(files), []
+            text, notes = await run_in_threadpool(extract_images, files), []
     except ExtractionError as exc:
         raise HTTPException(422, str(exc)) from exc
     text = _check_text(text)
-    result = analyzer.analyze(text, sozlesme_turu, rol, mod, rol_aciklama)
+    result = await run_in_threadpool(analyzer.analyze, text, sozlesme_turu, rol, mod, rol_aciklama)
     result["dosya_adi"] = files[0][0] if len(files) == 1 else f"{len(files)} sayfa fotoğraf"
     if notes:
         # Okunamayan sayfalar sessizce atlanmaz; kullanıcı uyarı kutusunda görür.
