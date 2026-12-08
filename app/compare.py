@@ -38,6 +38,15 @@ def _worst(report: dict) -> dict:
     return out
 
 
+def _findings(report: dict) -> dict:
+    """madde_id -> {kural kimliği: başlık}. Karşılaştırma bulgu bazında yapılır: aynı maddedeki iki riskten
+    biri giderildiğinde (ör. depozito 4 aydan 2 aya indi) en kötü risk değişmese de bu görünmeli."""
+    out = {}
+    for f in report["bulgular"]:
+        out.setdefault(f["madde_id"], {})[f["id"].rsplit("-", 1)[0]] = f["baslik"]
+    return out
+
+
 def _match(old_clauses: list, new_clauses: list) -> list:
     """Maddeleri metin benzerliğine göre eşleştirir: [(eski|None, yeni|None, oran)]."""
     pairs, used = [], set()
@@ -123,6 +132,7 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
     # Yeni taslak, eskisiyle aynı tür ve rolde incelenir
     new = analyzer.analyze(new_text, old["sozlesme_turu"], old["rol"], "kural")
     old_risk, new_risk = _worst(old), _worst(new)
+    old_found, new_found = _findings(old), _findings(new)
     old_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in old["maddeler"]]
     new_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in new["maddeler"]]
     old_raw, new_raw = _raw_texts(old_text, old_all), _raw_texts(new_text, new_all)
@@ -148,7 +158,15 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
         else:
             durum = "silindi" if o else "eklendi"
         risk = _risk_change(o_risk[0] if o_risk else None, n_risk[0] if n_risk else None)
-        if durum == "degismedi" and risk == "ayni":
+        o_found = old_found.get(o["id"], {}) if o else {}
+        n_found = new_found.get(n["id"], {}) if n else {}
+        removed = [t for k, t in o_found.items() if k not in n_found]
+        added = [t for k, t in n_found.items() if k not in o_found]
+        if risk == "ayni" and removed and not added:
+            risk = "azaldi"  # en kötü risk aynı kaldı ama maddedeki risklerden biri giderildi
+        elif risk == "ayni" and added and not removed:
+            risk = "artti"
+        if durum == "degismedi" and risk == "ayni" and not removed and not added:
             continue  # yalnızca farklar gösterilir
         is_preamble = (o or n)["preamble"]
         changes.append({
@@ -164,6 +182,8 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
             "fark": word_diff(o["text"], n["text"]) if (o and n) else None,
             "metin": None if (o and n) else (n or o)["text"],
             "not": MSG_MASKED_CHANGE if masked_change else None,
+            "giderilen_bulgular": removed,
+            "yeni_bulgular": added,
         })
 
     count = lambda key: sum(1 for c in changes if c["risk_degisimi"] == key)  # noqa: E731
@@ -171,8 +191,11 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
         "sozlesme_turu": old["sozlesme_turu"], "rol": old["rol"],
         "eski_puan": old["risk_puani"], "yeni_puan": new["risk_puani"],
         "ozet": {
-            "giderilen": count("giderildi"), "azalan": count("azaldi"),
-            "artan": count("artti"), "yeni_risk": count("yeni_risk"),
+            # Giderilen ve yeni riskler bulgu sayısıyla; azalan ve artan, risk düzeyi değişen madde sayısıyla
+            "giderilen": sum(len(c["giderilen_bulgular"]) for c in changes),
+            "azalan": sum(1 for c in changes if c["risk_degisimi"] == "azaldi" and not c["giderilen_bulgular"]),
+            "artan": sum(1 for c in changes if c["risk_degisimi"] == "artti" and not c["yeni_bulgular"]),
+            "yeni_risk": sum(len(c["yeni_bulgular"]) for c in changes),
             "degisen_madde": sum(1 for c in changes if c["durum"] != "degismedi" and c["bolum"] == "madde"),
             "bilgiler_degisti": any(c["durum"] != "degismedi" and c["bolum"] == "bilgiler" for c in changes),
         },
