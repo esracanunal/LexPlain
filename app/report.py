@@ -113,7 +113,7 @@ _DURATION = [
                + _DUR_NUM + _DUR_UNIT),
     # "1 yıllık kira sözleşmesi", "12 ay süreli abonelik" (ama "bir aylık kira karşılığı" süre değildir)
     re.compile(r"(?<![\wçğıöşü])" + _DUR_NUM + _DUR_UNIT
-               + r"\s+(süreli\b|((kira|abonelik|hizmet)\s+)?sözleşme)"),
+               + r"\s+(süreli(dir)?\b|((kira|abonelik|hizmet)\s+)?sözleşme)"),
 ]
 _NOT_DURATION = re.compile(r"deneme|bildirim|ihbar|önceden|içinde|uzar")
 
