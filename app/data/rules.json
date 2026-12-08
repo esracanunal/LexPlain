@@ -106,8 +106,8 @@
       "desenler": [
         [
           "ceza|cezai şart|gecikme bedeli|tazminat",
-          "geç|gecik|ödenmez|ödenmemesi|ödemediği|zamanında",
-          "kira (bedel|paras|ödem|borc)|kiranın|kirayı|kiraları"
+          "geç|gecik|ödenmez|ödenmemesi|ödemediği|zamanında|ödemez",
+          "kira (bedel|paras|ödem|borc)|kiranın|kirayı|kiraları|kira (geç|gecik|öden)"
         ]
       ],
       "sade": "Kirayı geç öderseniz ayrıca bir ceza ödemeniz gerektiği yazıyor.",
@@ -117,7 +117,7 @@
       "ref": "TBK_346",
       "gecerlilik": "gecersiz_olabilir",
       "anahtar": "ceza",
-      "haric": "(ceza|cezai şart|gecikme bedeli|tazminat)\\w*[^.;]{0,40}(doğmaz|istenmez|istenmeyecek|uygulanmaz|uygulanmayacak|alınmaz|alınmayacak|talep edilmez|talep edilemez|ödenmeyecek|ödemez)|(hiçbir|herhangi bir) (ceza|gecikme)"
+      "haric": "(ceza|cezai şart|gecikme bedeli|tazminat)\\w*[^.;]{0,40}(doğmaz|istenmez|istenmeyecek|uygulanmaz|uygulanmayacak|alınmaz|alınmayacak|talep edilmez|talep edilemez|ödenmeyecek|ödemez\\b|ödenmez\\b)|(hiçbir|herhangi bir) (ceza|gecikme)"
     },
     {
       "id": "muacceliyet",
@@ -135,7 +135,7 @@
           "(kalan|geri kalan|tüm|bütün) (ay(lar)?(ın)?|sürenin|yılın) kira"
         ]
       ],
-      "haric": "^(?!.*(ödenmez|ödenmemesi|ödemediği|gecik|geç öden|temerrüt|muaccel)).*peşin",
+      "haric": "^(?!.*(ödenmez|ödenmemesi|ödemediği|gecik|geç öden|temerrüt|muaccel)).*peşin|erken (boşalt|çık|tahliye|fes|ayrıl)|bitmeden|dolmadan|süresinden önce",
       "sade": "Tek bir ayı geç öderseniz, sözleşme sonuna kadarki bütün kiraları birden ödemeniz gerektiği yazıyor.",
       "neden": "Bu tür 'muacceliyet' maddeleri konut kiralarında kanunen geçersizdir.",
       "oneri": "Maddenin çıkarılmasını isteyin. Buna dayanarak icra takibi yapılırsa süresinde itiraz edin.",
@@ -154,8 +154,8 @@
       "baslik": "Erken çıkışta sabit ceza öngörülmüş",
       "desenler": [
         [
-          "erken (çık|tahliye|fes|ayrıl)|süresinden önce|süre bitmeden|sözleşme süresi dolmadan",
-          "ceza|tazminat|aylık kira|kira bedeli tutarında|depozito (yanar|iade edilmez)"
+          "erken (çık|tahliye|fes|ayrıl)|süresinden önce|süre bitmeden|sözleşme süresi dolmadan|(sözleşme|süre)( süresi)? (bitmeden|sona ermeden|dolmadan)|erken boşalt",
+          "ceza|tazminat|aylık kira|kira bedeli tutarında|depozito (yanar|iade edilmez)|kalan (sürenin|ayların|süre)"
         ]
       ],
       "haric": "hiçbir (ceza|tazminat|bedel)|ceza (ödemez|ödemeyecek|alınmaz|istenmez)|tazminat (ödemez|ödemeyecek|istenmez)",
@@ -203,7 +203,7 @@
       "baslik": "Her türlü tamir ve onarım kiracıya yüklenmiş",
       "desenler": [
         [
-          "(tüm|her türlü|bütün|her nevi|büyük küçük) (tamir|tadilat|onarım|bakım|arıza|masraf)",
+          "(tüm|her türlü|bütün|her nevi|büyük küçük) (tamir|tadilat|onarım|bakım|arıza)",
           "kiracı"
         ]
       ],
@@ -444,7 +444,7 @@
       "baslik": "Sözleşme kendiliğinden yenileniyor",
       "desenler": [
         [
-          "otomatik(man)?( olarak)? (yenilen|uzar|devam)|kendiliğinden (yenilen|uzar)|aynı şartlarla (yenilen|uzar)"
+          "otomatik(man)?( olarak)?[^.;]{0,25}?(yenilen|uzar|devam)|kendiliğinden (yenilen|uzar)|aynı şartlarla (yenilen|uzar)"
         ]
       ],
       "haric": "yenilenmez|yenilenmeyecek|uzamaz|uzamayacak|devam etmez",
@@ -519,7 +519,7 @@
       "baslik": "Taahhüt bozulursa ödeme / indirim iadesi isteniyor",
       "desenler": [
         [
-          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (tüm |bütün )?(ay|dönem)(lar)?(ın)? (ücret|bedel)"
+          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (tüm |bütün )?(ay|dönem)(lar)?(ın)? (ücret|bedel)|kalan[^.;]{0,25}(ay|dönem)\\w*[^.;]{0,20}(tamam|tümü|hepsi|toplam)"
         ]
       ],
       "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
@@ -739,7 +739,8 @@
       "alternatif": "İşçi, iş sözleşmesinin sona ermesinden itibaren 1 yıl süreyle, yalnızca ……… ilinde ve işverenle doğrudan rekabet eden ……… alanında faaliyet göstermeyecektir.",
       "ref": "TBK_445",
       "gecerlilik": "gecerli_ama_riskli",
-      "anahtar": "rekabet|rakip"
+      "anahtar": "rekabet|rakip",
+      "haric": "tabi değil|tâbi değil|yoktur|uygulanmaz|bulunmamaktadır|getirilmez"
     },
     {
       "id": "cezai_sart_isci",
@@ -865,7 +866,7 @@
       "baslik": "İşveren görevinizi veya şehrinizi tek başına değiştirebiliyor",
       "desenler": [
         [
-          "(başka|farklı|diğer) (bir )?(şeh(i)?r|il|işyer|şube|görev|departman|birim)|(görev|iş) yeri(ni)? değiştir|naklen|tayin",
+          "(başka|farklı|diğer) (bir )?(şeh(i)?r|il|işyer|şube|görev|departman|birim)|(görev|iş) yeri(ni)?[^.;]{0,40}değiştir|naklen|tayin",
           "işveren|şirket|uygun gör|dilediği|gerekli gör|kabul eder"
         ]
       ],
@@ -899,6 +900,123 @@
       "gecerlilik": "gecersiz_olabilir",
       "tek_sefer": true,
       "anahtar": "tahliye|fesih|sona erdir"
+    },
+    {
+      "id": "fazla_mesai_odenmez",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "Fazla mesai",
+      "baslik": "Fazla mesai ücreti ödenmeyecek",
+      "desenler": [
+        [
+          "fazla (mesai|çalışma)",
+          "ödenmez|ödenmeyecek|ödenmeyeceği|ücret verilmez|talep edilemez"
+        ]
+      ],
+      "haric": "ayrıca|dahil|zamlı|%\\s?50|yüzde elli|serbest zaman",
+      "sade": "Mesai dışında çalışsanız bile bunun için hiç ücret ödenmeyeceği yazıyor.",
+      "neden": "Haftalık 45 saati aşan çalışma için en az yüzde elli zamlı ücret ödenmesi ya da serbest zaman verilmesi gerekir; fazla çalışma ücretinin hiç ödenmeyeceğini söyleyen madde işçiyi bağlamaz.",
+      "oneri": "Fazla mesainin yüzde elli zamlı ödeneceğini ya da serbest zaman olarak kullandırılacağını yazdırın ve çalıştığınız saatleri kaydedin.",
+      "alternatif": "Haftalık 45 saati aşan çalışmalar fazla çalışma sayılır ve her saat için yüzde elli zamlı ücret ödenir ya da işçinin talebiyle serbest zaman olarak kullandırılır.",
+      "ref": "IK_41",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "fazla (mesai|çalışma)|mesai"
+    },
+    {
+      "id": "yillik_izin_az",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "İzin",
+      "baslik": "Yıllık izin yasal alt sınırın altında",
+      "desenler": [
+        [
+          "yıllık (ücretli )?(izin|izni)",
+          "(?:^|[^\\d.,])([1-9]|1[0-3])\\s*(\\([a-zçğıöşü ]+\\)\\s*)?(iş )?gün"
+        ]
+      ],
+      "haric": "en az 14|ilave|ek olarak|fazlası",
+      "sade": "Yıllık izninizin 14 günden az olacağı yazıyor.",
+      "neden": "İşyerinde 1-5 yıl çalışan işçiye en az 14 gün, 5-15 yıl çalışana en az 20 gün, 15 yıl ve üstü çalışana en az 26 gün yıllık ücretli izin verilmesi gerekir. Bu süreler sözleşmeyle kısaltılamaz.",
+      "oneri": "İzin süresinin kanundaki sürelerden az olmayacağını yazdırın.",
+      "alternatif": "İşçiye, kıdemine göre 4857 sayılı İş Kanunu m. 53'te belirtilen sürelerden az olmamak üzere yıllık ücretli izin verilir.",
+      "ref": "IK_53",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "izin"
+    },
+    {
+      "id": "ucret_tarihi_belirsiz",
+      "turler": [
+        "is"
+      ],
+      "risk": "orta",
+      "kategori": "Ücret",
+      "baslik": "Maaşın ne zaman ödeneceği işverene bırakılmış",
+      "desenler": [
+        [
+          "ücret|maaş",
+          "(işveren|şirket)(in)? (uygun gördüğü|belirleyeceği|belirlediği|dilediği)[^.;]{0,15}(tarih|zaman|gün)"
+        ]
+      ],
+      "haric": null,
+      "sade": "Maaşınızın hangi gün ödeneceği yazmıyor; işverenin uygun gördüğü zaman ödeneceği söyleniyor.",
+      "neden": "İşçi ücreti en geç ayda bir ödenir. Ödeme gününün belirsiz bırakılması, maaşın gecikmesi hâlinde hakkınızı aramayı zorlaştırır.",
+      "oneri": "Ödeme gününü (ör. her ayın son iş günü) ve ödemenin banka hesabına yapılacağını yazdırın.",
+      "alternatif": "Ücret, her ayın son iş günü işçinin banka hesabına yatırılır.",
+      "ref": "IK_32",
+      "gecerlilik": "belirsiz",
+      "anahtar": "ücret|maaş|ödeme"
+    },
+    {
+      "id": "ihbarsiz_fesih",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "Fesih",
+      "baslik": "İşveren sizi bildirim süresi vermeden çıkarabilir",
+      "desenler": [
+        [
+          "ihbar süresi (vermeden|tanımadan|beklemeden)|ihbarsız|bildirim(de bulunmadan|sız)|önceden haber vermeden",
+          "fesh|çıkar|sona erdir|son ver"
+        ]
+      ],
+      "haric": "haklı neden|ahlak ve iyi niyet|işçi de|deneme|bu süre (içinde|zarfında)",
+      "sade": "İşverenin, kanundaki bildirim süresine uymadan ve tazminat ödemeden sözleşmeyi bitirebileceği yazıyor.",
+      "neden": "Haklı bir sebep yoksa işveren, işçinin kıdemine göre 2 ile 8 hafta arasındaki bildirim süresine uymak ya da bu sürenin ücretini (ihbar tazminatı) ödemek zorundadır. Kıdem tazminatı hakkı da sözleşmeyle kaldırılamaz.",
+      "oneri": "Fesih hâlinde kanundaki bildirim sürelerine uyulacağını ve tazminat haklarınızın saklı olduğunu yazdırın.",
+      "alternatif": "Taraflar, 4857 sayılı İş Kanunu m. 17'deki bildirim sürelerine uyarak sözleşmeyi feshedebilir; işçinin kıdem ve ihbar tazminatı hakları saklıdır.",
+      "ref": "IK_17",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "fesih|çıkar|ihbar"
+    },
+    {
+      "id": "kiraya_veren_ihtiyac",
+      "turler": [
+        "kira"
+      ],
+      "risk": "yuksek",
+      "kategori": "Fesih",
+      "baslik": "Ev sahibi ihtiyaç hâlinde sizi kısa sürede çıkarabilir",
+      "desenler": [
+        [
+          "kiraya veren",
+          "ihtiyaç|gereksinim|kendisi oturmak|yakın(lar)?ı oturacak",
+          "çıkar|tahliye|fesh|boşalt|sona erdir"
+        ]
+      ],
+      "haric": "dava yoluyla|kanuni süre|kanundaki şartlar",
+      "sade": "Ev sahibinin, ihtiyacı olduğunu söyleyerek kısa bir bildirimle sizi evden çıkarabileceği yazıyor.",
+      "neden": "Konut kirasında ev sahibi gereksinim nedeniyle ancak kanundaki şartlarla ve dava yoluyla, belirli süreli sözleşmelerde süre sonunda tahliye isteyebilir. Sözleşmeye eklenen daha kolay çıkarma yolları kiracıyı bağlamaz.",
+      "oneri": "Bu maddenin çıkarılmasını ya da 'kanundaki şartlar saklıdır' şeklinde yazılmasını isteyin.",
+      "alternatif": null,
+      "ref": "TBK_354",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "tahliye|fesih|ihtiyaç"
     }
   ],
   "eksik_kontrolleri": [
@@ -981,7 +1099,7 @@
       "baslik": "Maaşınız açıkça yazılmamış",
       "aciklama": "Brüt ya da net maaş tutarı ve ödeme günü bulunamadı. Tutarın 'net' mi 'brüt' mü olduğunu mutlaka yazdırın.",
       "kosul": null,
-      "aranan": "(ücret|maaş)[^.]{0,60}(\\d|tl|₺|türk lirası)"
+      "aranan": "(ücret|maaş)[^.]{0,60}(\\d|tl|₺|türk lirası)|\\d[\\d.,]*\\s*(tl|₺|türk lirası)[^.;]{0,30}(ücret|maaş)"
     },
     {
       "id": "eksik_is_saat",

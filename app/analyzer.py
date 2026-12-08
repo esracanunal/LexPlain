@@ -33,6 +33,19 @@ _CONTRACT_WORDS = re.compile(
 )
 
 
+MSG_NOT_TURKISH = ("Bu metin Türkçe görünmüyor. LexPlain şu an yalnızca Türkçe sözleşmeleri inceleyebiliyor; "
+                   "sonuçlar anlamlı olmayabilir.")
+_TR_WORDS = re.compile(r"\b(ve|bir|bu|ile|için|olarak|veya|da|de|her|olan|ise|gibi|kadar|tarafından)\b")
+_EN_WORDS = re.compile(r"\b(the|and|of|to|shall|is|in|with|for|by|any|this|be|or|agreement)\b")
+
+
+def looks_turkish(text: str) -> bool:
+    """Sık kullanılan İngilizce kelimeler Türkçe olanlardan belirgin biçimde fazlaysa metin Türkçe sayılmaz."""
+    low = tr_lower(text)
+    tr, en = len(_TR_WORDS.findall(low)), len(_EN_WORDS.findall(low))
+    return not (en >= 5 and en > 2 * tr)
+
+
 def looks_like_contract(text: str) -> bool:
     """Metinde sözleşmeye özgü kelimelerden en az üç farklısı geçiyor mu?"""
     return len({m.group(0) for m in _CONTRACT_WORDS.finditer(tr_lower(text))}) >= 3
@@ -130,7 +143,9 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
     if role_note:
         report["rol_ad"] = f"{report['rol_ad']}: {role_note}" if ctype != "diger" else role_note
 
-    if not looks_like_contract(masked):
+    if not looks_turkish(masked):
+        warning = MSG_NOT_TURKISH  # "sözleşmeye benzemiyor" yerine asıl sebebi söyle
+    elif not looks_like_contract(masked):
         warning = f"{MSG_NOT_CONTRACT} {warning}" if warning else MSG_NOT_CONTRACT
 
     for f in report["bulgular"]:

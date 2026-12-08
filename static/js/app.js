@@ -769,7 +769,10 @@ function renderComparison(c) {
       el("h3", {}, el("span", { text: ch.baslik }),
         el("span", { class: "lx-compare-tag", text: CLAUSE_STATE[ch.durum] }),
         ch.risk_degisimi !== "ayni" ? el("span", { class: `lx-compare-tag ${riskCls}`, text: riskText }) : null),
-      ch.risk_basligi ? el("p", { class: "lx-muted", text: `${ch.risk_degisimi === "giderildi" ? "Giderilen" : "Risk"}: ${ch.risk_basligi}` }) : null,
+      ch.giderilen_bulgular?.length ? el("p", { class: "lx-muted", text: `Giderilen: ${ch.giderilen_bulgular.join("; ")}` }) : null,
+      ch.yeni_bulgular?.length ? el("p", { class: "lx-muted", text: `Yeni risk: ${ch.yeni_bulgular.join("; ")}` }) : null,
+      (ch.giderilen_bulgular?.length || ch.yeni_bulgular?.length) ? null
+        : ch.risk_basligi ? el("p", { class: "lx-muted", text: `Risk: ${ch.risk_basligi}` }) : null,
       ch.not ? el("p", { class: "lx-muted", text: ch.not }) : null,
       body));
   }
