@@ -54,6 +54,9 @@ def _from_txt(data: bytes) -> str:
     raise ExtractionError("Metin dosyasının karakter kodlaması okunamadı.")
 
 
+# Görüntüye çevrilen sayfanın uzun kenarı en fazla bu kadar piksel olur. Ölçek sabit olsaydı, sayfa boyutu
+# çok büyük yazılmış birkaç yüz baytlık bir PDF sunucuda gigabaytlarca bellek tüketebilirdi.
+MAX_RENDER_PX = 2400
 MAX_PAGES = 10          # tek seferde yapay zekâ ile okunabilecek en fazla sayfa (fotoğraf ya da taranmış PDF sayfası)
 MIN_PAGE_CHARS = 20    # bundan az metin içeren PDF sayfası taranmış (görüntü) sayfa kabul edilir
 
@@ -237,6 +240,12 @@ def _read_embedded_images(reader, indexes: list[int], pages: list, notes: list) 
         )
 
 
+def _render_scale(width_pt: float, height_pt: float) -> float:
+    """A4 gibi normal sayfalarda 2 kat; çok büyük sayfalarda uzun kenar MAX_RENDER_PX'i geçmeyecek kadar."""
+    longest = max(width_pt, height_pt, 1.0)
+    return min(2.0, MAX_RENDER_PX / longest)
+
+
 def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
     """Verilen PDF sayfalarını görüntüye çevirip yapay zekâ ile okur: {sayfa_no: metin}.
 
@@ -248,8 +257,9 @@ def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
         pdf = pdfium.PdfDocument(data)
         images = {}
         for i in indexes:
+            page = pdf[i]
             buf = io.BytesIO()
-            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
+            page.render(scale=_render_scale(page.get_width(), page.get_height())).to_pil().save(buf, format="PNG")
             images[i] = buf.getvalue()
     except Exception as exc:  # noqa: BLE001
         log.warning("Taranmış PDF görüntüye çevrilemedi: %s", exc)

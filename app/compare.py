@@ -17,6 +17,8 @@ _HEADING = re.compile(r"^\s*(?:madde\s*\d+(?:\.\d+)?|\d{1,2}(?:\.\d{1,2})?[.)\-]
 # "25000" → "35000" değişse bile oran %98'in üstünde kalır ama madde değişmiştir.
 MATCH_RATIO = 0.5   # bu benzerliğin altı aynı madde sayılmaz
 PREAMBLE_TITLE = "Sözleşme bilgileri"
+# privacy.mask_personal_data'nın metne yazdığı yer tutucular: [AD_SOYAD], [TC_KIMLIK], [E-POSTA] ...
+_MASK_TOKEN = re.compile(r"\[(?:AD_SOYAD|ADRES|TC_KIMLIK|TELEFON|E-POSTA|IBAN)\]")
 MSG_MASKED_CHANGE = ("Bu bölümde gizlenen bir kişisel bilgi (ör. ad-soyad, adres, IBAN, telefon) değişti; "
                      "gizlilik nedeniyle değerin kendisi gösterilmiyor.")
 
@@ -40,9 +42,20 @@ def _match(old_clauses: list, new_clauses: list) -> list:
     """Maddeleri metin benzerliğine göre eşleştirir: [(eski|None, yeni|None, oran)]."""
     pairs, used = [], set()
     candidates = []
-    for i, o in enumerate(old_clauses):
-        for j, n in enumerate(new_clauses):
-            ratio = SequenceMatcher(None, _body(o["text"]), _body(n["text"])).ratio()
+    # Benzerlik karakter yerine kelime dizileri üzerinden hesaplanır: madde başına birkaç düzine öğe olduğu için
+    # çok daha hızlıdır ve "3 aylık" → "4 aylık" gibi tek kelimelik değişiklikleri de kaçırmaz.
+    old_bodies = [_body(o["text"]).split() for o in old_clauses]
+    new_bodies = [_body(n["text"]).split() for n in new_clauses]
+    for j, nb in enumerate(new_bodies):
+        # set_seq2 yeni madde için bir kez hazırlanır; real_quick_ratio ve quick_ratio, ratio'nun ucuz üst
+        # sınırlarıdır. Eşiğin altında kalan çiftler pahalı hesaba girmez (çok maddeli metinlerde kare büyüme).
+        matcher = SequenceMatcher(None, autojunk=False)
+        matcher.set_seq2(nb)
+        for i, ob in enumerate(old_bodies):
+            matcher.set_seq1(ob)
+            if matcher.real_quick_ratio() < MATCH_RATIO or matcher.quick_ratio() < MATCH_RATIO:
+                continue
+            ratio = matcher.ratio()
             if ratio >= MATCH_RATIO:
                 candidates.append((ratio, i, j))
     matched_old = set()
@@ -94,6 +107,11 @@ def _raw_texts(raw_text: str, clauses: list) -> dict:
     değiştiğinde iki metin aynı görünür. Maskesiz metin aynı biçimde maddelere ayrılabiliyorsa bu tür
     değişiklikleri fark edebilmek için madde madde eşlenir; ayrılamıyorsa boş sözlük döner.
     """
+    if _MASK_TOKEN.search(raw_text):
+        # Arayüz ilk taslağı analiz sonucundaki (zaten maskelenmiş) metin olarak gönderir. Maskesiz hâli
+        # bilinmediği için "gizlenen bilgi değişti" kontrolü yapılamaz; yapılırsa aynı taslakta bile
+        # "[AD_SOYAD]" ile gerçek ad farklı görünür ve her seferinde değişiklik bildirilir.
+        return {}
     raw = split_clauses(normalize_space(raw_text))
     if [r.preamble for r in raw] != [c["preamble"] for c in clauses]:
         return {}

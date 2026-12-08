@@ -59,10 +59,10 @@
       "desenler": [
         [
           "artış|artırıl|\\bzam\\b|zamm|yeni(lenen)? kira|kira bedeli",
-          "kiraya veren(in)? (tarafından )?(.{0,40})?(belirle|tespit)|serbest(çe)?|dilediği (oran|miktar)|piyasa koşullarına göre|emsal (kira|rayiç)|tek taraflı"
+          "kiraya veren(in)? (tarafından )?(.{0,40})?(belirle|tespit)|serbest(çe)? (olarak )?(belirle|artır|tespit|değiştir)|dilediği (oran|miktar)|piyasa koşullarına göre|emsal (kira|rayiç)|tek taraflı"
         ]
       ],
-      "haric": "artıramaz|artırılamaz|belirleyemez|değiştiremez|hesab|\\biban\\b|\\[iban\\]",
+      "haric": "artıramaz|artırılamaz|belirleyemez|değiştiremez|hesab|\\biban\\b|\\[iban\\]|serbest meslek",
       "sade": "Yeni dönem kirasını ev sahibinin istediği gibi belirleyebileceği yazıyor.",
       "neden": "Konut kirasında yenilenen dönemde artış, son 12 aylık TÜFE ortalamasını geçemez. Bu madde yasal sınırı aşan bir artışa kapı aralıyor.",
       "oneri": "Artışın 'TÜFE on iki aylık ortalama değişim oranını geçmemek üzere' yapılacağını yazdırın.",
@@ -116,7 +116,8 @@
       "alternatif": "Kira bedelinin zamanında ödenmemesi hâlinde kiraya veren, kanuni gecikme faizi talep edebilir.",
       "ref": "TBK_346",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "ceza"
+      "anahtar": "ceza",
+      "haric": "(ceza|cezai şart|gecikme bedeli|tazminat)\\w*[^.;]{0,40}(doğmaz|istenmez|istenmeyecek|uygulanmaz|uygulanmayacak|alınmaz|alınmayacak|talep edilmez|talep edilemez|ödenmeyecek|ödemez)|(hiçbir|herhangi bir) (ceza|gecikme)"
     },
     {
       "id": "muacceliyet",
@@ -352,7 +353,8 @@
       "ref": "TBK_346",
       "gecerlilik": "belirsiz",
       "tek_sefer": true,
-      "anahtar": "gider|aidat|masraf"
+      "anahtar": "gider|aidat|masraf",
+      "haric": "kiraya veren[^.;]{0,60}(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,20}(karşıla|öde|üstlen)|(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,40}kiraya verene ait"
     },
     {
       "id": "kefil_azami_yok",
@@ -777,7 +779,7 @@
           "iade|geri öde|tazmin|karşıla"
         ]
       ],
-      "haric": "işveren (tarafından )?(karşılan|öden|üstlen)|işverene ait|işçiden (geri )?(istenmez|talep edilmez)",
+      "haric": "işveren (tarafından )?(karşılan|öden|üstlen)|işverene ait|işçiden (geri )?(istenmez|talep edilmez)|işveren[,\\s][^.;]{0,60}(karşılar|öder|üstlenir)|(işçi|çalışan)(dan)? (geri )?(istemez|talep etmez)",
       "sade": "Size verilen eğitimin masrafını, belirli bir süre dolmadan işten ayrılırsanız geri ödemeniz isteniyor.",
       "neden": "Bu tür madde geçerli olabilir, ancak yalnızca gerçekten yapılan ve belgelenen giderle sınırlı olmalı, çalıştığınız süreye göre azalmalıdır. Sabit ve yüksek bir tutar ceza niteliği taşıyabilir.",
       "oneri": "Tutarın belgelenmiş gerçek gider olmasını ve çalıştığınız her ay için oransal olarak azalmasını yazdırın.",

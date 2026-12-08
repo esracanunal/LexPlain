@@ -62,11 +62,13 @@ def client_ip(request: Request) -> str:
     X-Forwarded-For başlığının İLK değeri istemcinin kendisi tarafından yazılabilir; Render'ın vekil
     sunucusu bu başlığı silmez, yalnızca sonuna ekler. İlk değere güvenmek, her istekte farklı bir
     adres yazarak sınırın aşılmasına izin verir. Bu yüzden sırasıyla:
-    1. True-Client-IP / CF-Connecting-IP: Render'ın önündeki Cloudflare yazar, istemci değiştiremez.
+    1. CF-Connecting-IP: Render'ın önündeki Cloudflare her istekte kendisi yazar; istemcinin gönderdiği değerin
+       üzerine yazıldığı için değiştirilemez. True-Client-IP ise yalnızca bazı Cloudflare ayarlarında yazılır;
+       yazılmadığı durumda istemcinin gönderdiği değer olduğu gibi geçebilir, bu yüzden ancak ikinci sırada bakılır.
     2. X-Forwarded-For listesinde SAĞDAN sola ilk genel (özel ağ dışı) adres: en yakın vekilin eklediği.
     3. Bağlantının kendi adresi (yerel geliştirme).
     """
-    for header in ("true-client-ip", "cf-connecting-ip"):
+    for header in ("cf-connecting-ip", "true-client-ip"):
         ip = _public_ip(request.headers.get(header, ""))
         if ip:
             return ip
