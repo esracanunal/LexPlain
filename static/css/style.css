@@ -428,6 +428,9 @@ button { font: inherit; }
   .lx-facts { margin-bottom: 0; }
   .lx-form { padding: var(--s-5) var(--s-4); }
   .lx-role-options { grid-template-columns: 1fr; }
+  /* Sonuç sekmeleri dar ekrana sığsın: "Araçlar" sekmesi kaydırma çubuğu gizli olduğu için fark edilmiyordu */
+  .lx-tabs { gap: var(--s-3); flex-wrap: wrap; overflow-x: visible; }
+  .lx-tab { font-size: var(--fs-sm); }
   .lx-section { padding: var(--s-7) 0; }
   .lx-steps { grid-template-columns: 1fr; gap: var(--s-5); }
   .lx-catch li { grid-template-columns: 1fr; gap: var(--s-1); }
