@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from . import ai_engine, analyzer, config
 from .extract import ExtractionError, SUPPORTED_EXT, extract_images, extract_text_with_notes
@@ -55,6 +55,13 @@ class AskRequest(BaseModel):
     rol: Role = "otomatik"
     rol_aciklama: str = Field("", max_length=120)
     gecmis: list[ChatTurn] = Field(default_factory=list, max_length=20)
+
+    @field_validator("soru", mode="before")
+    @classmethod
+    def _strip_question(cls, value):
+        # Uzunluk sınırı, baştaki/sondaki boşluklar ve görünmez karakterler atıldıktan sonra uygulanır:
+        # "   " gibi boş bir soru 422 döner.
+        return _INVISIBLE.sub("", value).strip() if isinstance(value, str) else value
 
 
 # Görünmez karakterler (sıfır genişlikli boşluk vb.) uzunluk sınırını aşmak için kullanılamasın.

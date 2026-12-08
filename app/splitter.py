@@ -30,9 +30,16 @@ def _title(text: str) -> str:
     return (first[:77] + "…") if len(first) > 80 else first
 
 
+# "MADDE 1 -", "Madde 2:" gibi açıkça yazılmış başlık: numaradan sonra ayraç ya da satır sonu gelir.
+_EXPLICIT = re.compile(r"[ \t]*(?:MADDE|Madde|madde)[ \t]*\d+(?:\.\d+)?[ \t]*(?:[-–—:.)]|\n|$)")
+
+
 def _spans_by_heading(text: str):
     starts = [m.start() for m in _HEADING.finditer(text)]
-    if len(starts) < 3:
+    # Üç başlık yeterli kanıttır. İki başlık ancak ikisi de açıkça "MADDE n -" biçimindeyse kabul edilir;
+    # böylece iki maddelik kısa sözleşmeler tek parçaya dönüşmez, "1." ile başlayan sıradan satırlar da
+    # madde sanılmaz.
+    if len(starts) < 2 or (len(starts) == 2 and not all(_EXPLICIT.match(text, s) for s in starts)):
         return None
     spans = []
     if text[: starts[0]].strip():

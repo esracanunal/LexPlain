@@ -753,9 +753,10 @@ function renderComparison(c) {
   if (o.azalan) parts.push(`${o.azalan} risk azaldı`);
   if (o.artan) parts.push(`${o.artan} risk arttı`);
   if (o.yeni_risk) parts.push(`${o.yeni_risk} yeni risk eklendi`);
+  const infoText = o.bilgiler_degisti ? " Sözleşme bilgileri (giriş bölümü) değişti." : "";
   out.append(el("p", { class: "lx-compare-summary" },
     el("b", { text: `Risk puanı ${c.eski_puan} → ${c.yeni_puan}. ` }),
-    `${o.degisen_madde} madde farklı.${parts.length ? " " + parts.join(", ") + "." : ""}`));
+    `${o.degisen_madde} madde farklı.${infoText}${parts.length ? " " + parts.join(", ") + "." : ""}`));
   for (const ch of c.degisiklikler) {
     const [riskText, riskCls] = RISK_CHANGE[ch.risk_degisimi];
     const body = ch.fark
@@ -769,6 +770,7 @@ function renderComparison(c) {
         el("span", { class: "lx-compare-tag", text: CLAUSE_STATE[ch.durum] }),
         ch.risk_degisimi !== "ayni" ? el("span", { class: `lx-compare-tag ${riskCls}`, text: riskText }) : null),
       ch.risk_basligi ? el("p", { class: "lx-muted", text: `${ch.risk_degisimi === "giderildi" ? "Giderilen" : "Risk"}: ${ch.risk_basligi}` }) : null,
+      ch.not ? el("p", { class: "lx-muted", text: ch.not }) : null,
       body));
   }
 }
