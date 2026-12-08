@@ -40,9 +40,20 @@ def _match(old_clauses: list, new_clauses: list) -> list:
     """Maddeleri metin benzerliğine göre eşleştirir: [(eski|None, yeni|None, oran)]."""
     pairs, used = [], set()
     candidates = []
-    for i, o in enumerate(old_clauses):
-        for j, n in enumerate(new_clauses):
-            ratio = SequenceMatcher(None, _body(o["text"]), _body(n["text"])).ratio()
+    # Benzerlik karakter yerine kelime dizileri üzerinden hesaplanır: madde başına birkaç düzine öğe olduğu için
+    # çok daha hızlıdır ve "3 aylık" → "4 aylık" gibi tek kelimelik değişiklikleri de kaçırmaz.
+    old_bodies = [_body(o["text"]).split() for o in old_clauses]
+    new_bodies = [_body(n["text"]).split() for n in new_clauses]
+    for j, nb in enumerate(new_bodies):
+        # set_seq2 yeni madde için bir kez hazırlanır; real_quick_ratio ve quick_ratio, ratio'nun ucuz üst
+        # sınırlarıdır. Eşiğin altında kalan çiftler pahalı hesaba girmez (çok maddeli metinlerde kare büyüme).
+        matcher = SequenceMatcher(None, autojunk=False)
+        matcher.set_seq2(nb)
+        for i, ob in enumerate(old_bodies):
+            matcher.set_seq1(ob)
+            if matcher.real_quick_ratio() < MATCH_RATIO or matcher.quick_ratio() < MATCH_RATIO:
+                continue
+            ratio = matcher.ratio()
             if ratio >= MATCH_RATIO:
                 candidates.append((ratio, i, j))
     matched_old = set()

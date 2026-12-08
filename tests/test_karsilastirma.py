@@ -57,3 +57,30 @@ def test_word_diff():
         {"tip": "ayni", "metin": "a"}, {"tip": "silindi", "metin": "b"},
         {"tip": "eklendi", "metin": "x"}, {"tip": "ayni", "metin": "c"},
     ]
+
+
+def test_tek_rakam_degisikligi_fark_sayilir():
+    # Uzun bir maddede yalnızca "4" → "3" değişse de madde "değişti" görünmeli (karakter benzerliği %98'i aşar).
+    govde = ("Kiracı, sözleşme imzası sırasında {n} aylık kira bedeli tutarında depozitoyu kiraya verenin "
+             "banka hesabına yatırır ve depozito sözleşme sonunda hasar tespiti yapıldıktan sonra iade edilir.")
+    sablon = "MADDE 1 - Taraflar aşağıdadır.\nMADDE 2 - {g}\nMADDE 3 - Diğer hususlarda kanun uygulanır."
+    from app import compare
+    c = compare.compare(sablon.format(g=govde.format(n=4)), sablon.format(g=govde.format(n=3)), "kira", "kiraci")
+    assert any(d["durum"] == "degisti" for d in c["degisiklikler"])
+
+
+def test_cok_maddeli_metin_hizli_karsilastirilir():
+    import random
+    import time
+
+    from app import compare
+    random.seed(1)
+    kelimeler = "kiracı kiraya veren bedel ödeme ay gün süre fesih depozito hesap banka tamir bakım".split()
+
+    def metin(n):
+        return "\n".join(f"{i % 99 + 1}. Madde " + " ".join(random.choice(kelimeler) for _ in range(8)) + "."
+                         for i in range(n))
+
+    basla = time.monotonic()
+    compare.compare(metin(600), metin(600), "kira", "kiraci")
+    assert time.monotonic() - basla < 15  # önceki sürüm ~30 sn sürüyordu
