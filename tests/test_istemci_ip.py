@@ -30,3 +30,10 @@ def test_gecersiz_baslik_yok_sayilir():
 
 def test_baslik_yoksa_baglanti_adresi():
     assert client_ip(_istek({}, host="127.0.0.1")) == "127.0.0.1"
+
+
+def test_cf_connecting_ip_sahte_true_client_ip_ustune_tercih_edilir():
+    # İstemci her istekte farklı bir True-Client-IP yazıyor; Cloudflare'in yazdığı CF-Connecting-IP değişmiyor.
+    adresler = {client_ip(_istek({"True-Client-IP": f"5.5.5.{i}", "CF-Connecting-IP": "176.88.30.40"}))
+                for i in range(10)}
+    assert adresler == {"176.88.30.40"}
