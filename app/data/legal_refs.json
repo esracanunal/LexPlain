@@ -141,7 +141,7 @@
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 53",
     "baslik": "Yıllık ücretli izin",
-    "ozet": "Deneme süresi dahil en az bir yıl çalışan işçi yıllık ücretli izne hak kazanır. Yıllık ücretli izin hakkından vazgeçilemez; izin, sözleşme sürerken paraya çevrilemez."
+    "ozet": "Deneme süresi dahil en az bir yıl çalışan işçi yıllık ücretli izne hak kazanır. Yıllık ücretli izin hakkından vazgeçilemez; izin, sözleşme sürerken paraya çevrilemez. İzin süresi, işyerindeki kıdeme göre 1-5 yıl için en az 14 gün, 5-15 yıl için en az 20 gün, 15 yıl ve üstü için en az 26 gündür."
   },
   "IK_KIDEM": {
     "kanun": "1475 sayılı İş Kanunu",
@@ -184,5 +184,17 @@
     "madde": "m. 4/g",
     "baslik": "Döviz cinsinden kira yasağı",
     "ozet": "Türkiye'de yerleşik kişiler arasında yapılan konut ve çatılı işyeri kira sözleşmelerinde kira bedeli kural olarak döviz cinsinden veya dövize endeksli kararlaştırılamaz; böyle kararlaştırılan bedel Türk lirası üzerinden belirlenir. Bazı istisnalar ilgili Tebliğde sayılmıştır."
+  },
+  "IK_17": {
+    "kanun": "4857 sayılı İş Kanunu",
+    "madde": "m. 17",
+    "baslik": "Süreli fesih (ihbar süreleri)",
+    "ozet": "Belirsiz süreli iş sözleşmesini feshetmek isteyen taraf, karşı tarafa işçinin kıdemine göre 2, 4, 6 veya 8 haftalık bildirim süresi vermek zorundadır. Bildirim süresine uymayan taraf, bu sürenin ücreti tutarında ihbar tazminatı öder."
+  },
+  "IK_32": {
+    "kanun": "4857 sayılı İş Kanunu",
+    "madde": "m. 32",
+    "baslik": "Ücretin ödenmesi",
+    "ozet": "Ücret en geç ayda bir ödenir; iş veya toplu iş sözleşmeleriyle ödeme süresi bir haftaya kadar indirilebilir."
   }
 }
