@@ -17,6 +17,8 @@ _HEADING = re.compile(r"^\s*(?:madde\s*\d+(?:\.\d+)?|\d{1,2}(?:\.\d{1,2})?[.)\-]
 # "25000" → "35000" değişse bile oran %98'in üstünde kalır ama madde değişmiştir.
 MATCH_RATIO = 0.5   # bu benzerliğin altı aynı madde sayılmaz
 PREAMBLE_TITLE = "Sözleşme bilgileri"
+# privacy.mask_personal_data'nın metne yazdığı yer tutucular: [AD_SOYAD], [TC_KIMLIK], [E-POSTA] ...
+_MASK_TOKEN = re.compile(r"\[(?:AD_SOYAD|ADRES|TC_KIMLIK|TELEFON|E-POSTA|IBAN)\]")
 MSG_MASKED_CHANGE = ("Bu bölümde gizlenen bir kişisel bilgi (ör. ad-soyad, adres, IBAN, telefon) değişti; "
                      "gizlilik nedeniyle değerin kendisi gösterilmiyor.")
 
@@ -105,6 +107,11 @@ def _raw_texts(raw_text: str, clauses: list) -> dict:
     değiştiğinde iki metin aynı görünür. Maskesiz metin aynı biçimde maddelere ayrılabiliyorsa bu tür
     değişiklikleri fark edebilmek için madde madde eşlenir; ayrılamıyorsa boş sözlük döner.
     """
+    if _MASK_TOKEN.search(raw_text):
+        # Arayüz ilk taslağı analiz sonucundaki (zaten maskelenmiş) metin olarak gönderir. Maskesiz hâli
+        # bilinmediği için "gizlenen bilgi değişti" kontrolü yapılamaz; yapılırsa aynı taslakta bile
+        # "[AD_SOYAD]" ile gerçek ad farklı görünür ve her seferinde değişiklik bildirilir.
+        return {}
     raw = split_clauses(normalize_space(raw_text))
     if [r.preamble for r in raw] != [c["preamble"] for c in clauses]:
         return {}
