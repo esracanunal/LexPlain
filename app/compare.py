@@ -7,11 +7,18 @@ import re
 from difflib import SequenceMatcher
 
 from . import analyzer
+from .splitter import split_clauses
+from .textutil import normalize_space
 
 _RANK = {None: 0, "dusuk": 1, "orta": 2, "yuksek": 3}
 _HEADING = re.compile(r"^\s*(?:madde\s*\d+(?:\.\d+)?|\d{1,2}(?:\.\d{1,2})?[.)\-])\s*[-–:.]?\s*", re.IGNORECASE)
-SAME_RATIO = 0.98   # bu benzerliğin üstü "değişmedi"
+# Benzerlik oranı yalnızca hangi eski maddenin hangi yeni maddeye karşılık geldiğini bulmak için kullanılır.
+# "Değişti mi?" sorusu orana göre değil, metnin kendisine göre cevaplanır: uzun bir maddede yalnızca
+# "25000" → "35000" değişse bile oran %98'in üstünde kalır ama madde değişmiştir.
 MATCH_RATIO = 0.5   # bu benzerliğin altı aynı madde sayılmaz
+PREAMBLE_TITLE = "Sözleşme bilgileri"
+MSG_MASKED_CHANGE = ("Bu bölümde gizlenen bir kişisel bilgi (ör. ad-soyad, adres, IBAN, telefon) değişti; "
+                     "gizlilik nedeniyle değerin kendisi gösterilmiyor.")
 
 
 def _body(text: str) -> str:
@@ -80,38 +87,65 @@ def _risk_change(old_risk, new_risk) -> str:
     return "ayni"
 
 
+def _raw_texts(raw_text: str, clauses: list) -> dict:
+    """madde_id -> maskelenmemiş metin.
+
+    Karşılaştırma maskeli metin üzerinden yapılır; bu yüzden yalnızca maskelenen bir bilgi (ör. adres)
+    değiştiğinde iki metin aynı görünür. Maskesiz metin aynı biçimde maddelere ayrılabiliyorsa bu tür
+    değişiklikleri fark edebilmek için madde madde eşlenir; ayrılamıyorsa boş sözlük döner.
+    """
+    raw = split_clauses(normalize_space(raw_text))
+    if [r.preamble for r in raw] != [c["preamble"] for c in clauses]:
+        return {}
+    return {c["id"]: r.text for c, r in zip(clauses, raw)}
+
+
 def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role: str = "otomatik") -> dict:
     old = analyzer.analyze(old_text, contract_type, role, "kural")
     # Yeni taslak, eskisiyle aynı tür ve rolde incelenir
     new = analyzer.analyze(new_text, old["sozlesme_turu"], old["rol"], "kural")
     old_risk, new_risk = _worst(old), _worst(new)
-    old_clauses = [{"id": c["id"], "text": c["text"]} for c in old["maddeler"] if not c["preamble"]]
-    new_clauses = [{"id": c["id"], "text": c["text"]} for c in new["maddeler"] if not c["preamble"]]
+    old_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in old["maddeler"]]
+    new_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in new["maddeler"]]
+    old_raw, new_raw = _raw_texts(old_text, old_all), _raw_texts(new_text, new_all)
+
+    # Giriş bölümü (ilk maddeden önceki başlık, taraflar, kira bedeli, tarih, adres) da karşılaştırılır.
+    # Her taslakta en fazla bir giriş bölümü olduğu için benzerliğe bakılmadan birbiriyle eşlenir.
+    old_pre = next((c for c in old_all if c["preamble"]), None)
+    new_pre = next((c for c in new_all if c["preamble"]), None)
+    pairs = [(old_pre, new_pre)] if (old_pre or new_pre) else []
+    pairs += [(o, n) for o, n, _ in _match([c for c in old_all if not c["preamble"]],
+                                            [c for c in new_all if not c["preamble"]])]
 
     changes = []
-    for o, n, ratio in _match(old_clauses, new_clauses):
+    for o, n in pairs:
         o_risk = old_risk.get(o["id"]) if o else None
         n_risk = new_risk.get(n["id"]) if n else None
-        if o and n and ratio >= SAME_RATIO:
-            durum = "degismedi"
-        elif o and n:
-            durum = "degisti"
+        masked_change = False
+        if o and n:
+            same = _body(o["text"]) == _body(n["text"])
+            if same and o["id"] in old_raw and n["id"] in new_raw:
+                masked_change = _body(old_raw[o["id"]]) != _body(new_raw[n["id"]])
+            durum = "degismedi" if same and not masked_change else "degisti"
         else:
             durum = "silindi" if o else "eklendi"
         risk = _risk_change(o_risk[0] if o_risk else None, n_risk[0] if n_risk else None)
         if durum == "degismedi" and risk == "ayni":
             continue  # yalnızca farklar gösterilir
+        is_preamble = (o or n)["preamble"]
         changes.append({
             "durum": durum,
+            "bolum": "bilgiler" if is_preamble else "madde",
             "eski_madde": o["id"] if o else None,
             "yeni_madde": n["id"] if n else None,
-            "baslik": (n or o)["text"].split("\n", 1)[0][:80],
+            "baslik": PREAMBLE_TITLE if is_preamble else (n or o)["text"].split("\n", 1)[0][:80],
             "eski_risk": o_risk[0] if o_risk else None,
             "yeni_risk": n_risk[0] if n_risk else None,
             "risk_degisimi": risk,
             "risk_basligi": (n_risk or o_risk or (None, None))[1],
             "fark": word_diff(o["text"], n["text"]) if (o and n) else None,
             "metin": None if (o and n) else (n or o)["text"],
+            "not": MSG_MASKED_CHANGE if masked_change else None,
         })
 
     count = lambda key: sum(1 for c in changes if c["risk_degisimi"] == key)  # noqa: E731
@@ -121,7 +155,8 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
         "ozet": {
             "giderilen": count("giderildi"), "azalan": count("azaldi"),
             "artan": count("artti"), "yeni_risk": count("yeni_risk"),
-            "degisen_madde": sum(1 for c in changes if c["durum"] != "degismedi"),
+            "degisen_madde": sum(1 for c in changes if c["durum"] != "degismedi" and c["bolum"] == "madde"),
+            "bilgiler_degisti": any(c["durum"] != "degismedi" and c["bolum"] == "bilgiler" for c in changes),
         },
         "degisiklikler": changes,
     }

@@ -87,6 +87,9 @@ def _from_pdf(data: bytes, notes: list) -> str:
         raise ExtractionError(MSG_PDF_UNREADABLE) from exc
 
     scanned = [i for i, t in enumerate(pages) if len(t.strip()) < MIN_PAGE_CHARS]
+    # Seçilebilir metni olan sayfalara görsel olarak eklenmiş içerik (ör. resim olarak yapıştırılmış bir madde)
+    # ayrıca okunur; okunamazsa sayfa numarasıyla bildirilir.
+    _read_embedded_images(reader, [i for i in range(len(pages)) if i not in scanned], pages, notes)
     if not scanned:
         return "\n\n".join(pages).strip()
 
@@ -125,6 +128,113 @@ def _from_pdf(data: bytes, notes: list) -> str:
             raise ExtractionError(note)  # hiçbir sayfa okunamadıysa "metin çok kısa" yerine gerçek sebep söylenir
         notes.append(note)
     return text
+
+
+# Bundan küçük görseller (ikon, imza, küçük logo) okunmaz; tek satırlık bir yazı görseli bu sınırların üstündedir.
+MIN_IMAGE_WIDTH, MIN_IMAGE_HEIGHT, MIN_IMAGE_AREA = 120, 24, 12_000
+
+
+def _embedded_images(reader, indexes: list[int]):
+    """Metin katmanı olan sayfalardaki görselleri toplar.
+
+    Dönüş: ({sayfa: [görsel_anahtarı]}, {görsel_anahtarı: png}, [görselleri çözülemeyen sayfalar]).
+    Aynı görsel (ör. her sayfadaki antet logosu) bir kez okunsun diye içeriğinin özetiyle anahtarlanır.
+    """
+    import hashlib
+
+    def small(w, h) -> bool:
+        return w < MIN_IMAGE_WIDTH or h < MIN_IMAGE_HEIGHT or w * h < MIN_IMAGE_AREA
+
+    by_page, images, failed = {}, {}, []
+    for i in indexes:
+        page = reader.pages[i]
+        try:
+            # Görseller tek tek istenir: toplu gezinmede pypdf çözemediği görseli hata vermeden atlıyor.
+            names = list(page.images.keys())
+        except Exception as exc:  # noqa: BLE001
+            log.warning("PDF %d. sayfasındaki görseller listelenemedi: %s", i + 1, exc)
+            failed.append(i)
+            continue
+        for name in names:
+            try:
+                pil = page.images[name].image
+                if pil is None:
+                    raise ValueError("görsel verisi yok")
+                if small(*pil.size):
+                    continue
+                buf = io.BytesIO()
+                pil.convert("RGB").save(buf, format="PNG")
+            except Exception as exc:  # noqa: BLE001  desteklenmeyen sıkıştırma (ör. JBIG2) vb.
+                if small(*_declared_size(page, name)):
+                    continue  # çözülemeyen ama çok küçük görsel (ikon): uyarıya gerek yok
+                log.warning("PDF %d. sayfasındaki %s görseli çözülemedi: %s", i + 1, name, exc)
+                if i not in failed:
+                    failed.append(i)
+                continue
+            png = buf.getvalue()
+            key = hashlib.sha1(png).hexdigest()
+            images.setdefault(key, png)
+            if key not in by_page.setdefault(i, []):
+                by_page[i].append(key)
+    return by_page, images, failed
+
+
+def _declared_size(page, name: str) -> tuple[int, int]:
+    """Görseli çözmeden, PDF'te yazan /Width ve /Height değerleri. Bulunamazsa büyük kabul edilir."""
+    try:
+        obj = page
+        for part in name.strip("/").split("/"):  # iç içe formlar: "/Fm0/Im0"
+            obj = obj["/Resources"]["/XObject"]["/" + part].get_object()
+        return int(obj["/Width"]), int(obj["/Height"])
+    except Exception:  # noqa: BLE001  satır içi görsel vb.
+        return 10**6, 10**6
+
+
+def _read_embedded_images(reader, indexes: list[int], pages: list, notes: list) -> None:
+    """Metin sayfalarındaki görsellerin yazısını yapay zekâ ile okuyup o sayfanın sonuna ekler.
+
+    Önceki sürüm, sayfada 20 karakterden fazla seçilebilir metin varsa görsellere hiç bakmıyordu; görsel
+    olarak eklenmiş bir madde (ör. depozito maddesi) sessizce analiz dışında kalıyordu.
+    """
+    by_page, images, failed = _embedded_images(reader, indexes)
+    if not by_page and not failed:
+        return
+    if not ai_engine.is_enabled():
+        affected = sorted(set(by_page) | set(failed))
+        notes.append(
+            f"PDF'in {_page_list(affected)}sında görsel olarak eklenmiş içerik var ve şu an fotoğraftan metin okuma "
+            "kullanılamıyor; bu görsellerdeki yazılar (varsa) incelenmedi. Metni yapıştırarak tekrar deneyin."
+        )
+        return
+
+    results = {}  # görsel_anahtarı -> metin ("" = yazı yok, None = okunamadı)
+    for n, (key, png) in enumerate(images.items()):
+        if n >= MAX_PAGES:
+            results[key] = None  # tek seferde okunabilecek görsel sınırı
+            continue
+        try:
+            results[key] = ai_engine.transcribe_image(png, "image/png")
+        except ai_engine.EmptyImageError:
+            results[key] = ""  # yazı içermeyen görsel (logo, fotoğraf): incelendi, eklenecek metin yok
+        except ai_engine.AIError as exc:
+            log.warning("PDF görseli okunamadı: %s", exc)
+            results[key] = None
+
+    read, unread = [], set(failed)
+    for i, keys in sorted(by_page.items()):
+        if any(results[k] is None for k in keys):
+            unread.add(i)
+        texts = [results[k].strip() for k in keys if results[k] and results[k].strip()]
+        if texts:
+            pages[i] = "\n\n".join([pages[i].rstrip(), *texts])
+            read.append(i)
+    if read:
+        notes.append(f"PDF'in {_page_list(read)}sındaki görselden okunan metin de analize eklendi.")
+    if unread:
+        notes.append(
+            f"PDF'in {_page_list(sorted(unread))}sındaki görsel içerik okunamadı; bu görsellerdeki maddeler (varsa) "
+            "incelenmedi. Metni yapıştırarak ya da daha sonra tekrar deneyin."
+        )
 
 
 def _ocr_pdf_pages(data: bytes, indexes: list[int]) -> dict:
@@ -169,6 +279,71 @@ def _numbering(paragraph):
     return None
 
 
+def _list_formats(document) -> dict:
+    """Word listelerinin biçimi: {(numId, seviye): (numFmt, başlangıç)}.
+
+    numFmt "bullet" ise madde işaretli, "decimal" ise numaralı listedir. Bilgi okunamazsa boş sözlük döner
+    ve numaralı liste varsayılır (önceki davranış).
+    """
+    from docx.oxml.ns import qn
+
+    try:
+        root = document.part.numbering_part.element
+    except Exception:  # noqa: BLE001  numaralandırma tanımı olmayan belge
+        return {}
+
+    def as_int(value, default):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+
+    abstract = {}
+    for a in root.findall(qn("w:abstractNum")):
+        levels = {}
+        for lvl in a.findall(qn("w:lvl")):
+            fmt, start = lvl.find(qn("w:numFmt")), lvl.find(qn("w:start"))
+            levels[as_int(lvl.get(qn("w:ilvl")), 0)] = (
+                fmt.get(qn("w:val")) if fmt is not None else "decimal",
+                as_int(start.get(qn("w:val")), 1) if start is not None else 1,
+            )
+        abstract[a.get(qn("w:abstractNumId"))] = levels
+    out = {}
+    for num in root.findall(qn("w:num")):
+        ref = num.find(qn("w:abstractNumId"))
+        levels = dict(abstract.get(ref.get(qn("w:val")) if ref is not None else None, {}))
+        for override in num.findall(qn("w:lvlOverride")):
+            level, start = as_int(override.get(qn("w:ilvl")), 0), override.find(qn("w:startOverride"))
+            if start is not None and level in levels:
+                levels[level] = (levels[level][0], as_int(start.get(qn("w:val")), 1))
+        for level, value in levels.items():
+            out[(as_int(num.get(qn("w:numId")), -1), level)] = value
+    return out
+
+
+def _to_letter(n: int) -> str:
+    """1 -> a, 26 -> z, 27 -> aa"""
+    out = ""
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out = chr(ord("a") + rem) + out
+    return out
+
+
+def _list_prefix(fmt: str, level: int, number: int) -> str:
+    """Word'ün ekranda gösterdiği liste işaretinin metin karşılığı."""
+    if fmt == "bullet":
+        return "• "  # madde işareti numaraya dönüşmez; "1." ile başlamadığı için madde başlığı da sanılmaz
+    if fmt == "none":
+        return ""
+    if level > 0:
+        return "- "  # alt seviyeler madde başlığı sayılmasın
+    if fmt in ("lowerLetter", "upperLetter"):
+        letter = _to_letter(number)
+        return f"{letter.upper() if fmt == 'upperLetter' else letter}) "
+    return f"{number}. "
+
+
 def _from_docx(data: bytes) -> str:
     import docx
     from docx.table import Table
@@ -180,6 +355,7 @@ def _from_docx(data: bytes) -> str:
         log.warning("Word dosyası okunamadı: %s", exc)
         raise ExtractionError(MSG_DOCX_UNREADABLE) from exc
 
+    formats = _list_formats(document)
     parts, counters = [], {}
     # Paragraflar ve tablolar belgedeki sırasıyla okunur (tablolar sona eklenmez).
     for child in document.element.body.iterchildren():
@@ -192,12 +368,14 @@ def _from_docx(data: bytes) -> str:
             numbering = _numbering(paragraph)
             if numbering:
                 # Word'ün otomatik numaraları metinde yoktur; madde başlığı olarak geri eklenir.
+                # Madde işaretli liste "•", numaralı liste "1." olarak aktarılır.
                 num_id, level = numbering
                 key = (num_id, level)
-                counters[key] = counters.get(key, 0) + 1
+                fmt, start = formats.get(key, ("decimal", 1))
+                counters[key] = counters.get(key, start - 1) + 1
                 for deeper in [k for k in counters if k[0] == num_id and k[1] > level]:
                     counters.pop(deeper)
-                text = (f"{counters[key]}. " if level == 0 else "- ") + text
+                text = _list_prefix(fmt, level, counters[key]) + text
             parts.append(text)
         elif tag == "tbl":
             for row in Table(child, document).rows:
