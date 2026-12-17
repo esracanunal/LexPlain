@@ -368,6 +368,14 @@ button { font: inherit; }
 .lx-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 99px; min-height: 40px; padding: 0 var(--s-4); font-size: var(--fs-sm); cursor: pointer; }
 .lx-chip:hover { border-color: var(--primary); color: var(--primary); }
 .lx-chat-form { display: flex; gap: var(--s-2); }
+/* Sohbet, Araçlar sekmesinin ana alanıdır */
+.lx-tool-chat .lx-chat { min-height: 260px; max-height: 70vh; padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.lx-tool-chat .lx-chat[hidden] { display: none; }
+.lx-tool-chat .lx-msg { font-size: 1rem; }
+.lx-tool-chat .lx-msg-assistant { background: var(--bg); }
+.lx-tool-chat .lx-chips { margin: var(--s-4) 0; }
+.lx-tool-chat .lx-chat-form .lx-input, .lx-tool-chat .lx-chat-form .lx-btn { min-height: 56px; font-size: 1rem; }
+.lx-tool-chat .lx-chat-form .lx-btn { padding-left: var(--s-5); padding-right: var(--s-5); }
 .lx-chat-note { font-size: var(--fs-xs); color: var(--ink-2); margin: var(--s-2) 0 0; }
 
 .lx-timeline { list-style: none; padding: 0; margin: var(--s-4) 0 0; border-top: 1px solid var(--line); }
@@ -476,15 +484,3 @@ button { font: inherit; }
 }
 
 /* ---------- Taslak karşılaştırma ---------- */
-.lx-compare-actions { margin-top: var(--s-3); }
-.lx-compare { margin-top: var(--s-4); }
-.lx-compare-summary { font-size: var(--fs-sm); margin: 0 0 var(--s-3); }
-.lx-compare-warning { font-size: var(--fs-sm); margin: 0 0 var(--s-3); padding: var(--s-3); border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
-.lx-compare-item { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
-.lx-compare-item h3 { font-size: var(--fs-sm); margin: 0 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; }
-.lx-compare-tag { font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
-.lx-compare-tag.is-good { background: var(--primary-tint); color: var(--primary); }
-.lx-compare-tag.is-bad { background: var(--high-bg); color: var(--high); }
-.lx-compare-text { font-family: var(--font-doc); font-size: var(--fs-sm); line-height: 1.6; margin: 0; }
-.lx-compare-text ins { background: var(--primary-tint); color: var(--primary); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.lx-compare-text del { background: var(--high-bg); color: var(--high); padding: 0 2px; border-radius: 3px; }

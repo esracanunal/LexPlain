@@ -57,5 +57,5 @@ def test_imza_etiketleri_ad_sayilmaz_ama_ad_maskelenir():
 
 def test_degisiklik_talebi_kullaniciya_yonelik_oneriyi_gondermez():
     js = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
-    govde = js[js.index("function buildNegotiationText"):js.index("taslak karşılaştırma */")]
+    govde = js[js.index("function buildNegotiationText"):js.index("/* ---------- PDF")]
     assert "f.oneri" not in govde
