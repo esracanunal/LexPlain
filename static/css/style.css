@@ -368,14 +368,28 @@ button { font: inherit; }
 .lx-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 99px; min-height: 40px; padding: 0 var(--s-4); font-size: var(--fs-sm); cursor: pointer; }
 .lx-chip:hover { border-color: var(--primary); color: var(--primary); }
 .lx-chat-form { display: flex; gap: var(--s-2); }
-/* Sohbet, Araçlar sekmesinin ana alanıdır */
-.lx-tool-chat .lx-chat { min-height: 260px; max-height: 70vh; padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
-.lx-tool-chat .lx-chat[hidden] { display: none; }
-.lx-tool-chat .lx-msg { font-size: 1rem; }
-.lx-tool-chat .lx-msg-assistant { background: var(--bg); }
-.lx-tool-chat .lx-chips { margin: var(--s-4) 0; }
-.lx-tool-chat .lx-chat-form .lx-input, .lx-tool-chat .lx-chat-form .lx-btn { min-height: 56px; font-size: 1rem; }
-.lx-tool-chat .lx-chat-form .lx-btn { padding-left: var(--s-5); padding-right: var(--s-5); }
+/* Sohbet: mesajlar, örnek sorular ve soru kutusu tek kartta */
+.lx-chatbox { margin-top: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.lx-chatbox .lx-chat { background: var(--bg-alt); gap: var(--s-4); margin: 0; padding: var(--s-5); max-height: 65vh; }
+.lx-chatbox .lx-chat[hidden] { display: none; }
+.lx-chatbox .lx-msg { font-size: 1rem; line-height: 1.65; }
+.lx-chatbox .lx-msg-user { max-width: 75%; padding: 10px var(--s-4); background: var(--primary); color: #fff; border-radius: var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg); }
+/* Soru koyu yeşil, cevap beyaz balonda: bej zemin üzerinde ikisi de kolayca ayırt edilir */
+.lx-chatbox .lx-msg-assistant { max-width: min(68ch, 88%); padding: var(--s-3) var(--s-4); background: var(--surface); border: 0; border-radius: var(--r-lg) var(--r-lg) var(--r-lg) var(--r-sm); }
+.lx-chatbox .lx-chips { margin: 0; padding: var(--s-5) var(--s-5) var(--s-4); }
+.lx-chatbox .lx-chips:empty { display: none; }
+.lx-chatbox .lx-chip { min-height: 40px; background: var(--bg); border-color: var(--line); }
+.lx-chatbox .lx-chat-form { align-items: center; padding: var(--s-2); border-top: 1px solid var(--line); }
+.lx-chatbox .lx-chat-form:focus-within { box-shadow: inset 0 2px 0 var(--primary); }
+.lx-chatbox .lx-input { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--s-3); border: 0; background: none; font-size: 1rem; }
+.lx-chatbox .lx-input:focus, .lx-chatbox .lx-input:focus-visible { outline: none; box-shadow: none; }
+.lx-chatbox .lx-chat-form .lx-btn { min-height: 44px; padding: 0 var(--s-5); }
+@media (max-width: 600px) {
+  .lx-chatbox .lx-chat { padding: var(--s-4); }
+  .lx-chatbox .lx-chips { padding: var(--s-4); }
+  .lx-chatbox .lx-msg-user { max-width: 88%; }
+  .lx-chatbox .lx-msg-assistant { max-width: 94%; }
+}
 .lx-chat-note { font-size: var(--fs-xs); color: var(--ink-2); margin: var(--s-2) 0 0; }
 
 .lx-timeline { list-style: none; padding: 0; margin: var(--s-4) 0 0; border-top: 1px solid var(--line); }

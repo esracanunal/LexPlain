@@ -627,6 +627,7 @@ def ask(question: str, clauses, contract_type: str, role: str, history: list, ro
                                 contract=_clauses_block(clauses))
     answer = _text_call(system, _clean_history(history, question))
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)  # olası kalın yazı işaretlerini temizle
+    answer = knowledge.humanize_refs(answer).strip()
     if not answer:
         raise AIError("Yapay zekâ boş bir cevap döndürdü. Soruyu farklı sormayı deneyin.")
     return answer

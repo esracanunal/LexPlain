@@ -362,16 +362,18 @@
 
       <!-- Araçlar -->
       <div id="paneTools" class="lx-pane lx-no-print" role="tabpanel" aria-labelledby="tabTools" tabindex="-1" hidden>
-        <section class="lx-tool lx-tool-chat" aria-labelledby="chatTitle">
+        <section class="lx-tool" aria-labelledby="chatTitle">
           <h2 id="chatTitle" class="lx-h3">Sözleşmeye soru sorun</h2>
           <p class="lx-muted">Cevaplar sözleşme metnine ve ilgili kanun özetlerine dayanır.</p>
-          <div id="chatLog" class="lx-chat" aria-live="polite"></div>
-          <div id="chatSuggestions" class="lx-chips"></div>
-          <form id="chatForm" class="lx-chat-form">
-            <label for="chatInput" class="lx-sr-only">Sorunuz</label>
-            <input id="chatInput" class="lx-input" maxlength="1000" autocomplete="off" placeholder="Örn. Sözleşmeyi erken bitirirsem ne öderim?">
-            <button type="submit" class="lx-btn lx-btn-primary">Sor</button>
-          </form>
+          <div class="lx-chatbox">
+            <div id="chatLog" class="lx-chat" aria-live="polite"></div>
+            <div id="chatSuggestions" class="lx-chips"></div>
+            <form id="chatForm" class="lx-chat-form">
+              <label for="chatInput" class="lx-sr-only">Sorunuz</label>
+              <input id="chatInput" class="lx-input" maxlength="1000" autocomplete="off" placeholder="Sorunuzu yazın">
+              <button type="submit" class="lx-btn lx-btn-primary">Sor</button>
+            </form>
+          </div>
         </section>
 
         <section class="lx-tool" aria-labelledby="datesTitle">
