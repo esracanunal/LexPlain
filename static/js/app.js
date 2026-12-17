@@ -692,7 +692,7 @@ function buildNegotiationText() {
   items.forEach((f, i) => {
     lines.push(`${i + 1}) ${f.madde_baslik ? shortTitle(f.madde_baslik) + ": " : ""}${f.baslik}`);
     if (f.yasal_dayanak && f.gecerlilik === "gecersiz_olabilir") lines.push(`   Not: ${f.yasal_dayanak.kanun} ${f.yasal_dayanak.madde} ile uyumlu olmayabilir.`);
-    lines.push(f.alternatif ? `   Önerim: "${f.alternatif}"` : `   Önerim: ${f.oneri}`, "");
+    lines.push(f.alternatif ? `   Önerim: "${f.alternatif}"` : "   Önerim: Bu maddenin çıkarılmasını ya da kanuna uygun ve dengeli biçimde yeniden yazılmasını rica ederim.", "");
   });
   if (r.eksik_maddeler.length) {
     lines.push("Ayrıca aşağıdaki konuların sözleşmeye eklenmesini isterim:");
@@ -715,6 +715,7 @@ async function compareDrafts() {
   const err = $("#compareError");
   err.hidden = true;
   if (text.length < 40) {
+    $("#compareOut").replaceChildren();
     err.textContent = "Yeni taslağın tamamını yapıştırın.";
     err.hidden = false;
     $("#compareText").focus();
@@ -744,8 +745,10 @@ function renderComparison(c) {
   const out = $("#compareOut");
   out.replaceChildren();
   const o = c.ozet;
+  out.append(el("p", { class: "lx-compare-warning", text: "Burada taslaklar arasındaki farklar temel kurallarla kontrol edilir. İmzalamadan önce yeni taslağı “Yeni inceleme” ile baştan inceletin." }));
+  for (const w of c.uyarilar || []) out.append(el("p", { class: "lx-compare-warning", text: w }));
   if (!c.degisiklikler.length) {
-    out.append(el("p", { class: "lx-compare-summary", text: "İki taslak arasında anlamlı bir fark bulunamadı." }));
+    out.append(el("p", { class: "lx-compare-summary", text: "Karşılaştırılabilen bölümlerde fark bulunamadı." }));
     return;
   }
   const parts = [];
@@ -895,7 +898,8 @@ async function sendQuestion(ev) {
   const soru = input.value.trim();
   if (soru.length < 2 || state.chat.some((m) => m.pending)) return;
   input.value = "";
-  const history = state.chat.map(({ rol, metin }) => ({ rol, metin }));
+  // Sunucu en fazla 20 mesaj ve mesaj başına 4000 karakter kabul eder; uzun sohbette son mesajlar gönderilir.
+  const history = state.chat.slice(-10).map(({ rol, metin }) => ({ rol, metin: metin.slice(0, 4000) }));
   state.chat.push({ rol: "user", metin: soru });
   const pending = { rol: "assistant", metin: "", pending: true };
   state.chat.push(pending);

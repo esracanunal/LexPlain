@@ -40,6 +40,45 @@ _LABELED = [
 ]
 
 
+# Değer etiketin alt satırındaysa ("Kiralananın Adresi:" + yeni satır + adres). Boş bırakılmış bir alandan sonra
+# gelen başlık ya da başka bir etiket maskelenmesin diye satırın gerçekten ad ya da adrese benzemesi aranır.
+_NEXT_LINE = r"(?m)^([ \t]*{label}[ \t]*[:|][ \t]*\n[ \t]*)(?P<val>[^\n]+)"
+_WORD = r"[A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]+"
+_NAME_LINE = re.compile(rf"{_WORD}(?: {_WORD}){{1,3}}(?=[ \t]*(?:[,;|\[]|$))")
+_NOT_NAME = re.compile(r"madde|hüküm|şart|koşul|sözleşme|bilgi|adres|taraf|kira|bedel|süre|tarih|HÜKÜM|ŞART|SÖZLEŞME|BİLGİ"
+                       r"|KİRA|SÜRE|TARİH", re.IGNORECASE)
+_ADDRESS_LINE = re.compile(r"\b(?:Mah|Mahallesi|Sok|Sokak|Sokağı|Sk|Cad|Cadde|Caddesi|Cd|Bulvarı|Blv|Apt|Blok|Daire)\b",
+                           re.IGNORECASE)
+
+
+def _mask_next_line(text: str, counts: dict) -> str:
+    def _name(m):
+        hit = _NAME_LINE.match(m.group("val"))
+        if not hit or _NOT_NAME.search(hit.group(0)):
+            return m.group(0)
+        counts["AD_SOYAD"] = counts.get("AD_SOYAD", 0) + 1
+        return f"{m.group(1)}[AD_SOYAD]{m.group('val')[hit.end():]}"
+
+    def _address(m):
+        value = m.group("val")
+        if not _ADDRESS_LINE.search(value) or re.match(r"(?:madde\b|\d{1,2}[.)]\s)", value, re.IGNORECASE):
+            return m.group(0)
+        cut = re.search(r"[;|\[]|\bTel\b|\bTelefon\b", value, re.IGNORECASE)
+        tail = value[cut.start():] if cut else ""
+        counts["ADRES"] = counts.get("ADRES", 0) + 1
+        return f"{m.group(1)}[ADRES]{' ' if tail else ''}{tail}"
+
+    text = re.sub(_NEXT_LINE.format(label=_NAME_LABEL), _name, text, flags=re.IGNORECASE)
+    return re.sub(_NEXT_LINE.format(label=_ADDRESS_LABEL), _address, text, flags=re.IGNORECASE)
+
+
+# İmza bölümünde etiketler yan yana yazılabilir: "Kiracı: Müteselsil Borçlu ve Kefil: Kiralayan: (İmza)".
+# Değerde başka etiketlerden başka bir şey yoksa maskelenecek ad da yoktur.
+_ONLY_LABELS = re.compile(
+    rf"(?:\s|[.…_:()/-]|\b(?:müteselsil|borçlu|ve|kef{_I}l|k{_I}rac{_I}|k{_I}ralayan|k{_I}raya veren|{_I}mza|ad{_I}?"
+    rf"|soyad{_I}?|tar{_I}h)\b)+", re.IGNORECASE)
+
+
 def _mask_labeled(text: str, counts: dict) -> str:
     for label, pattern, stop in _LABELED:
         def _repl(m, label=label, stop=stop):
@@ -47,6 +86,8 @@ def _mask_labeled(text: str, counts: dict) -> str:
             cut = re.search(stop, value, re.IGNORECASE)
             head, tail = (value[:cut.start()], value[cut.start():]) if cut else (value, "")
             if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{2}", head):  # boş form alanı (……, ____)
+                return m.group(0)
+            if label == "AD_SOYAD" and ":" in head and _ONLY_LABELS.fullmatch(head):
                 return m.group(0)
             counts[label] = counts.get(label, 0) + 1
             spaces = head[len(head.rstrip()):]
@@ -69,4 +110,5 @@ def mask_personal_data(text: str):
 
         text = pattern.sub(_repl, text)
     text = _mask_labeled(text, counts)
+    text = _mask_next_line(text, counts)
     return text, counts

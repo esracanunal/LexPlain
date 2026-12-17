@@ -34,8 +34,25 @@ def _title(text: str) -> str:
 _EXPLICIT = re.compile(r"[ \t]*(?:MADDE|Madde|madde)[ \t]*\d+(?:\.\d+)?[ \t]*(?:[-–—:.)]|\n|$)")
 
 
+# PDF'ten ya da web sayfasından kopyalanan metinde satır sonları kaybolabilir: "... öder. MADDE 2 - Kiracı ..."
+_INLINE = re.compile(r"(?<!\S)(?:MADDE|Madde)[ \t]*(\d+)[ \t]*[-–—:.)](?=\s)")
+
+
+def _inline_starts(text: str) -> list:
+    """Satır içindeki "MADDE n -" başlıkları. Numaralar 1, 2, 3... diye ilerlemeli; böylece
+    "Madde 5. uyarınca" gibi atıflar madde başlangıcı sayılmaz."""
+    starts, expected = [], 1
+    for m in _INLINE.finditer(text):
+        if int(m.group(1)) == expected:
+            starts.append(m.start())
+            expected += 1
+    return starts if len(starts) >= 3 else []
+
+
 def _spans_by_heading(text: str):
     starts = [m.start() for m in _HEADING.finditer(text)]
+    if len(starts) < 2:
+        starts = _inline_starts(text) or starts
     # Üç başlık yeterli kanıttır. İki başlık ancak ikisi de açıkça "MADDE n -" biçimindeyse kabul edilir;
     # böylece iki maddelik kısa sözleşmeler tek parçaya dönüşmez, "1." ile başlayan sıradan satırlar da
     # madde sanılmaz.

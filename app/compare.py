@@ -17,15 +17,83 @@ _HEADING = re.compile(r"^\s*(?:madde\s*\d+(?:\.\d+)?|\d{1,2}(?:\.\d{1,2})?[.)\-]
 # "25000" → "35000" değişse bile oran %98'in üstünde kalır ama madde değişmiştir.
 MATCH_RATIO = 0.5   # bu benzerliğin altı aynı madde sayılmaz
 PREAMBLE_TITLE = "Sözleşme bilgileri"
+CLOSING_ID = "imza"
+CLOSING_TITLE = "İmza bölümü"
+# Son maddenin ardından gelen kapanış cümlesi ve imza alanları. Maddenin parçası sayılırsa iki taslağın son
+# maddeleri, konuları farklı olsa bile imza bölümü aynı olduğu için birbiriyle eşleşir.
+_CLOSING = re.compile(
+    r"(?:(?<=[.!?…])|(?<=\n))\s*(?=(?:(?:İ[şs]\s?bu|Bu)\b[^.\n]{0,160}\bsözleşme[^.]{0,200}\bimzala"
+    r"|\(İmza\)|Tarih\s*:|(?:Kiracı|Kiraya Veren|Kiralayan|İşçi|İşveren)\s*:))")
 # privacy.mask_personal_data'nın metne yazdığı yer tutucular: [AD_SOYAD], [TC_KIMLIK], [E-POSTA] ...
 _MASK_TOKEN = re.compile(r"\[(?:AD_SOYAD|ADRES|TC_KIMLIK|TELEFON|E-POSTA|IBAN)\]")
 MSG_MASKED_CHANGE = ("Bu bölümde gizlenen bir kişisel bilgi (ör. ad-soyad, adres, IBAN, telefon) değişti; "
                      "gizlilik nedeniyle değerin kendisi gösterilmiyor.")
 
 
+MSG_HIDDEN_NOT_COMPARED = (
+    "Kişisel bilgiler gizlendiği için ad-soyad, adres, T.C. kimlik no, telefon, e-posta ve IBAN değişiklikleri "
+    "burada gösterilemez. Bu bilgileri iki taslakta kendiniz karşılaştırın.")
+MSG_INCOMPLETE = (
+    "İlk taslaktaki maddelerin çoğu yeni metinde bulunamadı. Yeni taslağın tamamını yapıştırdığınızdan emin olun; "
+    "eksik metinde olmayan maddeler silinmiş, riskleri de giderilmiş görünür.")
+
+
 def _body(text: str) -> str:
     """Madde numarası olmadan, boşlukları sadeleştirilmiş metin (numara kayması fark sayılmasın)."""
     return re.sub(r"\s+", " ", _HEADING.sub("", text)).strip()
+
+
+def _split_closing(clauses: list) -> list:
+    """Son maddeye yapışık imza bölümünü ayrı bir parça yapar."""
+    if not clauses or clauses[-1]["preamble"]:
+        return clauses
+    last = clauses[-1]
+    m = _CLOSING.search(last["text"])
+    if not m or not last["text"][:m.start()].strip():
+        return clauses
+    return clauses[:-1] + [
+        {**last, "text": last["text"][:m.start()].rstrip()},
+        {**last, "id": CLOSING_ID, "text": last["text"][m.end():], "start": last["start"] + m.end()},
+    ]
+
+
+def _move_closing_findings(report: dict, clauses: list) -> None:
+    """İmza bölümündeki bulgular (ör. kefil satırı) son maddeye değil, imza bölümüne yazılır."""
+    if not clauses or clauses[-1]["id"] != CLOSING_ID:
+        return
+    start = clauses[-1]["start"]
+    for f in report["bulgular"]:
+        if f.get("alinti_konum") and f["alinti_konum"]["end"] > start:
+            f["madde_id"] = CLOSING_ID
+
+
+def _number(text: str):
+    m = re.match(r"\s*(?:madde\s*)?(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+    return m.group(1) if m else None
+
+
+def _pair_rewritten(pairs: list, old_clauses: list, new_clauses: list) -> list:
+    """Tamamen yeniden yazılan madde "silindi + eklendi" yerine tek bir değişiklik olarak gösterilir.
+
+    Yalnızca numarası aynı olan ve iki taslakta da aynı maddeden sonra gelen çiftler birleştirilir.
+    """
+    new_of = {id(o): n for o, n, _ in pairs if o and n}
+    free_new = {id(n) for o, n, _ in pairs if n and not o}
+    extra = {}
+    prev_new = -1
+    for o in old_clauses:
+        if id(o) in new_of:
+            prev_new = next(k for k, n in enumerate(new_clauses) if n is new_of[id(o)])
+            continue
+        if prev_new + 1 < len(new_clauses):
+            n = new_clauses[prev_new + 1]
+            if id(n) in free_new and _number(o["text"]) and _number(o["text"]) == _number(n["text"]):
+                extra[id(o)] = n
+                free_new.discard(id(n))
+                prev_new += 1
+    taken = {id(n) for n in extra.values()}
+    return [(o, extra.get(id(o)) if o and not n else n, ratio) for o, n, ratio in pairs
+            if not (n and not o and id(n) in taken)]
 
 
 def _worst(report: dict) -> dict:
@@ -122,19 +190,26 @@ def _raw_texts(raw_text: str, clauses: list) -> dict:
         # "[AD_SOYAD]" ile gerçek ad farklı görünür ve her seferinde değişiklik bildirilir.
         return {}
     raw = split_clauses(normalize_space(raw_text))
-    if [r.preamble for r in raw] != [c["preamble"] for c in clauses]:
+    if [r.preamble for r in raw] != [c["preamble"] for c in clauses if c["id"] != CLOSING_ID]:
         return {}
-    return {c["id"]: r.text for c, r in zip(clauses, raw)}
+    raw_all = [{"id": f"m{i}", "text": r.text, "preamble": r.preamble, "start": r.start} for i, r in enumerate(raw)]
+    raw_all = _split_closing(raw_all) if clauses and clauses[-1]["id"] == CLOSING_ID else raw_all
+    if len(raw_all) != len(clauses):
+        return {}
+    return {c["id"]: r["text"] for c, r in zip(clauses, raw_all)}
 
 
 def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role: str = "otomatik") -> dict:
     old = analyzer.analyze(old_text, contract_type, role, "kural")
     # Yeni taslak, eskisiyle aynı tür ve rolde incelenir
     new = analyzer.analyze(new_text, old["sozlesme_turu"], old["rol"], "kural")
+    old_all, new_all = (
+        _split_closing([{k: c[k] for k in ("id", "text", "preamble", "start")} for c in report["maddeler"]])
+        for report in (old, new))
+    _move_closing_findings(old, old_all)
+    _move_closing_findings(new, new_all)
     old_risk, new_risk = _worst(old), _worst(new)
     old_found, new_found = _findings(old), _findings(new)
-    old_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in old["maddeler"]]
-    new_all = [{"id": c["id"], "text": c["text"], "preamble": c["preamble"]} for c in new["maddeler"]]
     old_raw, new_raw = _raw_texts(old_text, old_all), _raw_texts(new_text, new_all)
 
     # Giriş bölümü (ilk maddeden önceki başlık, taraflar, kira bedeli, tarih, adres) da karşılaştırılır.
@@ -142,8 +217,19 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
     old_pre = next((c for c in old_all if c["preamble"]), None)
     new_pre = next((c for c in new_all if c["preamble"]), None)
     pairs = [(old_pre, new_pre)] if (old_pre or new_pre) else []
-    pairs += [(o, n) for o, n, _ in _match([c for c in old_all if not c["preamble"]],
-                                            [c for c in new_all if not c["preamble"]])]
+    old_body = [c for c in old_all if not c["preamble"] and c["id"] != CLOSING_ID]
+    new_body = [c for c in new_all if not c["preamble"] and c["id"] != CLOSING_ID]
+    matched = _pair_rewritten(_match(old_body, new_body), old_body, new_body)
+    # Yeniden yazılan maddeler de yeni taslaktaki sırada gösterilir.
+    position = {id(n): k for k, n in enumerate(new_body)}
+    old_position = {id(o): k for k, o in enumerate(old_body)}
+    matched.sort(key=lambda p: position[id(p[1])] if p[1] else old_position[id(p[0])] - 0.5)
+    pairs += [(o, n) for o, n, _ in matched]
+    # İmza bölümü de giriş bölümü gibi yalnızca kendi karşılığıyla eşlenir.
+    old_end = next((c for c in old_all if c["id"] == CLOSING_ID), None)
+    new_end = next((c for c in new_all if c["id"] == CLOSING_ID), None)
+    if old_end or new_end:
+        pairs.append((old_end, new_end))
 
     changes = []
     for o, n in pairs:
@@ -169,12 +255,13 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
         if durum == "degismedi" and risk == "ayni" and not removed and not added:
             continue  # yalnızca farklar gösterilir
         is_preamble = (o or n)["preamble"]
+        is_closing = (o or n)["id"] == CLOSING_ID
         changes.append({
             "durum": durum,
-            "bolum": "bilgiler" if is_preamble else "madde",
+            "bolum": "bilgiler" if is_preamble else "imza" if is_closing else "madde",
             "eski_madde": o["id"] if o else None,
             "yeni_madde": n["id"] if n else None,
-            "baslik": PREAMBLE_TITLE if is_preamble else (n or o)["text"].split("\n", 1)[0][:80],
+            "baslik": PREAMBLE_TITLE if is_preamble else CLOSING_TITLE if is_closing else (n or o)["text"].split("\n", 1)[0][:80],
             "eski_risk": o_risk[0] if o_risk else None,
             "yeni_risk": n_risk[0] if n_risk else None,
             "risk_degisimi": risk,
@@ -186,7 +273,13 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
             "yeni_bulgular": added,
         })
 
-    count = lambda key: sum(1 for c in changes if c["risk_degisimi"] == key)  # noqa: E731
+    old_count = len(old_body)
+    missing = sum(1 for o, n, _ in matched if o and not n)
+    warnings = []
+    if old_count >= 3 and missing * 2 > old_count:
+        warnings.append(MSG_INCOMPLETE)
+    if _MASK_TOKEN.search(old_text):
+        warnings.append(MSG_HIDDEN_NOT_COMPARED)
     return {
         "sozlesme_turu": old["sozlesme_turu"], "rol": old["rol"],
         "eski_puan": old["risk_puani"], "yeni_puan": new["risk_puani"],
@@ -199,5 +292,6 @@ def compare(old_text: str, new_text: str, contract_type: str = "otomatik", role:
             "degisen_madde": sum(1 for c in changes if c["durum"] != "degismedi" and c["bolum"] == "madde"),
             "bilgiler_degisti": any(c["durum"] != "degismedi" and c["bolum"] == "bilgiler" for c in changes),
         },
+        "uyarilar": warnings,
         "degisiklikler": changes,
     }

@@ -479,6 +479,7 @@ button { font: inherit; }
 .lx-compare-actions { margin-top: var(--s-3); }
 .lx-compare { margin-top: var(--s-4); }
 .lx-compare-summary { font-size: var(--fs-sm); margin: 0 0 var(--s-3); }
+.lx-compare-warning { font-size: var(--fs-sm); margin: 0 0 var(--s-3); padding: var(--s-3); border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
 .lx-compare-item { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
 .lx-compare-item h3 { font-size: var(--fs-sm); margin: 0 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; }
 .lx-compare-tag { font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
