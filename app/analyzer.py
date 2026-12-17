@@ -76,8 +76,12 @@ def _apply_rules(ai_f: dict, rules: list) -> None:
     - kanun atfı kuralınkiyle değiştirilir (diğer kuralların atıfları ek dayanak olur),
     - kural "geçersiz olabilir" diyorsa bulgu da öyle işaretlenir,
     - risk ikisinin yüksek olanıdır,
-    - başlık ve "Size etkisi" açıklaması kuralın doğrulanmış metinleriyle değiştirilir.
+    - "Size etkisi" açıklaması kuralların doğrulanmış açıklamasıyla değiştirilir,
+    - tek bir kural eşleştiyse başlık da kuralın başlığıyla değiştirilir (birden fazla kural aynı bulguyu
+      karşılıyorsa yapay zekânın başlığı hepsini kapsadığı için korunur),
+    - yapay zekânın alıntısı metinde bulunamadıysa kuralın doğrulanmış alıntısı kullanılır.
     Yapay zekânın maddeye özgü sade anlatımı, önerisi ve alternatif metni korunur.
+    Buraya yalnızca aynı kategorideki kurallar gelir (bkz. _merge).
     """
     rules = sorted(rules, key=_rule_priority)
     top = rules[0]
@@ -99,8 +103,12 @@ def _apply_rules(ai_f: dict, rules: list) -> None:
     nedens = list(dict.fromkeys(r["neden"] for r in rules[:2] if r.get("neden")))
     if nedens:
         ai_f["neden"] = " ".join(nedens)
-    if top.get("baslik"):
+    if len(rules) == 1 and top.get("baslik"):
         ai_f["baslik"] = top["baslik"]
+    if not ai_f.get("alinti"):
+        quoted = next((r for r in rules if r.get("alinti") and r.get("alinti_konum")), None)
+        if quoted:
+            ai_f["alinti"], ai_f["alinti_konum"] = quoted["alinti"], quoted["alinti_konum"]
     ai_f["kural_dogrulamasi"] = True
 
 
@@ -160,8 +168,27 @@ def _merge(ai_report: dict, rule_report: dict) -> list:
             continue
         if f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] in ("yuksek", "orta"):
             findings.append(f)
+    # Bir yapay zekâ bulgusu birden fazla kuralı karşılayabilir. En öncelikli kuralla AYNI kategoridekiler
+    # o bulguya katılır (ör. "cezai şart ve muacceliyet"). Farklı kategorideki bir kural ise farklı bir
+    # sorundur: tamir bulgusunun açıklamasında "masraf" geçmesi, "her türlü apartman gideri" riskini
+    # ortadan kaldırmaz. Böyle kurallar, başka bir yapay zekâ bulgusuna katılmadıysa ayrı bulgu olarak eklenir.
+    absorbed, leftovers = set(), []
+    plan = {}
     for i, rules in covering.items():
+        rules = sorted(rules, key=_rule_priority)
+        same = [r for r in rules if r["kategori"] == rules[0]["kategori"]]
+        plan[i] = same
+        absorbed.update(id(r) for r in same)
+        leftovers.extend(r for r in rules if r not in same)
+    for i, rules in plan.items():
         _apply_rules(ai_findings[i], rules)
+    added = set()
+    for f in leftovers:
+        if id(f) in absorbed or id(f) in added:
+            continue
+        if f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] in ("yuksek", "orta"):
+            findings.append(f)
+            added.add(id(f))
     for f in ai_findings:
         if not f.get("kural_dogrulamasi"):
             _check_mandatory_refs(f)

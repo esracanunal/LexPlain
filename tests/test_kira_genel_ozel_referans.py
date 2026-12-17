@@ -87,9 +87,9 @@ def test_kefalet_riski_role_gore_degisir():
 
 
 # ------------------------------------------------------------------ canlı sitedeki hatalı yapay zekâ çıktısı
-def _ai(madde_id, baslik, ref, gecerlilik, risk, neden, kategori="Genel"):
+def _ai(madde_id, baslik, ref, gecerlilik, risk, neden, kategori="Genel", sade="Madde ne diyor."):
     return {"id": f"ai-{madde_id}", "madde_id": madde_id, "madde_baslik": "", "risk": risk, "kategori": kategori,
-            "baslik": baslik, "alinti": "", "alinti_konum": None, "sade": "Madde ne diyor.", "neden": neden,
+            "baslik": baslik, "alinti": "", "alinti_konum": None, "sade": sade, "neden": neden,
             "oneri": "Öneri.", "alternatif": None, "yasal_dayanak": knowledge.get_ref(ref),
             "ek_dayanaklar": [], "gecerlilik": gecerlilik, "kaynak": "ai"}
 
@@ -101,13 +101,16 @@ def canli_rapor(monkeypatch):
     bulgular = [
         _ai(m("13- Kiralanan şeye ait yakıt"), "Tüm tamir ve bakım giderlerinin kiracıya yüklenmesi", "TBK_317",
             "gecerli_ama_riskli", "yuksek",
-            "Kanuna göre kiracı sadece olağan temizlik ve küçük bakım giderlerinden sorumludur; büyük onarımlar ev sahibine aittir."),
+            "Kanuna göre kiracı sadece olağan temizlik ve küçük bakım giderlerinden sorumludur; büyük onarımlar ev sahibine aittir.",
+            sade="Binanın ana yapısı, tesisatın eskimesi veya demirbaşların bozulması gibi esaslı onarımları "
+                 "kiracıya ödetmeye çalışıyor."),
         _ai(m("1- Kira bedelleri, her ayın"), "Tek kira gecikmesinde tüm borcun istenebilmesi", "TBK_346",
             "gecersiz_olabilir", "yuksek", "Konut kiralarında bu tür muacceliyet şartları kanunen geçersizdir."),
         _ai(m("14- Kiracı, doğal gaz"), "Sözleşmeye ek tahliye sebebi eklenmiş", "TBK_354",
             "gecersiz_olabilir", "orta", "Ek tahliye sebepleri kiracı aleyhine geçersiz sayılabilir."),
         _ai(m("15- Takip eden yıllarda"), "Yasal sınırın üzerinde kira artışı talebi", "TBK_344",
-            "gecerli_ama_riskli", "orta", "Konut kiralarında artış oranı TÜFE ile sınırlandırılmıştır."),
+            "gecerli_ama_riskli", "orta", "Konut kiralarında artış oranı TÜFE ile sınırlandırılmıştır.",
+            sade="Kira artışının '12 aylık ortalama' yerine 'yıllık değişim' oranıyla yapılması isteniyor."),
         _ai(m("5- İşbu sözleşmeyi Garantör"), "Kefalet limitinin ve süresinin belirsizliği", "TBK_583",
             "gecersiz_olabilir", "orta",
             "Kefalet sözleşmelerinde kefilin sorumlu olacağı azami tutarın ve sürenin el yazısıyla belirtilmesi zorunludur."),
@@ -142,7 +145,9 @@ def test_kira_artisinda_gecerlilik_duzeltilir_ve_kacan_sorunlar_eklenir(canli_ra
     assert f["gecerlilik"] == "gecersiz_olabilir"
     m = _madde(canli_rapor, "15- Takip eden yıllarda")
     kurallar = {x["id"].rsplit("-", 1)[0] for x in canli_rapor["bulgular"] if x["madde_id"] == m and x["kaynak"] == "kural"}
-    assert {"kira_artis_yanlis_endeks", "kira_doviz_artis"} <= kurallar
+    # Döviz sorunu yapay zekâda yok: ayrı bulgu. Endeks sorunu yapay zekânın bulgusunda anlatılıyor: ona katılır.
+    assert "kira_doviz_artis" in kurallar
+    assert "kira_artis_yanlis_endeks" in kurallar or "12 aylık ortalamalara göre" in f["neden"]
 
 
 def test_yetkide_tuketici_mahkemesi_denmez(canli_rapor):
@@ -230,3 +235,26 @@ def test_talimat_dogru_atif_ve_sekil_sartlarini_anlatir():
 def test_yeni_kira_kurallari(cumle, beklenen):
     from tests.yardimci import kurallar
     assert kurallar(cumle) == beklenen
+
+
+# ------------------------------------------------------------------ canlı sitedeki ikinci rapor (18.12.2026)
+def test_tamir_bulgusuna_apartman_gideri_aciklamasi_karismaz(canli_rapor):
+    """Tamir bulgusunda 'demirbaş' geçiyor diye 'her türlü apartman gideri' riski o bulguya katılmamalı."""
+    f = _ai_bulgusu(canli_rapor, "13- Kiralanan şeye ait yakıt")
+    assert "aidat" not in f["neden"]
+    m = _madde(canli_rapor, "13- Kiralanan şeye ait yakıt")
+    assert any(x["id"].rsplit("-", 1)[0] == "belirsiz_giderler" and x["madde_id"] == m for x in canli_rapor["bulgular"])
+
+
+def test_iki_kural_karsilayan_bulgu_kendi_basligini_korur(canli_rapor):
+    """Kira artışı bulgusu hem 'tek taraflı belirleme' hem 'yanlış endeks' kuralını karşılıyor;
+    başlık içeriğe uymayan tek bir kuralın başlığıyla değiştirilmemeli."""
+    f = _ai_bulgusu(canli_rapor, "15- Takip eden yıllarda")
+    assert f["baslik"] == "Yasal sınırın üzerinde kira artışı talebi"
+    assert "12 aylık ortalamalara göre" in f["neden"] and "hâkim" in f["neden"]
+
+
+def test_alintisi_bulunamayan_bulguya_kuralin_alintisi_konur(canli_rapor):
+    f = _ai_bulgusu(canli_rapor, "5- İşbu sözleşmeyi Garantör")
+    assert f["alinti"] and f["alinti_konum"]
+    assert canli_rapor["metin"][f["alinti_konum"]["start"]:f["alinti_konum"]["end"]] == f["alinti"]
