@@ -405,6 +405,8 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
         "rekabet_yasagi": "rekabet_suresi_uzun",
         "kira_doviz_artis": "kira_doviz",
         "olagan_onarim_kiraci": "tum_tamirat_kiraci",
+        "cayma_bedeli": "cayma_kalan_donem",
+        "ceza_kosulu_tuketici": "cayma_kalan_donem",
     }
     present = {(f["madde_id"], f["id"].split("-")[0]) for f in findings}
     findings = [f for f in findings
