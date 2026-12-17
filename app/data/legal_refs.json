@@ -3,198 +3,360 @@
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 301",
     "baslik": "Kiraya verenin teslim ve ayıptan arındırma borcu",
-    "ozet": "Kiraya veren, kiralananı kararlaştırılan tarihte kullanıma elverişli şekilde teslim etmek ve sözleşme süresince bu durumda bulundurmakla yükümlüdür. Konut kiralarında bu borç kiracı aleyhine değiştirilemez."
+    "ozet": "Kiraya veren, kiralananı kararlaştırılan tarihte sözleşmede amaçlanan kullanıma elverişli durumda teslim etmek ve sözleşme süresince bu durumda bulundurmakla yükümlüdür. Konut ve çatılı işyeri kiralarında bu hüküm kiracı aleyhine değiştirilemez; diğer kiralarda kiracı aleyhine genel işlem koşullarıyla bu hükme aykırı düzenleme yapılamaz. Bu nedenle esaslı onarımları ve kullanımı engelleyen arızaları kiracıya yükleyen maddeler konut kirasında kiracıyı bağlamayabilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "TBK_302": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 302",
     "baslik": "Yan giderler ve vergiler",
-    "ozet": "Kiraya veren, sözleşmede aksi kararlaştırılmadıkça veya aksine yerel âdet yoksa kiralananla ilgili zorunlu vergi, sigorta ve benzeri yükümlülüklere katlanır. Konut ve çatılı işyeri kiralarında bu giderlerin kiracıya yüklenmesi, kira ve yan giderler dışında ödeme yasağı (TBK m. 346) nedeniyle tartışmalıdır."
+    "ozet": "Kiraya veren, sözleşmede aksi kararlaştırılmadıkça veya aksine yerel âdet yoksa kiralananla ilgili zorunlu vergi, sigorta ve benzeri yükümlülüklere katlanır. Konut ve çatılı işyeri kiralarında bu giderlerin kiracıya yüklenmesi, kira ve yan giderler dışında ödeme yasağı (TBK m. 346) nedeniyle tartışmalıdır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": false
   },
   "TBK_317": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 317",
     "baslik": "Temizlik ve bakım giderleri",
-    "ozet": "Kiracı yalnızca olağan kullanım için gerekli temizlik ve küçük bakım giderlerine katlanır. Büyük onarımlar kural olarak kiraya verenin sorumluluğundadır."
+    "ozet": "Kiracı, kiralananın olağan kullanımı için gerekli temizlik ve bakım giderlerini ödemekle yükümlüdür; bu konuda yerel âdete bakılır. Bu madde yalnızca olağan temizlik ve bakımı kapsar; kullanıma elverişliliği sağlayan onarımlar kiraya verenin teslim borcuna (TBK m. 301) girer.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": false
   },
   "TBK_325": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 325",
     "baslik": "Kiralananın erken geri verilmesi",
-    "ozet": "Kiracı süresinden önce çıkarsa, kiralananın benzer koşullarla yeniden kiraya verilebileceği makul süre boyunca kirayı ödemekle yükümlüdür. Kiracı uygun ve ödeme gücüne sahip yeni bir kiracı önerirse bu sorumluluk sona erebilir."
+    "ozet": "Kiracı süresinden önce çıkarsa, kiralananın benzer koşullarla yeniden kiraya verilebileceği makul süre boyunca kirayı ödemekle yükümlüdür. Kiracı uygun ve ödeme gücüne sahip yeni bir kiracı önerirse bu sorumluluk sona erebilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_334": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 334",
     "baslik": "Kiralananın geri verilmesi",
-    "ozet": "Kiracı kiralananı teslim aldığı durumda geri vermekle yükümlüdür; ancak sözleşmeye uygun kullanımdan doğan eskime ve bozulmalardan sorumlu değildir. Kiracının, olası bir zarar için sözleşme sona erdiğinde önceden belirlenmiş bir tazminat ödemeyi üstlendiği anlaşmalar geçersizdir."
+    "ozet": "Kiracı kiralananı teslim aldığı durumda geri vermekle yükümlüdür; ancak sözleşmeye uygun kullanımdan doğan eskime ve bozulmalardan sorumlu değildir. Kiracının, olası bir zarar için sözleşme sona erdiğinde önceden belirlenmiş bir tazminat ödemeyi üstlendiği anlaşmalar geçersizdir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_342": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 342",
     "baslik": "Güvence bedeli (depozito)",
-    "ozet": "Konut ve çatılı işyeri kiralarında güvence bedeli üç aylık kirayı aşamaz. Para olarak verilmişse kiracı adına vadeli tasarruf hesabına yatırılır; banka bu parayı ancak iki tarafın rızasıyla ya da kesinleşmiş icra takibi veya mahkeme kararıyla geri verebilir. Kiraya veren, sözleşme bittikten sonra üç ay içinde kiracıya karşı dava açtığını veya icra takibi başlattığını bildirmezse banka, kiracının istemi üzerine güvenceyi kiracıya geri verir."
+    "ozet": "Konut ve çatılı işyeri kiralarında güvence bedeli üç aylık kira bedelini aşamaz. Güvence para olarak kararlaştırılmışsa kiracı parayı, kiraya verenin onayı olmadan çekilemeyecek şekilde vadeli bir tasarruf hesabına yatırır; kıymetli evrak ise bir bankaya depo edilir. Banka güvenceyi ancak iki tarafın rızasıyla ya da kesinleşmiş icra takibi veya mahkeme kararıyla geri verir. Kiraya veren, sözleşme bittikten sonra üç ay içinde kiracıya karşı dava açtığını veya icra takibi başlattığını bildirmezse banka, kiracının istemi üzerine güvenceyi kiracıya geri verir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "TBK_344": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 344",
     "baslik": "Kira bedelinin belirlenmesi",
-    "ozet": "Yenilenen kira dönemlerinde kira artışı, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçemez; bu oranı aşan artış anlaşmaları aşan kısım bakımından geçersizdir. Beş yıldan uzun süreli ya da beş yıldan sonra yenilenen sözleşmelerde yeni kira bedeli hâkim tarafından hakkaniyete göre belirlenebilir."
+    "ozet": "Yenilenen kira dönemlerinde kira artışı, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçemez; bu oranı aşan artış anlaşmaları aşan kısım bakımından geçersizdir. Beş yıldan uzun süreli ya da beş yıldan sonra yenilenen sözleşmelerde yeni kira bedeli, kiraya verenin tek taraflı kararıyla değil, hâkim tarafından hakkaniyete göre belirlenir. Kira bedeli yabancı para olarak kararlaştırılmışsa beş yıl geçmedikçe kira bedelinde değişiklik yapılamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "TBK_346": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 346",
     "baslik": "Kiracı aleyhine düzenleme yasağı",
-    "ozet": "Kiracıya kira bedeli ve yan giderler dışında başka bir ödeme yükümlülüğü getirilemez. Özellikle kiranın zamanında ödenmemesi hâlinde ceza koşulu ödeneceğine veya sonraki kira bedellerinin muaccel olacağına ilişkin anlaşmalar geçersizdir."
+    "ozet": "Kiracıya kira bedeli ve yan giderler dışında başka bir ödeme yükümlülüğü getirilemez. Özellikle kiranın zamanında ödenmemesi hâlinde ceza koşulu ödeneceğine veya sonraki kira bedellerinin muaccel olacağına ilişkin anlaşmalar geçersizdir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "TBK_347": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 347",
     "baslik": "Konut kirasında süre ve fesih",
-    "ozet": "Belirli süreli konut kirasında kiracı, süre bitiminden en az 15 gün önce bildirim yapmazsa sözleşme aynı koşullarla bir yıl uzar. Kiraya veren, yalnızca sürenin bitmesine dayanarak sözleşmeyi sona erdiremez; on yıllık uzama süresi dolduktan sonra fesih hakkı doğar."
+    "ozet": "Belirli süreli konut kirasında kiracı, süre bitiminden en az 15 gün önce bildirim yapmazsa sözleşme aynı koşullarla bir yıl uzar. Kiraya veren, yalnızca sürenin bitmesine dayanarak sözleşmeyi sona erdiremez; on yıllık uzama süresi dolduktan sonra fesih hakkı doğar.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": true
   },
   "TBK_352": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 352",
     "baslik": "Tahliye taahhüdü",
-    "ozet": "Kiracı, kiralananın tesliminden sonra belirli bir tarihte boşaltmayı yazılı olarak üstlenir ve boşaltmazsa kiraya veren bu tarihten başlayarak bir ay içinde tahliye isteyebilir. Kira sözleşmesiyle aynı anda ya da teslimden önce alınan taahhüt Yargıtay uygulamasında geçersizdir; ancak tarihi boş imzalanan bir taahhüdün sonradan doldurulduğunu ispat yükü kiracıdadır."
+    "ozet": "Kiracı, kiralananın tesliminden sonra belirli bir tarihte boşaltmayı yazılı olarak üstlenir ve boşaltmazsa kiraya veren bu tarihten başlayarak bir ay içinde tahliye isteyebilir. Kira sözleşmesiyle aynı anda ya da teslimden önce alınan taahhüt Yargıtay uygulamasında geçersizdir; ancak tarihi boş imzalanan bir taahhüdün sonradan doldurulduğunu ispat yükü kiracıdadır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": true
   },
   "TBK_20_25": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 20–25",
     "baslik": "Genel işlem koşulları",
-    "ozet": "Karşı tarafa önceden tek taraflı hazırlanmış standart maddeler; karşı taraf bunlardan haberdar edilmediyse yazılmamış sayılır, belirsizse hazırlayan aleyhine yorumlanır ve dürüstlük kuralına aykırı aleyhe hükümler konulamaz."
+    "ozet": "Karşı tarafa önceden tek taraflı hazırlanmış standart maddeler; karşı taraf bunlardan haberdar edilmediyse yazılmamış sayılır, belirsizse hazırlayan aleyhine yorumlanır ve dürüstlük kuralına aykırı aleyhe hükümler konulamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_115": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 115",
     "baslik": "Sorumsuzluk anlaşması",
-    "ozet": "Ağır kusurdan doğan sorumluluktan önceden kurtulmayı sağlayan anlaşmalar kesin olarak hükümsüzdür."
+    "ozet": "Ağır kusurdan doğan sorumluluktan önceden kurtulmayı sağlayan anlaşmalar kesin olarak hükümsüzdür.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": true
   },
   "TBK_182": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 182",
     "baslik": "Ceza koşulunun miktarı",
-    "ozet": "Hâkim, aşırı (fahiş) gördüğü ceza koşulunu kendiliğinden indirir."
+    "ozet": "Hâkim, aşırı (fahiş) gördüğü ceza koşulunu kendiliğinden indirir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TKHK_5": {
     "kanun": "6502 sayılı Tüketicinin Korunması Hakkında Kanun",
     "madde": "m. 5",
     "baslik": "Haksız şartlar",
-    "ozet": "Tüketiciyle müzakere edilmeden sözleşmeye konulan ve dürüstlük kuralına aykırı biçimde tüketici aleyhine dengesizlik yaratan şartlar haksız şarttır ve kesin hükümsüzdür."
+    "ozet": "Tüketiciyle müzakere edilmeden sözleşmeye konulan ve dürüstlük kuralına aykırı biçimde tüketici aleyhine dengesizlik yaratan şartlar haksız şarttır ve kesin hükümsüzdür.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6502&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TKHK_48": {
     "kanun": "6502 sayılı Tüketicinin Korunması Hakkında Kanun",
     "madde": "m. 48",
     "baslik": "Mesafeli sözleşmelerde cayma hakkı",
-    "ozet": "İnternet, telefon gibi mesafeli kurulan sözleşmelerde tüketici, 14 gün içinde gerekçe göstermeden ve cezai şart ödemeden cayma hakkına sahiptir."
+    "ozet": "İnternet, telefon gibi mesafeli kurulan sözleşmelerde tüketici, 14 gün içinde gerekçe göstermeden ve cezai şart ödemeden cayma hakkına sahiptir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6502&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "ABONELIK_YON": {
     "kanun": "Abonelik Sözleşmeleri Yönetmeliği",
     "madde": "Fesih ve taahhütlü abonelik hükümleri",
     "baslik": "Abonelikte fesih",
-    "ozet": "Tüketici belirsiz süreli abonelik sözleşmesini istediği zaman feshedebilir; fesih en az sözleşmenin kurulduğu yöntem kadar kolay bir yolla yapılabilmelidir. Taahhütlü aboneliği süresinden önce sona erdiren tüketiciden istenebilecek tutar, taahhüt nedeniyle sağlanan indirim ve faydaların henüz tahsil edilmemiş kısmıyla sınırlıdır."
+    "ozet": "Tüketici belirsiz süreli abonelik sözleşmesini istediği zaman feshedebilir; fesih en az sözleşmenin kurulduğu yöntem kadar kolay bir yolla yapılabilmelidir. Taahhütlü aboneliği süresinden önce sona erdiren tüketiciden istenebilecek tutar, taahhüt nedeniyle sağlanan indirim ve faydaların henüz tahsil edilmemiş kısmıyla sınırlıdır.",
+    "kaynak": null,
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "HMK_18": {
     "kanun": "6100 sayılı Hukuk Muhakemeleri Kanunu",
-    "madde": "m. 17–18",
-    "baslik": "Yetki sözleşmesi",
-    "ozet": "Yetkili mahkemeyi belirleyen sözleşme maddeleri yalnızca tacirler veya kamu tüzel kişileri arasında geçerlidir (HMK m. 17). Bu koşul yoksa dava kanundaki genel kurallara göre (ör. davalının yerleşim yeri, sözleşmenin ifa edildiği yer) açılır; tüketici ise kendi yerleşim yerindeki tüketici mahkemesinde de dava açabilir (TKHK m. 73)."
+    "madde": "m. 4 ve 17–18",
+    "baslik": "Yetki sözleşmesi ve kira davalarında görevli mahkeme",
+    "ozet": "Yetkili mahkemeyi belirleyen sözleşme maddeleri yalnızca tacirler veya kamu tüzel kişileri arasında geçerlidir (HMK m. 17). Bu koşul yoksa yetki şartı geçersizdir ve dava kanundaki genel yetki kurallarına göre açılır. Kira ilişkisinden doğan davalara değerine bakılmaksızın sulh hukuk mahkemesi bakar (HMK m. 4); konut kirası tüketici mahkemesinin görev alanında değildir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6100&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "KVKK_5": {
     "kanun": "6698 sayılı Kişisel Verilerin Korunması Kanunu",
     "madde": "m. 5 ve 9",
     "baslik": "Kişisel verilerin işlenmesi ve aktarılması",
-    "ozet": "Kişisel veriler kanundaki şartlar dışında ancak açık rızayla işlenebilir. Açık rıza, belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle verilmiş olmalıdır; genel ve her şeyi kapsayan rıza maddeleri tartışmalıdır."
+    "ozet": "Kişisel veriler kanundaki şartlar dışında ancak açık rızayla işlenebilir. Açık rıza, belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle verilmiş olmalıdır; genel ve her şeyi kapsayan rıza maddeleri tartışmalıdır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6698&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_583": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 583–584",
     "baslik": "Kefalet sözleşmesinin şekli",
-    "ozet": "Kefalet yazılı yapılmalı; kefilin sorumlu olacağı azami miktar, kefalet tarihi ve müteselsil kefil ise bu sıfat kefilin kendi el yazısıyla belirtilmelidir. Evli kişinin kefil olması kural olarak eşinin yazılı rızasına bağlıdır."
+    "ozet": "Kefalet yazılı yapılmalı; kefilin sorumlu olacağı azami miktar, kefalet tarihi ve müteselsil kefil ise bu sıfat kefilin kendi el yazısıyla belirtilmelidir. Kanun kefalet süresinin el yazısıyla yazılmasını şart koşmaz. Evli kişinin kefil olması kural olarak eşinin yazılı rızasına bağlıdır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "IK_15": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 15",
     "baslik": "Deneme süresi",
-    "ozet": "İş sözleşmesine konan deneme süresi en çok iki ay olabilir; yalnızca toplu iş sözleşmesiyle dört aya kadar uzatılabilir. Daha uzun yazılsa bile süre dolunca deneme süresi biter."
+    "ozet": "İş sözleşmesine konan deneme süresi en çok iki ay olabilir; yalnızca toplu iş sözleşmesiyle dört aya kadar uzatılabilir. Daha uzun yazılsa bile süre dolunca deneme süresi biter.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_22": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 22",
     "baslik": "Çalışma koşullarında esaslı değişiklik",
-    "ozet": "İşveren görev yeri, görev veya çalışma koşullarında esaslı değişikliği ancak yazılı bildirimle yapabilir; işçinin altı iş günü içinde yazılı olarak kabul etmediği değişiklik onu bağlamaz."
+    "ozet": "İşveren görev yeri, görev veya çalışma koşullarında esaslı değişikliği ancak yazılı bildirimle yapabilir; işçinin altı iş günü içinde yazılı olarak kabul etmediği değişiklik onu bağlamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_38": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 38",
     "baslik": "Ücret kesme cezası",
-    "ozet": "İşveren yalnızca iş sözleşmesinde veya toplu sözleşmede gösterilen sebeplerle ücret kesme cezası verebilir; kesinti bir ayda iki günlük ücreti aşamaz ve sebebiyle birlikte işçiye hemen bildirilmelidir."
+    "ozet": "İşveren yalnızca iş sözleşmesinde veya toplu sözleşmede gösterilen sebeplerle ücret kesme cezası verebilir; kesinti bir ayda iki günlük ücreti aşamaz ve sebebiyle birlikte işçiye hemen bildirilmelidir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_41": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 41 ve 63",
     "baslik": "Çalışma süresi ve fazla çalışma",
-    "ozet": "Haftalık çalışma süresi en çok 45 saattir. Bunu aşan her saat için en az yüzde elli zamlı ücret ödenir (ya da işçi isterse serbest zaman verilir); yıllık fazla çalışma 270 saati aşamaz."
+    "ozet": "Haftalık çalışma süresi en çok 45 saattir. Bunu aşan her saat için en az yüzde elli zamlı ücret ödenir (ya da işçi isterse serbest zaman verilir); yıllık fazla çalışma 270 saati aşamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_53": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 53",
     "baslik": "Yıllık ücretli izin",
-    "ozet": "Deneme süresi dahil en az bir yıl çalışan işçi yıllık ücretli izne hak kazanır. Yıllık ücretli izin hakkından vazgeçilemez; izin, sözleşme sürerken paraya çevrilemez. İzin süresi, işyerindeki kıdeme göre 1-5 yıl için en az 14 gün, 5-15 yıl için en az 20 gün, 15 yıl ve üstü için en az 26 gündür."
+    "ozet": "Deneme süresi dahil en az bir yıl çalışan işçi yıllık ücretli izne hak kazanır. Yıllık ücretli izin hakkından vazgeçilemez; izin, sözleşme sürerken paraya çevrilemez. İzin süresi, işyerindeki kıdeme göre 1-5 yıl için en az 14 gün, 5-15 yıl için en az 20 gün, 15 yıl ve üstü için en az 26 gündür.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_KIDEM": {
     "kanun": "1475 sayılı İş Kanunu",
     "madde": "m. 14",
     "baslik": "Kıdem tazminatı",
-    "ozet": "En az bir yıl çalışmış işçi, kanunda sayılan hâllerde işten ayrıldığında kıdem tazminatına hak kazanır. Bu hak kanundan doğar; işe girerken imzalanan bir maddeyle önceden ortadan kaldırılamaz."
+    "ozet": "En az bir yıl çalışmış işçi, kanunda sayılan hâllerde işten ayrıldığında kıdem tazminatına hak kazanır. Bu hak kanundan doğar; işe girerken imzalanan bir maddeyle önceden ortadan kaldırılamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=1475&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_420": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 420",
     "baslik": "Hizmet sözleşmesinde ceza koşulu",
-    "ozet": "Hizmet sözleşmelerine yalnızca işçi aleyhine konulan ceza koşulu geçersizdir. Karşılıklı ceza koşulunda işçinin yükü işverenin yükünü aşamaz. Rekabet yasağına bağlanan ceza koşulu bu kuralın istisnasıdır."
+    "ozet": "Hizmet sözleşmelerine yalnızca işçi aleyhine konulan ceza koşulu geçersizdir. Karşılıklı ceza koşulunda işçinin yükü işverenin yükünü aşamaz. Rekabet yasağına bağlanan ceza koşulu bu kuralın istisnasıdır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_445": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 444–446",
     "baslik": "Rekabet yasağı",
-    "ozet": "Rekabet yasağı yazılı olmalı ve ancak işçinin müşteri çevresini ya da üretim sırlarını öğrenebildiği, bunların kullanılmasının işverene önemli zarar verebileceği durumlarda geçerlidir. Yer, zaman ve iş türü bakımından işçinin ekonomik geleceğini hakkaniyete aykırı biçimde tehlikeye düşüremez; süresi özel durumlar dışında iki yılı aşamaz. Hâkim aşırı yasağı daraltabilir."
+    "ozet": "Rekabet yasağı yazılı olmalı ve ancak işçinin müşteri çevresini ya da üretim sırlarını öğrenebildiği, bunların kullanılmasının işverene önemli zarar verebileceği durumlarda geçerlidir. Yer, zaman ve iş türü bakımından işçinin ekonomik geleceğini hakkaniyete aykırı biçimde tehlikeye düşüremez; süresi özel durumlar dışında iki yılı aşamaz. Hâkim aşırı yasağı daraltabilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_319": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 319",
     "baslik": "Kiralananın gösterilmesine katlanma",
-    "ozet": "Kiracı, bakım, satış veya sonraki kiralama için zorunlu olduğu ölçüde kiralananın gezilip görülmesine izin vermek zorundadır. Kiraya veren bunu uygun bir süre önce kiracıya bildirmek ve kiracının yararlarını gözetmek zorundadır."
+    "ozet": "Kiracı, bakım, satış veya sonraki kiralama için zorunlu olduğu ölçüde kiralananın gezilip görülmesine izin vermek zorundadır. Kiraya veren bunu uygun bir süre önce kiracıya bildirmek ve kiracının yararlarını gözetmek zorundadır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_322": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 322",
     "baslik": "Alt kira ve kullanım hakkının devri",
-    "ozet": "Konut ve çatılı işyeri kiralarında kiracı, kiraya verenin yazılı rızası olmadıkça kiralananı başkasına kiralayamaz ve kullanım hakkını devredemez."
+    "ozet": "Konut ve çatılı işyeri kiralarında kiracı, kiraya verenin yazılı rızası olmadıkça kiralananı başkasına kiralayamaz ve kullanım hakkını devredemez.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "TBK_354": {
     "kanun": "6098 sayılı Türk Borçlar Kanunu",
     "madde": "m. 354",
     "baslik": "Tahliye sebeplerinin kiracı aleyhine değiştirilemezliği",
-    "ozet": "Konut ve çatılı işyeri kiralarında kiraya verenin sözleşmeyi sona erdirme (tahliye) sebepleri kanunda sayılmıştır; bu hükümler kiracı aleyhine değiştirilemez. Sözleşmeye eklenen ek tahliye veya fesih sebepleri kiracıyı bağlamaz."
+    "ozet": "Konut ve çatılı işyeri kiralarında kiraya verenin sözleşmeyi sona erdirme (tahliye) sebepleri kanunda sayılmıştır; bu hükümler kiracı aleyhine değiştirilemez. Sözleşmeye eklenen ek tahliye veya fesih sebepleri kiracıyı bağlamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   },
   "KARAR_32": {
     "kanun": "32 sayılı Türk Parası Kıymetini Koruma Hakkında Karar",
     "madde": "m. 4/g",
     "baslik": "Döviz cinsinden kira yasağı",
-    "ozet": "Türkiye'de yerleşik kişiler arasında yapılan konut ve çatılı işyeri kira sözleşmelerinde kira bedeli kural olarak döviz cinsinden veya dövize endeksli kararlaştırılamaz; böyle kararlaştırılan bedel Türk lirası üzerinden belirlenir. Bazı istisnalar ilgili Tebliğde sayılmıştır."
+    "ozet": "Türkiye'de yerleşik kişiler arasında yapılan konut ve çatılı işyeri kira sözleşmelerinde kira bedeli kural olarak döviz cinsinden veya dövize endeksli kararlaştırılamaz; böyle kararlaştırılan bedel Türk lirası üzerinden belirlenir. Bazı istisnalar ilgili Tebliğde sayılmıştır.",
+    "kaynak": null,
+    "dogrulama_tarihi": null,
+    "emredici": true
   },
   "IK_17": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 17",
     "baslik": "Süreli fesih (ihbar süreleri)",
-    "ozet": "Belirsiz süreli iş sözleşmesini feshetmek isteyen taraf, karşı tarafa işçinin kıdemine göre 2, 4, 6 veya 8 haftalık bildirim süresi vermek zorundadır. Bildirim süresine uymayan taraf, bu sürenin ücreti tutarında ihbar tazminatı öder."
+    "ozet": "Belirsiz süreli iş sözleşmesini feshetmek isteyen taraf, karşı tarafa işçinin kıdemine göre 2, 4, 6 veya 8 haftalık bildirim süresi vermek zorundadır. Bildirim süresine uymayan taraf, bu sürenin ücreti tutarında ihbar tazminatı öder.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
   },
   "IK_32": {
     "kanun": "4857 sayılı İş Kanunu",
     "madde": "m. 32",
     "baslik": "Ücretin ödenmesi",
-    "ozet": "Ücret en geç ayda bir ödenir; iş veya toplu iş sözleşmeleriyle ödeme süresi bir haftaya kadar indirilebilir."
+    "ozet": "Ücret en geç ayda bir ödenir; iş veya toplu iş sözleşmeleriyle ödeme süresi bir haftaya kadar indirilebilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4857&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": null,
+    "emredici": false
+  },
+  "TBK_304_307": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 304–307",
+    "baslik": "Kiralananın ayıplarından doğan haklar",
+    "ozet": "Kiralanan ayıplı teslim edilir ya da sonradan ayıplı hâle gelirse kiracı, kiraya verenden ayıbın giderilmesini, kira bedelinden ayıpla orantılı indirim yapılmasını ve zararının giderilmesini isteyebilir; ayıp kullanımı ortadan kaldırıyor ya da önemli ölçüde engelliyor ve verilen sürede giderilmiyorsa sözleşmeyi feshedebilir. Konut kirasında kiraya verenin kullanıma elverişli bulundurma borcu (TBK m. 301) kiracı aleyhine değiştirilemediğinden bu hakları genel olarak kaldıran maddeler kiracıyı bağlamayabilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "TBK_315": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 315",
+    "baslik": "Kiracının ödeme temerrüdü",
+    "ozet": "Kiracı muaccel kira bedelini veya yan gideri ödemezse kiraya veren yazılı olarak süre verip bu sürede de ödenmezse sözleşmeyi feshedeceğini bildirebilir. Konut ve çatılı işyeri kiralarında bu süre en az otuz gündür ve bildirimin yapıldığı günü izleyen günden başlar.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "TBK_321": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 321",
+    "baslik": "Kiracının yaptığı yenilik ve değişiklikler",
+    "ozet": "Kiracı, kiraya verenin yazılı rızasıyla kiralananda yenilik ve değişiklik yapabilir. Rıza gösteren kiraya veren, yazılı olarak kararlaştırılmadıkça eski hâle getirilmesini isteyemez. Kiracı da aksine yazılı bir anlaşma yoksa bu değişikliklerden doğan değer artışının karşılığını isteyemez; bu nedenle kiracının faydalı masrafları geri isteyemeyeceğini yazan madde kanuna uygundur.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": false
+  },
+  "TBK_341": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 341",
+    "baslik": "Kullanma giderleri",
+    "ozet": "Konut ve çatılı işyeri kiralarında kiracı, sözleşmede aksi öngörülmemişse veya aksine yerel âdet yoksa ısıtma, aydınlatma ve su gibi kullanma giderlerine katlanır. Binanın esaslı onarım, yenileme ve demirbaş giderleri gibi malın kendisine ilişkin giderler ise kullanma gideri değildir; bunları kiracıya yükleyen genel ifadeler kira ve yan gider dışında ödeme yasağı (TBK m. 346) nedeniyle geçersiz sayılabilir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": false
+  },
+  "TBK_343": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 343",
+    "baslik": "Kiracı aleyhine değişiklik yasağı",
+    "ozet": "Kira sözleşmelerinde kira bedelinin belirlenmesi dışında kiracı aleyhine değişiklik yapılamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "TBK_598": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 598",
+    "baslik": "Kefaletin sona ermesi",
+    "ozet": "Asıl borç sona erince kefil de borcundan kurtulur. Bir gerçek kişinin verdiği her türlü kefalet, sözleşmenin kurulmasından başlayarak on yılın geçmesiyle kendiliğinden ortadan kalkar; 'kiracılık devam ettikçe' gibi ifadeler bu sınırı aşamaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "TBK_603": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 603",
+    "baslik": "Kefalet hükümlerinin başka adlı güvencelere uygulanması",
+    "ozet": "Kefaletin şekline, kefil olma ehliyetine ve eşin rızasına ilişkin hükümler, gerçek kişilerin başka ad altında (ör. 'garantör', 'garanti') verdiği kişisel güvencelere de uygulanır. Belgeye 'garantör' yazmak el yazısı ve eş rızası şartlarını ortadan kaldırmaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   }
 }

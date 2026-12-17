@@ -101,6 +101,24 @@ FastAPI  app/main.py
 6. Yapay zekânın hiç değinmediği maddelerdeki kural bulguları rapora eklenir (`kaynak: "kural"`).
 7. Risk puanı deterministik olarak hesaplanır. Yapay zekâ hata verirse kural raporu döner ve kullanıcı uyarılır.
 
+### Bilgi tabanı ve doğrulama
+
+Kanun metinlerinin tamamı projede yoktur. `app/data/legal_refs.json` elle yazılmış kısa kanun özetlerini tutar;
+yapay zekâ ve kurallar yalnızca bu özetlere atıf yapabilir. Bu yüzden bir özet yanlışsa rapor da yanlış olur.
+
+- Her özette `kaynak` (mevzuat.gov.tr bağlantısı), `dogrulama_tarihi` (özetin kanun metniyle en son
+  karşılaştırıldığı gün; `null` ise henüz karşılaştırılmadı) ve `emredici` (sözleşmeyle aleyhe değiştirilemeyen
+  hüküm) alanları bulunur.
+- `rules.json` içindeki bir kural `ref` ile ana dayanağını, `ek_refler` ile diğer dayanaklarını gösterir;
+  `rol_risk` ile riskin role göre farklı gösterilmesi sağlanabilir.
+- Yapay zekâ bir konuyu bir kuralla aynı maddede bulursa, bulgunun kanun atfı, geçerlilik değerlendirmesi, başlığı
+  ve "Size etkisi" açıklaması kuralın doğrulanmış metinleriyle düzeltilir. Emredici bir hükme atıf yapıp
+  "geçerli ama riskli" diyen yapay zekâ bulgusu "belirsiz" olarak işaretlenir.
+- `tests/test_kira_genel_ozel_referans.py`, gerçek bir matbu kira sözleşmesinde (`samples/kira_sozlesmesi_genel_ozel_kosullar.txt`)
+  hangi maddelerin hangi kanun maddesiyle bulunması gerektiğini sabitler.
+
+Bir özeti değiştirirken kanunun güncel metnini mevzuat.gov.tr'den kontrol edip `dogrulama_tarihi` alanını güncelleyin.
+
 ## API
 
 | Yöntem | Yol | Açıklama |

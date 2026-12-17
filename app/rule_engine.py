@@ -127,6 +127,7 @@ def _match_rule(rule, low: str, original: str | None = None):
 
 def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
     ref = knowledge.get_ref(rule_like.get("ref"))
+    extra_refs = [r for r in (knowledge.get_ref(x) for x in rule_like.get("ek_refler") or []) if r]
     f = {
         "id": f"{rule_like['id']}-{clause.id}",
         "madde_id": clause.id,
@@ -141,6 +142,8 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
         "oneri": rule_like["oneri"],
         "alternatif": rule_like.get("alternatif"),
         "yasal_dayanak": ref,
+        # Bulgunun dayandığı diğer kanun maddeleri (ör. kefalette TBK 583'e ek olarak 603 ve 598)
+        "ek_dayanaklar": extra_refs,
         "gecerlilik": rule_like.get("gecerlilik", "belirsiz"),
         "kaynak": "kural",
         "_pos": clause.start + pos,
@@ -164,6 +167,10 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
             + (ref["ozet"] if ref else "")
         ).strip()
         f["oneri"] = "Bu maddeye güvenmeyin; yasal sınırlar içinde yeniden yazın."
+    # Riskin asıl sahibi role göre değişebilir (ör. geçersiz kefalet kiracıdan çok ev sahibini etkiler).
+    role_risk = (rule_like.get("rol_risk") or {}).get(role)
+    if role_risk in ("yuksek", "orta", "dusuk"):
+        f["risk"] = role_risk
     return f
 
 
@@ -339,6 +346,39 @@ def _missing(contract_type: str, low_full: str, role: str) -> list:
     return out
 
 
+_REPAIR_TO_TENANT = {"tum_tamirat_kiraci", "olagan_onarim_kiraci"}
+# "Kiralayan da gerekli onarımları ... yaptıracaktır" gibi, onarımı ev sahibine veren ifade
+_LANDLORD_REPAIRS = re.compile(fold_tr(
+    r"(kiraya veren|kiralayan|ev sahibi|mal sahibi)\w*[^.;]{0,40}(onarım|tamir)\w*[^.;]{0,120}"
+    r"(yapar|yaptırır|yapacak|yaptıracak|karşılar|karşılayacak|ait)"))
+
+
+def _note_repair_conflict(findings: list, clauses: list) -> None:
+    """Onarımı kiracıya yükleyen madde ile ev sahibine veren madde aynı sözleşmede varsa bulguya not ekler.
+
+    Matbu sözleşmelerde genel koşullar ile özel koşullar sık sık çelişir. Çelişki kiracının lehine
+    yorumlanabileceği için bunu ayrı bir risk olarak değil, ilgili bulgunun açıklaması olarak gösteririz.
+    """
+    targets = [f for f in findings if f["id"].rsplit("-", 1)[0] in _REPAIR_TO_TENANT]
+    if not targets:
+        return
+    other = next((c for c in clauses if not c.preamble
+                  and _LANDLORD_REPAIRS.search(fold_tr(tr_lower(c.text)))
+                  and all(c.id != f["madde_id"] for f in targets)), None)
+    if not other:
+        return
+    title = other.title if len(other.title) <= 70 else other.title[:67].rstrip() + "…"
+    note = (f"Ayrıca sözleşmenin başka bir maddesi (“{title}”) onarımları ev sahibine veriyor. "
+            "Önceden hazırlanmış metinlerde birbiriyle çelişen maddeler, metni hazırlayan aleyhine yorumlanır "
+            "(TBK m. 20–25).")
+    ref = knowledge.get_ref("TBK_20_25")
+    for f in targets:
+        f["neden"] = f"{f['neden']} {note}"
+        f["_not"] = note
+        if ref and all(r["id"] != ref["id"] for r in f["ek_dayanaklar"]):
+            f["ek_dayanaklar"].append(ref)
+
+
 def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
     findings = []
     fired_once = set()
@@ -360,11 +400,17 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
             if pos is not None:
                 findings.append(_finding(rule, clause, pos, role))
                 fired_once.add(rule["id"])
-    # Daha özel bir bulgu aynı maddede genel olanı gereksiz kılar
-    superseded = {"rekabet_yasagi": "rekabet_suresi_uzun"}
+    # Aynı maddede daha temel/özel bir bulgu varsa diğeri gereksizdir (anahtar, değer varken atılır)
+    superseded = {
+        "rekabet_yasagi": "rekabet_suresi_uzun",
+        "kira_doviz_artis": "kira_doviz",
+        "olagan_onarim_kiraci": "tum_tamirat_kiraci",
+    }
     present = {(f["madde_id"], f["id"].split("-")[0]) for f in findings}
     findings = [f for f in findings
                 if (f["madde_id"], superseded.get(f["id"].split("-")[0], "")) not in present]
+    if contract_type == "kira":
+        _note_repair_conflict(findings, clauses)
     findings = sort_findings(findings)
 
     low_full = fold_tr(tr_lower(text))

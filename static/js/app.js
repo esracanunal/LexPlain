@@ -572,8 +572,11 @@ function findingItem(f, idx) {
           icon("bi-copy"), "Metni kopyala"))
     : null;
 
+  const lawBlock = (ref) => el("div", { class: "lx-law" },
+    el("b", { text: `${ref.kanun}, ${ref.madde}: ${ref.baslik}` }), ref.ozet,
+    ref.kaynak ? el("div", {}, el("a", { href: ref.kaynak, target: "_blank", rel: "noopener noreferrer", text: "Kanun metnini mevzuat.gov.tr'de aç" })) : null);
   const law = f.yasal_dayanak
-    ? el("div", { class: "lx-law" }, el("b", { text: `${f.yasal_dayanak.kanun}, ${f.yasal_dayanak.madde}: ${f.yasal_dayanak.baslik}` }), f.yasal_dayanak.ozet)
+    ? el("div", {}, lawBlock(f.yasal_dayanak), ...(f.ek_dayanaklar || []).map(lawBlock))
     : el("p", { class: "lx-muted", text: "Bu bulgu için bilgi tabanımızda eşleşen bir kanun maddesi yok." });
 
   const source = el("details", { class: "lx-sub" },
@@ -581,9 +584,11 @@ function findingItem(f, idx) {
     el("div", { class: "lx-sub-body" },
       el("p", {}, el("b", { text: "Hukuki durum: " }), LEGAL_STATUS[f.gecerlilik] || LEGAL_STATUS.belirsiz),
       law,
-      el("p", { class: "lx-muted", text: f.kaynak === "ai"
-        ? "İnceleme yöntemi: Bu bulgu, sözleşmenin otomatik metin incelemesiyle tespit edildi."
-        : "İnceleme yöntemi: Bu bulgu, bilinen riskli ifadeler listesiyle tespit edildi." })));
+      el("p", { class: "lx-muted", text: f.kaynak !== "ai"
+        ? "İnceleme yöntemi: Bu bulgu, bilinen riskli ifadeler listesiyle tespit edildi."
+        : f.kural_dogrulamasi
+          ? "İnceleme yöntemi: Bu bulgu otomatik metin incelemesiyle tespit edildi; kanun dayanağı ve hukuki durumu bilinen riskli ifadeler listesiyle doğrulandı."
+          : "İnceleme yöntemi: Bu bulgu, sözleşmenin otomatik metin incelemesiyle tespit edildi." })));
 
   const body = el("div", { class: "lx-finding-body", id: bodyId, role: "region", "aria-labelledby": headId, hidden: true },
     el("div", { class: "lx-block" }, el("h4", { text: "Bu madde ne diyor?" }), el("p", { text: f.sade })),

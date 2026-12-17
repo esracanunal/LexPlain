@@ -64,12 +64,15 @@
       ],
       "haric": "artıramaz|artırılamaz|belirleyemez|değiştiremez|hesab|\\biban\\b|\\[iban\\]|serbest meslek",
       "sade": "Yeni dönem kirasını ev sahibinin istediği gibi belirleyebileceği yazıyor.",
-      "neden": "Konut kirasında yenilenen dönemde artış, son 12 aylık TÜFE ortalamasını geçemez. Bu madde yasal sınırı aşan bir artışa kapı aralıyor.",
+      "neden": "Yenilenen kira döneminde artış, bir önceki kira yılının 12 aylık TÜFE ortalamasını geçemez. Beş yıl dolduktan sonra yeni kira bedelini ev sahibi tek başına belirleyemez; bedel ancak hâkim tarafından hakkaniyete göre belirlenir (TBK m. 344). Bu maddeyi peşinen kabul etmiş olmanız bu kuralı değiştirmez.",
       "oneri": "Artışın 'TÜFE on iki aylık ortalama değişim oranını geçmemek üzere' yapılacağını yazdırın.",
       "alternatif": "Yenilenen kira dönemlerinde kira bedeli, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranında artırılır.",
       "ref": "TBK_344",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "artış|artır|tüfe|zam|belirle"
+      "anahtar": "artış|artır|tüfe|zam|belirle",
+      "ek_refler": [
+        "TBK_343"
+      ]
     },
     {
       "id": "kira_doviz",
@@ -93,7 +96,10 @@
       "ref": "KARAR_32",
       "gecerlilik": "gecersiz_olabilir",
       "tek_sefer": true,
-      "anahtar": "döviz|dolar|euro|avro|sterlin|kur"
+      "anahtar": "döviz|dolar|euro|avro|sterlin|kur",
+      "ek_refler": [
+        "TBK_344"
+      ]
     },
     {
       "id": "cezai_sart_gec_odeme",
@@ -209,12 +215,16 @@
       ],
       "haric": "muaf|kiraya verene ait|kiraya veren tarafından (karşılan|öden|yapıl|yaptırıl)",
       "sade": "Evdeki küçük-büyük her arızanın masrafını sizin ödeyeceğiniz yazıyor.",
-      "neden": "Kanunen kiracı yalnızca olağan kullanımdan doğan küçük bakımları üstlenir. Kombi, çatı, tesisat gibi büyük onarımlar ev sahibine aittir.",
+      "neden": "Konut kirasında ev sahibinin evi kullanıma elverişli durumda tutma borcu kiracı aleyhine değiştirilemez (TBK m. 301). Kiracı yalnızca olağan kullanım için gerekli temizlik ve bakım giderlerini öder (TBK m. 317). Kombi, tesisat, çatı gibi esaslı onarımları size yükleyen ve ödediğiniz masrafı geri isteyemeyeceğinizi söyleyen kısım sizi bağlamayabilir.",
       "oneri": "'Olağan kullanımdan doğan küçük bakım ve temizlik giderleri kiracıya, diğer onarımlar kiraya verene aittir' şeklinde ayrım yaptırın.",
       "alternatif": "Kiracı, olağan kullanım için gerekli temizlik ve küçük bakım giderlerini karşılar. Kiralananın kullanıma elverişli durumda bulundurulması için gereken diğer onarımlar kiraya verene aittir.",
-      "ref": "TBK_317",
+      "ref": "TBK_301",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "onarım|tamir|bakım|kombi|tesisat|arıza"
+      "anahtar": "onarım|tamir|bakım|kombi|tesisat|arıza",
+      "ek_refler": [
+        "TBK_317",
+        "TBK_346"
+      ]
     },
     {
       "id": "boya_badana",
@@ -347,14 +357,17 @@
         ]
       ],
       "sade": "Aidat ve diğer masrafların kapsamı açıkça yazılmamış; 'her türlü gider' denmiş.",
-      "neden": "Sınırsız ifade, apartmanın büyük yatırımlarını (dış cephe, asansör yenileme) size yüklemek için kullanılabilir. Bu tür demirbaş giderleri genelde mülk sahibine aittir.",
+      "neden": "Kiracı ısıtma, su, elektrik ve apartmanın olağan işletme giderlerine (aidat) katlanır (TBK m. 341). Ama 'her türlü gider' ya da 'tüm giderler' gibi sınırsız ifadeler; dış cephe, çatı, asansör yenileme gibi binanın kendisine ilişkin olağanüstü giderleri de size yüklemek için kullanılabilir. Kira ve yan giderler dışında kiracıya ödeme yükümlülüğü getirilemediğinden (TBK m. 346) bu kısım sizi bağlamayabilir.",
       "oneri": "Kiracıya ait olan giderleri tek tek yazdırın: aylık işletme aidatı, elektrik, su, doğalgaz, internet.",
       "alternatif": "Kiracı, kiralananın aylık işletme aidatı ile elektrik, su, doğalgaz ve internet giderlerini öder. Yatırım ve demirbaş niteliğindeki giderler kiraya verene aittir.",
-      "ref": "TBK_346",
+      "ref": "TBK_341",
       "gecerlilik": "belirsiz",
       "tek_sefer": true,
-      "anahtar": "gider|aidat|masraf",
-      "haric": "kiraya veren[^.;]{0,60}(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,20}(karşıla|öde|üstlen)|(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,40}kiraya verene ait"
+      "anahtar": "aidat|ortak gider|yönetim gider|her türlü gider|tüm gider|olağanüstü|demirbaş|dış cephe|asansör",
+      "haric": "kiraya veren[^.;]{0,60}(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,20}(karşıla|öde|üstlen)|(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)\\w*[^.;]{0,40}kiraya verene ait",
+      "ek_refler": [
+        "TBK_346"
+      ]
     },
     {
       "id": "kefil_azami_yok",
@@ -368,18 +381,25 @@
       "baslik": "Kefilin sorumlu olacağı azami tutar yazılmamış",
       "desenler": [
         [
-          "müteselsil kefil|müteselsilen kefil|kefil(ler)?"
+          "müteselsil kefil|müteselsilen kefil|kefil(ler)?|garantör"
         ]
       ],
       "haric": "kefil (aranmaz|aranmayacak|istenmez|istenmeyecek|gerekmez|yoktur|bulunmamaktadır)|azami|en fazla|en çok|ile sınırlı|\\d[\\d.,]*\\s*(tl\\b|₺|türk lirası)|(tl|₺)\\s*\\d",
       "sade": "Kefilin borcunuzdan sınırsız sorumlu tutulduğu yazıyor; sorumlu olacağı en yüksek tutar belirtilmemiş.",
-      "neden": "Kanuna göre kefalet, kefilin sorumlu olacağı azami tutar ve kefalet tarihi yazılmadıkça geçersizdir (kefalet ayrı bir belgeyle yapılacaksa bu şartlar o belgede aranır); kefil bu bilgileri ve müteselsil kefil olduğunu kendi el yazısıyla yazmalıdır. Kefil evliyse kural olarak eşinin yazılı rızası da gerekir. Bu şartlar eksikse yakınınız belirsiz bir risk altına girer, ev sahibi de ileride başka bir güvence isteyebilir.",
+      "neden": "Kefalet, kefilin sorumlu olacağı azami tutar ve kefalet tarihi kefilin kendi el yazısıyla yazılmadıkça geçersizdir; müteselsil kefillikte bu sıfat da el yazısıyla yazılır. Kefil evliyse kural olarak eşinin yazılı rızası gerekir (TBK m. 583–584). Belgede 'garantör' yazması bu şartları ortadan kaldırmaz (TBK m. 603). Gerçek kişinin kefaleti en geç on yılda kendiliğinden sona erer; 'kiracılık devam ettikçe' ifadesi bu sınırı aşamaz (TBK m. 598). Bu eksiklik kefilinizi korur, ama ev sahibi ileride başka bir güvence isteyebilir.",
       "oneri": "Kefilin sorumluluğunu belirli bir tutarla sınırlayın; tutar, tarih ve müteselsil kefil ifadesini kefilin kendi el yazısıyla yazmasını sağlayın.",
       "alternatif": "Kefil ………, kiracının bu sözleşmeden doğan borçlarından ……… TL'yi aşmamak üzere müteselsil kefil olarak sorumludur. Kefil; azami tutarı, kefalet tarihini ve müteselsil kefil sıfatını kendi el yazısıyla belirtir.",
       "ref": "TBK_583",
       "gecerlilik": "gecersiz_olabilir",
       "tek_sefer": true,
-      "anahtar": "kefil|kefalet"
+      "anahtar": "kefil|kefalet",
+      "ek_refler": [
+        "TBK_603",
+        "TBK_598"
+      ],
+      "rol_risk": {
+        "kiraci": "dusuk"
+      }
     },
     {
       "id": "kefil_muteselsil",
@@ -393,7 +413,7 @@
       "baslik": "Kefil isteniyor",
       "desenler": [
         [
-          "müteselsil kefil|müteselsilen kefil|kefil(ler)?",
+          "müteselsil kefil|müteselsilen kefil|kefil(ler)?|garantör",
           "azami|en fazla|en çok|ile sınırlı|\\d[\\d.,]*\\s*(tl\\b|₺|türk lirası)|(tl|₺)\\s*\\d"
         ]
       ],
@@ -425,7 +445,7 @@
       ],
       "haric": "(kiralananın|taşınmazın) bulunduğu|kiracının yerleşim|tüketicinin yerleşim|tüketici hakem",
       "sade": "Bir anlaşmazlık olursa davanın belirli bir şehirde görüleceği yazıyor.",
-      "neden": "Yetkili mahkemeyi belirleyen maddeler yalnızca tacirler veya kamu kurumları arasında geçerlidir; siz tacir değilseniz bu madde sizi bağlamaz. Dava kanundaki genel kurallara göre (ör. karşı tarafın yerleşim yeri ya da sözleşmenin ifa edildiği yer) açılır; tüketiciyseniz kendi yerleşim yerinizde de dava açabilirsiniz.",
+      "neden": "Yetkili mahkemeyi belirleyen maddeler yalnızca tacirler veya kamu kurumları arasında geçerlidir (HMK m. 17); siz tacir değilseniz bu madde sizi bağlamaz ve dava kanundaki genel yetki kurallarına göre açılır. Kira ilişkisinden doğan davalara değerine bakılmaksızın sulh hukuk mahkemesi bakar (HMK m. 4).",
       "oneri": "Maddeye güvenmeyin ama varlığını bilin. Kira uyuşmazlıklarında dava açmadan önce arabulucuya başvurmak zorunludur; belirli bir tutarın altındaki tüketici uyuşmazlıklarında ise Tüketici Hakem Heyeti'ne başvurulur.",
       "alternatif": null,
       "ref": "HMK_18",
@@ -1017,6 +1037,163 @@
       "gecerlilik": "gecersiz_olabilir",
       "tek_sefer": true,
       "anahtar": "tahliye|fesih|ihtiyaç"
+    },
+    {
+      "id": "kira_artis_yanlis_endeks",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Kira artışı",
+      "baslik": "Artış TÜFE'nin yıllık değişimine bağlanmış; yasal sınır 12 aylık ortalama",
+      "desenler": [
+        [
+          "tüfe|tüketici fiyat",
+          "yıllık değişim|(bir )?önceki yılın aynı ayına göre|aynı aya göre"
+        ]
+      ],
+      "haric": "on ?iki aylık ortalama|12 aylık ortalama|ortalamalara göre|geçmemek (üzere|koşuluyla)",
+      "sade": "Kira artışı, TÜFE'nin bir önceki yılın aynı ayına göre (yıllık) değişimine bağlanmış.",
+      "neden": "Kanuni üst sınır TÜFE'nin yıllık değişimi değil, 12 aylık ortalamalara göre değişimidir (TBK m. 344). İki oran her ay farklıdır; yıllık değişimin ortalamayı aştığı aylarda bu madde yasal sınırın üzerinde artışa yol açar ve aşan kısım geçersizdir.",
+      "oneri": "Artışın 'TÜFE 12 aylık ortalamalara göre değişim oranını geçmemek üzere' yapılacağını yazdırın.",
+      "alternatif": "Yenilenen kira dönemlerinde kira bedeli, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçmemek üzere artırılır.",
+      "ref": "TBK_344",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "yıllık değişim|aynı ay|endeks türü|yanlış endeks"
+    },
+    {
+      "id": "kira_doviz_artis",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Kira bedeli",
+      "baslik": "Kira, döviz kurundaki artışa göre yeniden belirlenebiliyor",
+      "desenler": [
+        [
+          "kira",
+          "döviz\\w* (artış|yüksel|değiş|kur)|kur(daki|undaki)? (artış|fark)|döviz kuru"
+        ]
+      ],
+      "haric": "değiştirilemez|bağlanamaz|endekslenemez|esas alınmaz",
+      "sade": "Döviz kurundaki artış, kira bedelini yeniden belirleme sebebi olarak yazılmış.",
+      "neden": "Türkiye'de yerleşik kişiler arasındaki konut kirası kural olarak dövize endekslenemez (32 Sayılı Karar). Yenilenen dönemde artış 12 aylık TÜFE ortalamasını geçemez; beş yıl dolduktan sonra yeni bedeli de ancak hâkim belirler (TBK m. 344). Kur artışını gerekçe yapan bu kısım sizi bağlamayabilir.",
+      "oneri": "Döviz kurundan ve 'diğer sebeplerden' söz eden kısmın çıkarılmasını isteyin.",
+      "alternatif": "Kira bedeli Türk lirası olarak belirlenmiştir; yenilenen dönemlerde yalnızca TÜFE on iki aylık ortalamalara göre değişim oranını geçmemek üzere artırılır.",
+      "ref": "KARAR_32",
+      "ek_refler": [
+        "TBK_344"
+      ],
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "döviz|kur\\b|kurdaki|kurundaki"
+    },
+    {
+      "id": "ayip_haklari_kisitli",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Bakım ve onarım",
+      "baslik": "Evdeki kusurlar için indirim ve fesih hakkınız kısıtlanmış",
+      "desenler": [
+        [
+          "(kira(dan)?|kira bedelinden) indirim (talebinde bulunamaz|isteyemez|talep edemez)"
+        ],
+        [
+          "kiracı",
+          "teslim almaktan kaçınamaz|(kusur|ayıp)[^.;]{0,80}(bozamaz|feshedemez)"
+        ]
+      ],
+      "haric": "(kiraya veren|kiralayan)\\w* (de |da )?(sözleşmeyi )?(bozamaz|feshedemez)",
+      "sade": "Evde ciddi sağlık tehlikesi yaratmayan kusurlar olsa bile kira indirimi isteyemeyeceğiniz ve sözleşmeyi bozamayacağınız yazıyor.",
+      "neden": "Ev ayıplı teslim edilir ya da sonradan bozulursa kiracı ayıbın giderilmesini, kiradan orantılı indirim yapılmasını ve zararının karşılanmasını isteyebilir; kullanımı engelleyen ve giderilmeyen ayıpta sözleşmeyi feshedebilir (TBK m. 304–307). Ev sahibinin evi kullanıma elverişli tutma borcu konut kirasında kiracı aleyhine değiştirilemediğinden (TBK m. 301) bu kısıtlama sizi bağlamayabilir.",
+      "oneri": "Bu maddenin çıkarılmasını isteyin; girişte evin durumunu fotoğraflı tutanakla kayda geçirin.",
+      "alternatif": "Kiralananda ortaya çıkan ayıplar bakımından kiracının kanundan doğan hakları saklıdır.",
+      "ref": "TBK_304_307",
+      "ek_refler": [
+        "TBK_301"
+      ],
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "ayıp|kusur|indirim|fesh|bozama"
+    },
+    {
+      "id": "ispat_yuku_kiraci",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Çıkış masrafı",
+      "baslik": "Evin kusurlu teslim edildiğini ispat yükü size bırakılmış",
+      "desenler": [
+        [
+          "(aksi|aksini|aksinin)[^.;]{0,40}kiracı (tarafından )?ispat"
+        ],
+        [
+          "ispat (yükü|külfeti)[^.;]{0,20}kiracı"
+        ]
+      ],
+      "sade": "Evin sorunsuz teslim edildiği kabul ediliyor; aksini sizin kanıtlamanız gerekiyor.",
+      "neden": "Teslimdeki kusurları kanıtlayamazsanız çıkışta bu kusurlar sizden istenebilir ve depozitonuzdan kesilebilir. Ev sahibinin evi kullanıma elverişli teslim etme borcu kanundan doğar (TBK m. 301); ancak bunu ispat etmek uygulamada çoğu zaman kiracıya düşer.",
+      "oneri": "Girişte tarihli fotoğraf ve videolarla, iki tarafın imzaladığı bir teslim tutanağı hazırlayın.",
+      "alternatif": "Kiralananın teslimdeki durumu, tarafların imzaladığı ve fotoğraflarla desteklenen teslim tutanağıyla belirlenmiştir; tutanak sözleşmenin ekidir.",
+      "ref": "TBK_301",
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "ispat|kanıtla"
+    },
+    {
+      "id": "depozito_elden",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Depozito",
+      "baslik": "Depozito banka hesabı yerine doğrudan ev sahibine verilmiş",
+      "desenler": [
+        [
+          "depozito|güvence bedeli|teminat",
+          "(mal sahibine|kiraya verene|kiralayana|ev sahibine|mülk sahibine)[^.;]{0,20}(elden )?(verilmiş|vermiş|teslim|ödenmiş|ödemiş|ödenir|verilir|verilecek|ödenecek)|elden (teslim|verilmiş|ödenmiş|alınmış)"
+        ]
+      ],
+      "haric": "vadeli|tasarruf hesab|bankaya (yatır|depo)",
+      "sade": "Depozitonun doğrudan ev sahibine verildiği yazıyor.",
+      "neden": "Kanuna göre para olarak verilen güvence, ev sahibinin onayı olmadan çekilemeyecek şekilde vadeli bir tasarruf hesabına yatırılır ve banka parayı ancak iki tarafın rızasıyla ya da kesinleşmiş icra takibi veya mahkeme kararıyla geri verir (TBK m. 342). Doğrudan ev sahibine verilen depozitoyu geri almak uygulamada daha zordur.",
+      "oneri": "Depozitonun vadeli bir tasarruf hesabına yatırılmasını isteyin; elden verirseniz mutlaka imzalı makbuz alın.",
+      "alternatif": "Kiracı, güvence bedelini kiraya verenin onayı olmadan çekilemeyecek şekilde vadeli bir tasarruf hesabına yatırır.",
+      "ref": "TBK_342",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "elden|doğrudan|mal sahibine|ev sahibine|kiraya verene ver"
+    },
+    {
+      "id": "olagan_onarim_kiraci",
+      "turler": [
+        "kira"
+      ],
+      "risk": "orta",
+      "kategori": "Bakım ve onarım",
+      "baslik": "Onarımları yapmak ve masraflarını ödemek size yüklenmiş",
+      "desenler": [
+        [
+          "kiracı",
+          "onarım\\w* (yapmak|yaptırmak|yapacak|yaptıracak)|onarım\\w*[^.;]{0,60}giderlerini (karşıla|öde)"
+        ]
+      ],
+      "haric": "kiraya veren|kiralayan|(tüm|her türlü|bütün|her nevi) (tamir|tadilat|onarım|bakım|arıza)",
+      "sade": "Olağan kullanımdan doğan onarımları sizin yapmanız ve masraflarını ödemeniz isteniyor.",
+      "neden": "Kiracı olağan kullanım için gerekli temizlik ve bakım giderlerini öder (TBK m. 317). 'Onarım' kelimesi geniş yorumlanırsa, ev sahibine ait esaslı tamirler de size yüklenebilir; oysa evi kullanıma elverişli tutma borcu konut kirasında kiracı aleyhine değiştirilemez (TBK m. 301).",
+      "oneri": "'Onarım' yerine 'olağan kullanımdan doğan küçük bakım ve temizlik' ifadesinin yazılmasını isteyin.",
+      "alternatif": "Kiracı, olağan kullanım için gerekli temizlik ve küçük bakım giderlerini karşılar. Bunun dışındaki onarımlar kiraya verene aittir.",
+      "ref": "TBK_317",
+      "ek_refler": [
+        "TBK_301"
+      ],
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "onarım|tamir|bakım"
     }
   ],
   "eksik_kontrolleri": [

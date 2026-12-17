@@ -60,18 +60,80 @@ def prepare(text: str, contract_type: str = "otomatik", role: str = "otomatik"):
     return masked, mask_counts, ctype, role, clauses
 
 
-def _merge(ai_report: dict, rule_report: dict) -> list:
-    """Yapay zekâ bulgularına kural bulgularını güvenlik ağı olarak ekler.
+_RISK_RANK = {"yuksek": 0, "orta": 1, "dusuk": 2}
 
-    Kural bulgusu eklenir: kanuna dayalıysa ("yasaya aykırı olabilir") ya da yüksek riskliyse VE
-    yapay zekâ aynı maddede aynı konuya değinmemişse. Yapay zekânın aynı maddede başka bir konuya
-    değinmesi, kuralın bulduğu ciddi riski silmez.
+
+def _rule_priority(rule_f: dict):
+    """Kanuna aykırılık tespiti olan ve riski yüksek kural önce gelir."""
+    return (rule_f["gecerlilik"] != "gecersiz_olabilir", _RISK_RANK.get(rule_f["risk"], 9))
+
+
+def _apply_rules(ai_f: dict, rules: list) -> None:
+    """Yapay zekâ bulgusunu, aynı konuyu bulan doğrulanmış kurallarla düzeltir.
+
+    Kurallar ve bağlı oldukları kanun özetleri elle doğrulanmıştır; yapay zekâ ise bazen yanlış maddeye
+    atıf yapar, "geçerli olabilir" der ya da özette olmayan bir şart uydurur. Bu yüzden aynı konuda:
+    - kanun atfı kuralınkiyle değiştirilir (diğer kuralların atıfları ek dayanak olur),
+    - kural "geçersiz olabilir" diyorsa bulgu da öyle işaretlenir,
+    - risk ikisinin yüksek olanıdır,
+    - başlık ve "Size etkisi" açıklaması kuralın doğrulanmış metinleriyle değiştirilir.
+    Yapay zekânın maddeye özgü sade anlatımı, önerisi ve alternatif metni korunur.
+    """
+    rules = sorted(rules, key=_rule_priority)
+    top = rules[0]
+    refs = [r["yasal_dayanak"] for r in rules if r.get("yasal_dayanak")]
+    extras = [x for r in rules for x in r.get("ek_dayanaklar") or []]
+    if refs:
+        ai_f["yasal_dayanak"] = refs[0]
+    seen = {ai_f["yasal_dayanak"]["id"]} if ai_f.get("yasal_dayanak") else set()
+    ai_f["ek_dayanaklar"] = []
+    for ref in refs[1:] + extras:
+        if ref["id"] not in seen:
+            seen.add(ref["id"])
+            ai_f["ek_dayanaklar"].append(ref)
+    if any(r["gecerlilik"] == "gecersiz_olabilir" for r in rules):
+        ai_f["gecerlilik"] = "gecersiz_olabilir"
+    elif ai_f.get("gecerlilik") not in ("gecersiz_olabilir",):
+        ai_f["gecerlilik"] = top["gecerlilik"]
+    ai_f["risk"] = min([ai_f["risk"], *(r["risk"] for r in rules)], key=lambda x: _RISK_RANK.get(x, 9))
+    nedens = list(dict.fromkeys(r["neden"] for r in rules[:2] if r.get("neden")))
+    if nedens:
+        ai_f["neden"] = " ".join(nedens)
+    if top.get("baslik"):
+        ai_f["baslik"] = top["baslik"]
+    ai_f["kural_dogrulamasi"] = True
+
+
+def _check_mandatory_refs(f: dict) -> None:
+    """Emredici bir hükme atıf yapıp "geçerli ama riskli" diyen yapay zekâ bulgusu kendi içinde çelişir.
+
+    Örnek: "kanuna göre bu şart geçersizdir" diyen TBK 346'yı gösterip maddeye "geçerli" demek.
+    Doğru cevabı bilemeyeceğimiz için bulgu "belirsiz" olarak işaretlenir ve kayda geçirilir.
+    """
+    ref = f.get("yasal_dayanak") or {}
+    if ref.get("emredici") and f.get("gecerlilik") == "gecerli_ama_riskli":
+        log.info("Çelişkili yapay zekâ bulgusu belirsiz olarak işaretlendi: %s / %s", f.get("baslik"), ref.get("id"))
+        f["gecerlilik"] = "belirsiz"
+
+
+def _merge(ai_report: dict, rule_report: dict) -> list:
+    """Yapay zekâ ve kural bulgularını birleştirir.
+
+    1. Yapay zekâ aynı maddede aynı konuya değinmişse kural bulgusu ayrıca eklenmez; onun yerine yapay
+       zekâ bulgusu kuralın doğrulanmış kanun atfı, geçerlilik değerlendirmesi ve açıklamasıyla düzeltilir
+       (bkz. _apply_rules). Böylece yapay zekânın zayıf ya da yanlış değerlendirmesi doğru kural sonucunu
+       ezemez.
+    2. Yapay zekânın değinmediği kural bulguları eklenir: kanuna aykırılık tespiti varsa ya da riski
+       yüksek veya ortaysa. Düşük riskli bilgi notları, yapay zekâ ayarlı biçimde onları atladığı için
+       eklenmez.
 
     "Aynı konu" kuralın "anahtar" ifadesiyle belirlenir: yapay zekânın başlığında ya da açıklamasında
     bu ifade geçiyorsa konu ele alınmış sayılır. Kategori adı tek başına yeterli değildir; örneğin
     "depozito çok yüksek" ile "depozito iade edilmeyebilir" aynı kategoride ama farklı iki risktir.
     """
     findings = [f for f in ai_report["bulgular"] if (f.get("baslik") or "").strip()]
+    for f in findings:
+        f.setdefault("ek_dayanaklar", [])
 
     def ai_text(ai_f) -> str:
         return fold_tr(tr_lower(" ".join(str(ai_f.get(k) or "") for k in ("baslik", "sade", "neden"))))
@@ -88,12 +150,21 @@ def _merge(ai_report: dict, rule_report: dict) -> list:
         a, b = ai_f.get("alinti_konum"), rule_f.get("alinti_konum")
         return bool(a and b and a["start"] < b["end"] and b["start"] < a["end"])
 
+    ai_findings = list(findings)
+    covering: dict[int, list] = {}  # yapay zekâ bulgusu (index) -> aynı konuyu bulan kurallar
     for f in rule_report["bulgular"]:
-        if not (f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] == "yuksek"):
+        hits = [i for i, ai_f in enumerate(ai_findings) if same_topic(f, ai_f)]
+        if hits:
+            for i in hits:
+                covering.setdefault(i, []).append(f)
             continue
-        if any(same_topic(f, ai_f) for ai_f in findings):
-            continue
-        findings.append(f)
+        if f["gecerlilik"] == "gecersiz_olabilir" or f["risk"] in ("yuksek", "orta"):
+            findings.append(f)
+    for i, rules in covering.items():
+        _apply_rules(ai_findings[i], rules)
+    for f in ai_findings:
+        if not f.get("kural_dogrulamasi"):
+            _check_mandatory_refs(f)
     return sort_findings(findings)
 
 
@@ -151,6 +222,7 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
     for f in report["bulgular"]:
         f.pop("_pos", None)
         f.pop("_anahtar", None)
+        f.pop("_not", None)
 
     return {
         **report,
