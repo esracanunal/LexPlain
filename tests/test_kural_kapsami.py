@@ -16,7 +16,8 @@ YAKALANMALI = [
     ("İşveren, işçiyi ihbar süresi vermeden ve tazminatsız işten çıkarabilir.", "is", "ihbarsiz_fesih"),
     ("İşveren, işçinin görev yerini tek taraflı olarak değiştirebilir.", "is", "tek_tarafli_gorev_yer"),
     ("Abonelik süre sonunda otomatik olarak 1 yıl uzar.", "hizmet", "otomatik_yenileme"),
-    ("Müşteri sözleşmeyi erken feshederse kalan ayların tamamını öder.", "hizmet", "cayma_bedeli"),
+    # Kalan dönemin tamamını istemek yönetmelik sınırını aştığı için daha özel kurala düşer.
+    ("Müşteri sözleşmeyi erken feshederse kalan ayların tamamını öder.", "hizmet", "cayma_kalan_donem"),
 ]
 
 ISARETLENMEMELI = [

@@ -430,8 +430,6 @@
     {
       "id": "yetkili_mahkeme",
       "turler": [
-        "diger",
-        "hizmet",
         "kira"
       ],
       "risk": "dusuk",
@@ -456,7 +454,6 @@
     {
       "id": "otomatik_yenileme",
       "turler": [
-        "diger",
         "hizmet"
       ],
       "risk": "orta",
@@ -464,22 +461,21 @@
       "baslik": "Sözleşme kendiliğinden yenileniyor",
       "desenler": [
         [
-          "otomatik(man)?( olarak)?[^.;]{0,25}?(yenilen|uzar|devam)|kendiliğinden (yenilen|uzar)|aynı şartlarla (yenilen|uzar)"
+          "otomatik(man)?( olarak)?[^.;]{0,25}?(yenilen|uzar|uzatıl|devam)|kendiliğinden[^.;]{0,20}(yenilen|uzar|uzatıl)|aynı şartlarla[^.;]{0,25}(yenilen|uzar|uzatıl)"
         ]
       ],
       "haric": "yenilenmez|yenilenmeyecek|uzamaz|uzamayacak|devam etmez",
       "sade": "Süre bitince siz iptal etmezseniz sözleşme kendiliğinden yeni bir dönem için uzuyor ve ücret çekilmeye devam ediyor.",
-      "neden": "Bildirim tarihini kaçırırsanız istemediğiniz bir dönem için ödeme yapmak zorunda kalabilirsiniz.",
-      "oneri": "Yenileme tarihini takviminize ekleyin; yenilemeden önce size hatırlatma yapılmasını isteyin.",
+      "neden": "Belirli süreli abonelik sözleşmelerine kendiliğinden uzama hükmü konulamaz; süre sonunda açık talebiniz ya da onayınız olmadan sürdürülen hizmet için sizden bedel istenemez (Abonelik Sözleşmeleri Yönetmeliği m. 13).",
+      "oneri": "Sözleşmenin süre sonunda kendiliğinden sona ereceğini, uzatmanın ancak sizin açık onayınızla yapılacağını yazdırın.",
       "alternatif": "Sözleşme süresi sonunda, müşteriye en az 15 gün önceden yazılı hatırlatma yapılır ve müşteri onay vermedikçe yenilenmez.",
       "ref": "ABONELIK_YON",
-      "gecerlilik": "gecerli_ama_riskli",
+      "gecerlilik": "gecersiz_olabilir",
       "anahtar": "yenilen|uza"
     },
     {
       "id": "tek_tarafli_degisiklik",
       "turler": [
-        "diger",
         "hizmet"
       ],
       "risk": "yuksek",
@@ -496,12 +492,16 @@
       ],
       "haric": "değiştiremez|değiştirilemez|artıramaz|artırılamaz|güncelleyemez|yapamaz|yapılamaz|karşılıklı",
       "sade": "Firma, siz imzaladıktan sonra fiyatı veya kuralları kendi başına değiştirebileceğini yazmış.",
-      "neden": "Tüketiciyle müzakere edilmeden konan ve tek tarafa üstünlük veren şartlar 'haksız şart' sayılabilir ve geçersizdir.",
+      "neden": "Tüketiciyle müzakere edilmeden konan ve firmaya fiyatı ya da şartları tek başına değiştirme yetkisi veren maddeler haksız şart sayılabilir ve kesin hükümsüzdür (TKHK m. 5). Abonelikte sağlayıcı koşulları değiştirirse sözleşmeyi cezasız feshetme hakkınız vardır.",
       "oneri": "Değişikliklerin önceden bildirileceğini ve kabul etmezseniz cezasız fesih hakkınızın olduğunu yazdırın.",
       "alternatif": "Hizmet şartlarında veya ücrette yapılacak değişiklikler en az 30 gün önceden müşteriye bildirilir. Değişikliği kabul etmeyen müşteri sözleşmeyi herhangi bir bedel ödemeden feshedebilir.",
       "ref": "TKHK_5",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "değiştir|tek taraflı|fiyat|ücret"
+      "anahtar": "değiştir|tek taraflı|fiyat|ücret",
+      "ek_refler": [
+        "TBK_20_25",
+        "ABONELIK_YON"
+      ]
     },
     {
       "id": "sorumluluk_reddi",
@@ -531,7 +531,6 @@
     {
       "id": "cayma_bedeli",
       "turler": [
-        "diger",
         "hizmet"
       ],
       "risk": "orta",
@@ -539,7 +538,7 @@
       "baslik": "Taahhüt bozulursa ödeme / indirim iadesi isteniyor",
       "desenler": [
         [
-          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (tüm |bütün )?(ay|dönem)(lar)?(ın)? (ücret|bedel)|kalan[^.;]{0,25}(ay|dönem)\\w*[^.;]{0,20}(tamam|tümü|hepsi|toplam)"
+          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)"
         ]
       ],
       "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
@@ -570,7 +569,10 @@
       "alternatif": null,
       "ref": "TKHK_48",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "cayma|iade|14 gün|on dört"
+      "anahtar": "cayma|iade|14 gün|on dört",
+      "ek_refler": [
+        "TKHK_5"
+      ]
     },
     {
       "id": "veri_paylasim",
@@ -664,10 +666,10 @@
         ]
       ],
       "sade": "Geç ödemelerde uygulanacak faiz oranı yüksek olabilir.",
-      "neden": "Aylık bazda verilen oranlar yıllık hesapta çok yüksek tutarlara ulaşır.",
+      "neden": "Sözleşmeyle kararlaştırılan yıllık gecikme faizi, kanuni faiz oranının yüzde yüz fazlasını aşamaz; sözleşme faizi ise yüzde elli fazlasını aşamaz (TBK m. 88 ve 120). Aylık %10 gibi oranlar yıllık hesapta bu sınırların çok üzerine çıkar; taraflar tacir değilse aşan kısım istenemez.",
       "oneri": "Oranı yıllığa çevirip kontrol edin; kanuni faiz oranının uygulanmasını isteyin.",
       "alternatif": null,
-      "ref": null,
+      "ref": "TBK_88_120",
       "gecerlilik": "belirsiz",
       "anahtar": "faiz"
     },
@@ -733,7 +735,7 @@
       ],
       "haric": "dahil değil|ayrıca ödenir|ayrıca ödenecek|%\\s?50|yüzde elli|zamlı",
       "sade": "Mesai dışında çalışsanız bile bunun için ayrıca para ödenmeyeceği, maaşınızın içinde sayıldığı yazıyor.",
-      "neden": "Haftalık 45 saati aşan çalışma için en az yüzde elli zamlı ücret ödenmesi gerekir. Mahkemeler 'ücrete dahil' maddesini yalnızca yıllık 270 saate kadar ve ücret buna uygunsa kabul edebilir; sınırsız fazla mesai ücretsiz yaptırılamaz.",
+      "neden": "Haftalık 45 saati aşan çalışma için en az yüzde elli zamlı ücret ödenmesi gerekir. Yargıtay 'fazla mesai ücrete dahildir' maddesini yalnızca yıllık 270 saatle sınırlı olarak ve ücretiniz asgari ücretin belirgin biçimde üzerindeyse geçerli sayar; bunu aşan fazla çalışmanın ücreti ayrıca ödenir (İş Kanunu m. 41).",
       "oneri": "Fazla mesainin nasıl ödeneceğini (yüzde elli zamlı ya da serbest zaman) yazdırın ve çalıştığınız saatleri kaydedin.",
       "alternatif": "Haftalık 45 saati aşan çalışmalar fazla çalışma sayılır ve her saat için yüzde elli zamlı ücret ödenir ya da işçinin talebiyle serbest zaman olarak kullandırılır.",
       "ref": "IK_41",
@@ -750,7 +752,7 @@
       "baslik": "İşten ayrılınca rakip firmada çalışma yasağı",
       "desenler": [
         [
-          "rekabet (yasağı|etmeme|etmeyece)|rakip (firma|şirket|işletme)|benzer (bir )?(işte|faaliyette|sektörde) (çalış|bulun)"
+          "rekabet (yasağı|etmeme|etmeyece)|rakip (bir )?(firma|şirket|işletme|kuruluş)|benzer (bir )?(işte|faaliyette|sektörde) (çalış|bulun)"
         ]
       ],
       "sade": "İşten ayrıldıktan sonra belirli bir süre aynı sektörde ya da rakip bir şirkette çalışamayacağınız yazıyor.",
@@ -802,7 +804,7 @@
       ],
       "haric": "işveren (tarafından )?(karşılan|öden|üstlen)|işverene ait|işçiden (geri )?(istenmez|talep edilmez)|işveren[,\\s][^.;]{0,60}(karşılar|öder|üstlenir)|(işçi|çalışan)(dan)? (geri )?(istemez|talep etmez)",
       "sade": "Size verilen eğitimin masrafını, belirli bir süre dolmadan işten ayrılırsanız geri ödemeniz isteniyor.",
-      "neden": "Bu tür madde geçerli olabilir, ancak yalnızca gerçekten yapılan ve belgelenen giderle sınırlı olmalı, çalıştığınız süreye göre azalmalıdır. Sabit ve yüksek bir tutar ceza niteliği taşıyabilir.",
+      "neden": "Bu tür madde geçerli olabilir, ancak yalnızca gerçekten yapılan ve belgelenen giderle sınırlı olmalı ve çalıştığınız süreyle orantılı olarak azalmalıdır. Sabit ve yüksek bir tutar ya da giderin 'tamamı' ceza niteliği taşıyabilir; yalnızca işçi aleyhine konan ceza koşulu geçersizdir (TBK m. 420).",
       "oneri": "Tutarın belgelenmiş gerçek gider olmasını ve çalıştığınız her ay için oransal olarak azalmasını yazdırın.",
       "alternatif": "İşçi, eğitimin tamamlanmasından itibaren 12 ay dolmadan istifa ederse, işverenin belgelenmiş eğitim giderini çalışmadığı süreyle orantılı olarak öder.",
       "ref": "TBK_420",
@@ -1011,7 +1013,10 @@
       "alternatif": "Taraflar, 4857 sayılı İş Kanunu m. 17'deki bildirim sürelerine uyarak sözleşmeyi feshedebilir; işçinin kıdem ve ihbar tazminatı hakları saklıdır.",
       "ref": "IK_17",
       "gecerlilik": "gecersiz_olabilir",
-      "anahtar": "fesih|çıkar|ihbar"
+      "anahtar": "fesih|çıkar|ihbar",
+      "ek_refler": [
+        "IK_KIDEM"
+      ]
     },
     {
       "id": "kiraya_veren_ihtiyac",
@@ -1194,6 +1199,307 @@
       "gecerlilik": "belirsiz",
       "tek_sefer": true,
       "anahtar": "onarım|tamir|bakım"
+    },
+    {
+      "id": "otomatik_yenileme_genel",
+      "turler": [
+        "diger"
+      ],
+      "risk": "orta",
+      "kategori": "Yenileme",
+      "baslik": "Sözleşme kendiliğinden yenileniyor",
+      "desenler": [
+        [
+          "otomatik(man)?( olarak)?[^.;]{0,25}?(yenilen|uzar|uzatıl|devam)|kendiliğinden[^.;]{0,20}(yenilen|uzar|uzatıl)|aynı şartlarla[^.;]{0,25}(yenilen|uzar|uzatıl)"
+        ]
+      ],
+      "haric": "yenilenmez|yenilenmeyecek|uzamaz|uzamayacak|devam etmez",
+      "sade": "Süre bitince siz iptal etmezseniz sözleşme kendiliğinden yeni bir dönem için uzuyor ve ücret çekilmeye devam ediyor.",
+      "neden": "Sözleşme siz fark etmeden yeni bir dönem için uzayabilir. Bildirim tarihini kaçırırsanız istemediğiniz bir dönem için ödeme yapmak zorunda kalabilirsiniz. Önceden hazırlanmış bir metindeyse bu maddeden açıkça haberdar edilmiş olmanız gerekir (TBK m. 20–25).",
+      "oneri": "Yenileme tarihini takviminize ekleyin; yenilemeden önce size hatırlatma yapılmasını isteyin.",
+      "alternatif": "Sözleşme süresi sonunda, müşteriye en az 15 gün önceden yazılı hatırlatma yapılır ve müşteri onay vermedikçe yenilenmez.",
+      "ref": "TBK_20_25",
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "yenilen|uza"
+    },
+    {
+      "id": "tek_tarafli_degisiklik_genel",
+      "turler": [
+        "diger"
+      ],
+      "risk": "yuksek",
+      "kategori": "Tek taraflı değişiklik",
+      "baslik": "Firma fiyatı veya şartları tek başına değiştirebiliyor",
+      "desenler": [
+        [
+          "(tek taraflı|dilediği zaman|herhangi bir zamanda|önceden bildirim(de bulunmaksızın)?|bildirimsiz)",
+          "değiştir|güncelle|değişiklik|artır"
+        ],
+        [
+          "(ücret|fiyat|tarife)(ler)?(de|i|ı)? (değiştirme|değişiklik yapma|güncelleme) hakkı"
+        ]
+      ],
+      "haric": "değiştiremez|değiştirilemez|artıramaz|artırılamaz|güncelleyemez|yapamaz|yapılamaz|karşılıklı",
+      "sade": "Firma, siz imzaladıktan sonra fiyatı veya kuralları kendi başına değiştirebileceğini yazmış.",
+      "neden": "Önceden hazırlanmış bir sözleşmede, hazırlayan tarafa sözleşmeyi sizin aleyhinize tek başına değiştirme yetkisi veren maddeler yazılmamış sayılır (TBK m. 24). Taraflar pazarlıkla yazdıysa geçerli olabilir; bu durumda değişiklikten ne kadar önce haberdar edileceğinizi ve cezasız çıkma hakkınızı yazdırın.",
+      "oneri": "Değişikliklerin önceden bildirileceğini ve kabul etmezseniz cezasız fesih hakkınızın olduğunu yazdırın.",
+      "alternatif": "Hizmet şartlarında veya ücrette yapılacak değişiklikler en az 30 gün önceden müşteriye bildirilir. Değişikliği kabul etmeyen müşteri sözleşmeyi herhangi bir bedel ödemeden feshedebilir.",
+      "ref": "TBK_20_25",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "değiştir|tek taraflı|fiyat|ücret"
+    },
+    {
+      "id": "cayma_bedeli_genel",
+      "turler": [
+        "diger"
+      ],
+      "risk": "orta",
+      "kategori": "Taahhüt",
+      "baslik": "Taahhüt bozulursa ödeme / indirim iadesi isteniyor",
+      "desenler": [
+        [
+          "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)|kalan (tüm |bütün )?(ay|dönem)(lar)?(ın)? (ücret|bedel)|kalan[^.;]{0,25}(ay|dönem)\\w*[^.;]{0,20}(tamam|tümü|hepsi|toplam)"
+        ]
+      ],
+      "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
+      "sade": "Taahhüt süresi dolmadan iptal ederseniz, aldığınız indirimleri veya kalan ayların ücretini ödemeniz gerekebilir.",
+      "neden": "Sözleşmeyi erken bitirirseniz bir ödeme yapmanız öngörülmüş. Bu bir ceza koşuluysa ve tutar karşı tarafın gerçek kaybına göre aşırıysa hâkim onu indirebilir (TBK m. 182); siz tacirseniz bu indirimi isteyemezsiniz. Tutarın nasıl hesaplanacağı açıkça yazılmalıdır.",
+      "oneri": "İptal halinde ödenecek tutarın ay ay tablosunu isteyin.",
+      "alternatif": null,
+      "ref": "TBK_182",
+      "gecerlilik": "gecerli_ama_riskli",
+      "anahtar": "cayma|taahhüt|indirim|iptal"
+    },
+    {
+      "id": "cayma_kalan_donem",
+      "turler": [
+        "hizmet"
+      ],
+      "risk": "yuksek",
+      "kategori": "Taahhüt",
+      "baslik": "Erken çıkışta kalan dönemin ücretinin tamamı isteniyor",
+      "desenler": [
+        [
+          "kalan (tüm |bütün )?(ay|dönem|süre)(lar|ler)?(ın|in)? (ücret|bedel|tutar)|kalan[^.;]{0,25}(ay|dönem)\\w*[^.;]{0,20}(tamam|tümü|hepsi|toplam)"
+        ]
+      ],
+      "haric": "bedeli (alınmaz|alınmayacak|istenmez|istenmeyecek|yoktur)|cezasız",
+      "sade": "Aboneliği süresinden önce bitirirseniz kalan bütün ayların ücretini ödemeniz isteniyor.",
+      "neden": "Taahhütlü aboneliği süresinden önce bitiren tüketiciden istenebilecek tutar, taahhüt nedeniyle sağlanan indirim, cihaz ve diğer faydaların henüz ödenmemiş kısmıyla sınırlıdır. Kullanmayacağınız ayların ücretinin tamamını istemek bu sınırı aşar ve haksız şart sayılabilir (TKHK m. 5).",
+      "oneri": "Erken çıkışta yalnızca size sağlanan indirimin kalan kısmının isteneceğini yazdırın.",
+      "alternatif": "Üye taahhüt süresinden önce aboneliği sona erdirirse, yalnızca taahhüt nedeniyle sağlanan indirimin henüz tahsil edilmemiş kısmını öder.",
+      "ref": "ABONELIK_YON",
+      "gecerlilik": "gecersiz_olabilir",
+      "anahtar": "kalan|tamam|tümü|hepsi",
+      "ek_refler": [
+        "TKHK_5"
+      ]
+    },
+    {
+      "id": "yetkili_mahkeme_tuketici",
+      "turler": [
+        "hizmet"
+      ],
+      "risk": "dusuk",
+      "kategori": "Uyuşmazlık",
+      "baslik": "Uyuşmazlıkta firmanın şehrindeki mahkeme yetkili kılınmış",
+      "desenler": [
+        [
+          "yetkili",
+          "mahkeme|icra"
+        ]
+      ],
+      "haric": "(kiralananın|taşınmazın) bulunduğu|kiracının yerleşim|tüketicinin yerleşim|tüketici hakem",
+      "sade": "Bir anlaşmazlık olursa davanın belirli bir şehirde görüleceği yazıyor.",
+      "neden": "Tüketici olarak kendi yerleşim yerinizdeki tüketici mahkemesinde dava açabilirsiniz; bu madde bu hakkınızı ortadan kaldırmaz (TKHK m. 73). 2026 için 186.000 TL'nin altındaki uyuşmazlıklarda önce kendi ilçenizdeki ya da işlemin yapıldığı yerdeki tüketici hakem heyetine başvurmanız gerekir.",
+      "oneri": "Maddeye güvenmeyin. Sorun yaşarsanız önce firmaya yazılı başvurun, sonuç alamazsanız tüketici hakem heyetine başvurun.",
+      "alternatif": null,
+      "ref": "TKHK_73",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "mahkeme|yetki|dava",
+      "ek_refler": [
+        "HMK_18"
+      ]
+    },
+    {
+      "id": "yetkili_mahkeme_genel",
+      "turler": [
+        "diger"
+      ],
+      "risk": "dusuk",
+      "kategori": "Uyuşmazlık",
+      "baslik": "Uyuşmazlıkta belirli bir şehrin mahkemeleri yetkili kılınmış",
+      "desenler": [
+        [
+          "yetkili",
+          "mahkeme|icra"
+        ]
+      ],
+      "haric": "(kiralananın|taşınmazın) bulunduğu|kiracının yerleşim|tüketicinin yerleşim|tüketici hakem",
+      "sade": "Bir anlaşmazlık olursa davanın belirli bir şehirde görüleceği yazıyor.",
+      "neden": "Yetkili mahkemeyi belirleyen maddeler yalnızca tacirler veya kamu tüzel kişileri arasında geçerlidir (HMK m. 17). İki taraf da tacirse bu madde sizi bağlar ve davayı o şehirde açmanız ya da orada savunma yapmanız gerekir; taraflardan biri tacir değilse madde geçersizdir ve dava kanundaki genel yetki kurallarına göre açılır.",
+      "oneri": "Tacirseniz kendi şehrinizin mahkemelerini ya da her iki tarafın şehrini yetkili kılmayı önerin.",
+      "alternatif": null,
+      "ref": "HMK_18",
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "mahkeme|yetki|dava"
+    },
+    {
+      "id": "ibraname_onceden",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "Hak kaybı",
+      "baslik": "İşe girerken ya da çalışırken önceden ibraname imzalatılıyor",
+      "desenler": [
+        [
+          "ibra(name)?|hiçbir (alacağı|hakkı|talebi) (kalmadığını|olmadığını|bulunmadığını)",
+          "peşinen|şimdiden|işe (giriş|başla)|imza(lar|layacak|lamayı kabul)|önceden|kabul eder"
+        ]
+      ],
+      "haric": "bir ay (geçtikten|sonra)|banka (aracılığıyla|yoluyla)",
+      "sade": "Henüz alacaklarınız doğmadan, hiçbir alacağınız kalmadığını kabul eden bir belge (ibraname) imzalamanız isteniyor.",
+      "neden": "İşçinin alacaklarına ilişkin ibra ancak iş sözleşmesi sona erdikten en az bir ay sonra, yazılı olarak, alacağın türü ve miktarı açıkça yazılarak ve ödeme banka yoluyla yapılarak geçerlidir. İşe girerken ya da iş sürerken önceden imzalatılan ibranameler geçersizdir (TBK m. 420).",
+      "oneri": "Önceden ibraname imzalamayın; bu maddenin sözleşmeden çıkarılmasını isteyin.",
+      "alternatif": null,
+      "ref": "TBK_420_IBRA",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "ibra|alacağı kalmadı"
+    },
+    {
+      "id": "ucret_tek_tarafli_degisiklik",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "Ücret",
+      "baslik": "İşveren maaşınızı tek başına düşürebiliyor",
+      "desenler": [
+        [
+          "(ücret|maaş)",
+          "(işveren|şirket)[^.;]{0,60}(düşür|azalt|indir|yeniden belirle|değiştir)|tek taraflı[^.;]{0,30}(düşür|azalt|değiştir)"
+        ]
+      ],
+      "haric": "düşürülemez|azaltılamaz|indirilemez|değiştirilemez|artır|zam|işçinin yazılı (onay|kabul|rıza)",
+      "sade": "İşverenin, sizin onayınız olmadan maaşınızı düşürebileceği yazıyor.",
+      "neden": "Ücret, çalışma koşullarının esaslı bir unsurudur. İşveren bunu ancak yazılı bildirimle değiştirmeyi önerebilir; altı iş günü içinde yazılı olarak kabul etmediğiniz değişiklik sizi bağlamaz (İş Kanunu m. 22).",
+      "oneri": "Ücretin yalnızca sizin yazılı onayınızla değiştirilebileceğini yazdırın.",
+      "alternatif": "Ücret, ancak işçinin yazılı kabulüyle değiştirilebilir.",
+      "ref": "IK_22",
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "maaş|ücret|düşür|azalt"
+    },
+    {
+      "id": "son_ucret_odenmez",
+      "turler": [
+        "is"
+      ],
+      "risk": "yuksek",
+      "kategori": "Ücret",
+      "baslik": "Ayrılırsanız hak ettiğiniz ücretin ödenmeyeceği yazıyor",
+      "desenler": [
+        [
+          "istifa|ayrıl|bırak|fesh|ihbar(sız)?",
+          "(son ay(ın)?|son maaş|son ücret|hak ed(iş|ilen)|ücret(i|ler)?|maaş(ı|lar)?)[^.;]{0,30}(ödenmez|ödenmeyecek|yanar|kesilir|talep edemez)"
+        ]
+      ],
+      "haric": "tam olarak ödenir|eksiksiz ödenir",
+      "sade": "İşten ayrılırsanız çalıştığınız günlerin ücretinin ödenmeyeceği yazıyor.",
+      "neden": "İş sözleşmesi sona erdiğinde işçinin ücreti ile parayla ölçülebilen bütün haklarının tam olarak ödenmesi zorunludur (İş Kanunu m. 32). Bildirim süresine uymazsanız en fazla ihbar tazminatı istenebilir; çalıştığınız günlerin ücreti yanmaz.",
+      "oneri": "Bu maddenin çıkarılmasını isteyin.",
+      "alternatif": null,
+      "ref": "IK_32",
+      "ek_refler": [
+        "IK_17"
+      ],
+      "gecerlilik": "gecersiz_olabilir",
+      "tek_sefer": true,
+      "anahtar": "ücret|maaş|ödenmez|yanar"
+    },
+    {
+      "id": "ceza_kosulu_tuketici",
+      "turler": [
+        "hizmet"
+      ],
+      "risk": "orta",
+      "kategori": "Cezai şart",
+      "baslik": "Size cezai şart öngörülmüş",
+      "desenler": [
+        [
+          "cezai şart|ceza(sı)? (olarak|öde)|tazminat olarak"
+        ]
+      ],
+      "haric": "cayma bedeli|taahhüt|kalan (ay|dönem)|firma[^.;]{0,40}(öde|tazmin)",
+      "sade": "Sözleşmeye uymazsanız belirli bir tutarı ceza olarak ödemeniz isteniyor.",
+      "neden": "Yalnızca tüketiciye yüklenen ve müzakere edilmeden konan ağır cezalar haksız şart sayılabilir (TKHK m. 5). Aşırı ceza koşulunu hâkim kendiliğinden indirir (TBK m. 182).",
+      "oneri": "Cezanın karşılıklı olmasını ve makul bir tutarla sınırlanmasını isteyin.",
+      "alternatif": null,
+      "ref": "TKHK_5",
+      "ek_refler": [
+        "TBK_182"
+      ],
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "ceza|tazminat"
+    },
+    {
+      "id": "ceza_kosulu_genel",
+      "turler": [
+        "diger"
+      ],
+      "risk": "orta",
+      "kategori": "Cezai şart",
+      "baslik": "Size cezai şart öngörülmüş",
+      "desenler": [
+        [
+          "cezai şart|ceza(sı)? (olarak|öde)|tazminat olarak"
+        ]
+      ],
+      "haric": "karşılıklı|her iki taraf|taraflardan (hangisi|biri)",
+      "sade": "Sözleşmeye uymazsanız belirli bir tutarı ceza olarak ödemeniz isteniyor.",
+      "neden": "Ceza koşulu kural olarak geçerlidir; ancak tutar aşırıysa hâkim onu kendiliğinden indirir. Siz tacirseniz bu indirimi isteyemezsiniz (TBK m. 182). Önceden hazırlanmış bir metinde yalnızca size yüklenen ağır bir ceza, dürüstlük kuralına aykırı sayılabilir (TBK m. 25).",
+      "oneri": "Cezanın karşılıklı olmasını, makul bir tutarla ve gerçek zararla sınırlanmasını isteyin.",
+      "alternatif": null,
+      "ref": "TBK_182",
+      "ek_refler": [
+        "TBK_20_25"
+      ],
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "ceza|tazminat"
+    },
+    {
+      "id": "tek_tarafli_fesih_genel",
+      "turler": [
+        "diger",
+        "hizmet"
+      ],
+      "risk": "orta",
+      "kategori": "Fesih",
+      "baslik": "Karşı taraf sözleşmeyi dilediği an tek başına bitirebiliyor",
+      "desenler": [
+        [
+          "(şirket|firma|hizmet veren|sağlayıcı)[^.;]{0,40}(dilediği (zaman|an)|herhangi bir (zaman|sebep göstermeksizin)|gerekçe göstermeksizin|sebep göstermeksizin)",
+          "fes(ih|he)|sona erdir|son ver"
+        ]
+      ],
+      "haric": "her iki taraf|taraflardan (her biri|biri)|karşılıklı|(ay|gün|hafta) önce(den)? (yazılı )?bildir",
+      "sade": "Karşı tarafın sözleşmeyi gerekçe göstermeden ve önceden haber vermeden bitirebileceği yazıyor.",
+      "neden": "Bu yetki yalnızca bir tarafa tanınmışsa ve önceden hazırlanmış bir metindeyse, dürüstlük kuralına aykırı biçimde sizin aleyhinize dengesizlik yaratabilir (TBK m. 25; tüketici sözleşmelerinde TKHK m. 5).",
+      "oneri": "Fesih hakkının karşılıklı olmasını ve makul bir bildirim süresi verilmesini isteyin.",
+      "alternatif": "Taraflardan her biri, ……… gün önceden yazılı bildirimde bulunarak sözleşmeyi feshedebilir.",
+      "ref": "TBK_20_25",
+      "ek_refler": [
+        "TKHK_5"
+      ],
+      "gecerlilik": "belirsiz",
+      "tek_sefer": true,
+      "anahtar": "fesih|feshed|sona erdir|son ver"
     }
   ],
   "eksik_kontrolleri": [

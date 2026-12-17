@@ -116,6 +116,12 @@ yapay zekâ ve kurallar yalnızca bu özetlere atıf yapabilir. Bu yüzden bir �
   "geçerli ama riskli" diyen yapay zekâ bulgusu "belirsiz" olarak işaretlenir.
 - `tests/test_kira_genel_ozel_referans.py`, gerçek bir matbu kira sözleşmesinde (`samples/kira_sozlesmesi_genel_ozel_kosullar.txt`)
   hangi maddelerin hangi kanun maddesiyle bulunması gerektiğini sabitler.
+- `tests/test_tum_turler_referans.py` aynı kontrolü iş (`samples/referans_is_sozlesmesi.txt`), abonelik
+  (`samples/referans_abonelik_sozlesmesi.txt`) ve diğer (`samples/referans_serbest_calisan_sozlesmesi.txt`) sözleşmeler
+  için yapar; kanuna uygun maddelerde yanlış alarm verilmediğini de denetler.
+- Bazı riskler sözleşme türüne göre farklı kanuna dayanır (ör. yetkili mahkeme: kirada HMK, abonelikte TKHK m. 73;
+  otomatik uzama: abonelikte yönetmelik yasağı, şirketler arasında genel işlem koşulu). Bu yüzden bu kurallar türlere
+  ayrılmıştır (`yetkili_mahkeme`, `yetkili_mahkeme_tuketici`, `yetkili_mahkeme_genel` gibi).
 
 Bir özeti değiştirirken kanunun güncel metnini mevzuat.gov.tr'den kontrol edip `dogrulama_tarihi` alanını güncelleyin.
 
