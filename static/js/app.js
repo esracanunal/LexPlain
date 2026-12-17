@@ -458,11 +458,6 @@ function verdictFor(r) {
 }
 
 function renderReport(r) {
-  // Yeni bir inceleme açıldığında önceki taslak karşılaştırması temizlenir
-  $("#compareOut").replaceChildren();
-  $("#compareText").value = "";
-  $("#compareError").hidden = true;
-
   // Bağlam satırı
   const ctx = $("#contextLine");
   ctx.replaceChildren();
@@ -692,7 +687,7 @@ function buildNegotiationText() {
   items.forEach((f, i) => {
     lines.push(`${i + 1}) ${f.madde_baslik ? shortTitle(f.madde_baslik) + ": " : ""}${f.baslik}`);
     if (f.yasal_dayanak && f.gecerlilik === "gecersiz_olabilir") lines.push(`   Not: ${f.yasal_dayanak.kanun} ${f.yasal_dayanak.madde} ile uyumlu olmayabilir.`);
-    lines.push(f.alternatif ? `   Önerim: "${f.alternatif}"` : `   Önerim: ${f.oneri}`, "");
+    lines.push(f.alternatif ? `   Önerim: "${f.alternatif}"` : "   Önerim: Bu maddenin çıkarılmasını ya da kanuna uygun ve dengeli biçimde yeniden yazılmasını rica ederim.", "");
   });
   if (r.eksik_maddeler.length) {
     lines.push("Ayrıca aşağıdaki konuların sözleşmeye eklenmesini isterim:");
@@ -701,81 +696,6 @@ function buildNegotiationText() {
   }
   lines.push("Bu değişiklikleri birlikte değerlendirebilirsek sevinirim.", "", "Saygılarımla");
   return lines.join("\n");
-}
-
-/* ================================================================ taslak karşılaştırma */
-const RISK_CHANGE = {
-  giderildi: ["Risk giderildi", "is-good"], azaldi: ["Risk azaldı", "is-good"],
-  artti: ["Risk arttı", "is-bad"], yeni_risk: ["Yeni risk", "is-bad"], ayni: ["Risk aynı", ""],
-};
-const CLAUSE_STATE = { degisti: "Değişti", eklendi: "Eklendi", silindi: "Silindi", degismedi: "Metin aynı" };
-
-async function compareDrafts() {
-  const text = $("#compareText").value.trim();
-  const err = $("#compareError");
-  err.hidden = true;
-  if (text.length < 40) {
-    err.textContent = "Yeni taslağın tamamını yapıştırın.";
-    err.hidden = false;
-    $("#compareText").focus();
-    return;
-  }
-  const btn = $("#compareBtn");
-  btn.disabled = true;
-  const out = $("#compareOut");
-  out.replaceChildren(el("p", { class: "lx-muted", text: "Taslaklar karşılaştırılıyor…" }));
-  try {
-    const r = state.report;
-    const c = await api("/api/compare", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eski_metin: r.metin, yeni_metin: text, sozlesme_turu: r.sozlesme_turu, rol: r.rol }),
-    });
-    renderComparison(c);
-  } catch (e) {
-    out.replaceChildren();
-    err.textContent = e.message;
-    err.hidden = false;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function renderComparison(c) {
-  const out = $("#compareOut");
-  out.replaceChildren();
-  const o = c.ozet;
-  if (!c.degisiklikler.length) {
-    out.append(el("p", { class: "lx-compare-summary", text: "İki taslak arasında anlamlı bir fark bulunamadı." }));
-    return;
-  }
-  const parts = [];
-  if (o.giderilen) parts.push(`${o.giderilen} risk giderildi`);
-  if (o.azalan) parts.push(`${o.azalan} risk azaldı`);
-  if (o.artan) parts.push(`${o.artan} risk arttı`);
-  if (o.yeni_risk) parts.push(`${o.yeni_risk} yeni risk eklendi`);
-  const infoText = o.bilgiler_degisti ? " Sözleşme bilgileri (giriş bölümü) değişti." : "";
-  out.append(el("p", { class: "lx-compare-summary" },
-    el("b", { text: `Risk puanı ${c.eski_puan} → ${c.yeni_puan}. ` }),
-    `${o.degisen_madde} madde farklı.${infoText}${parts.length ? " " + parts.join(", ") + "." : ""}`));
-  for (const ch of c.degisiklikler) {
-    const [riskText, riskCls] = RISK_CHANGE[ch.risk_degisimi];
-    const body = ch.fark
-      ? el("p", { class: "lx-compare-text" }, ch.fark.map((seg) =>
-          seg.tip === "eklendi" ? el("ins", { text: seg.metin + " " })
-          : seg.tip === "silindi" ? el("del", { text: seg.metin + " " })
-          : seg.metin + " "))
-      : el("p", { class: "lx-compare-text" }, ch.durum === "silindi" ? el("del", { text: ch.metin }) : el("ins", { text: ch.metin }));
-    out.append(el("div", { class: "lx-compare-item" },
-      el("h3", {}, el("span", { text: ch.baslik }),
-        el("span", { class: "lx-compare-tag", text: CLAUSE_STATE[ch.durum] }),
-        ch.risk_degisimi !== "ayni" ? el("span", { class: `lx-compare-tag ${riskCls}`, text: riskText }) : null),
-      ch.giderilen_bulgular?.length ? el("p", { class: "lx-muted", text: `Giderilen: ${ch.giderilen_bulgular.join("; ")}` }) : null,
-      ch.yeni_bulgular?.length ? el("p", { class: "lx-muted", text: `Yeni risk: ${ch.yeni_bulgular.join("; ")}` }) : null,
-      (ch.giderilen_bulgular?.length || ch.yeni_bulgular?.length) ? null
-        : ch.risk_basligi ? el("p", { class: "lx-muted", text: `Risk: ${ch.risk_basligi}` }) : null,
-      ch.not ? el("p", { class: "lx-muted", text: ch.not }) : null,
-      body));
-  }
 }
 
 /* ---------- PDF ---------- */
@@ -895,7 +815,8 @@ async function sendQuestion(ev) {
   const soru = input.value.trim();
   if (soru.length < 2 || state.chat.some((m) => m.pending)) return;
   input.value = "";
-  const history = state.chat.map(({ rol, metin }) => ({ rol, metin }));
+  // Sunucu en fazla 20 mesaj ve mesaj başına 4000 karakter kabul eder; uzun sohbette son mesajlar gönderilir.
+  const history = state.chat.slice(-10).map(({ rol, metin }) => ({ rol, metin: metin.slice(0, 4000) }));
   state.chat.push({ rol: "user", metin: soru });
   const pending = { rol: "assistant", metin: "", pending: true };
   state.chat.push(pending);
@@ -1024,7 +945,6 @@ function bindResults() {
     $("#formTitle").focus({ preventScroll: true });
   });
   $("#chatForm").addEventListener("submit", sendQuestion);
-  $("#compareBtn").addEventListener("click", compareDrafts);
 }
 
 document.addEventListener("DOMContentLoaded", init);

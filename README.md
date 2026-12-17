@@ -23,7 +23,6 @@ daha dengeli madde metnini hazırlar.
 | Önemli tarihler | Başlangıç/bitiş ve son bildirim günü hesabı, **.ics takvim dosyası** |
 | Hesaplayıcılar | Yasal kira artışı (TÜFE), depozito sınırı, erken çıkış maliyeti |
 | Soru-cevap | Sözleşme hakkında sohbet; cevaplar madde atıflı, tıklanabilir |
-| Taslak karşılaştırma | Karşı taraftan gelen düzeltilmiş taslağı ilk taslakla karşılaştırır: değişen, eklenen ve silinen maddeler ile risk değişimi (`/api/compare`) |
 | Pazarlık mesajı | Alternatif metinlerden karşı tarafa gönderilecek hazır değişiklik talebi |
 | KVKK | TC kimlik no (algoritma kontrollü), IBAN, cep ve sabit telefon, e-posta analizden **önce** maskelenir; sohbet soruları ve "Diğer" türdeki serbest rol açıklaması da maskelenir; hiçbir şey saklanmaz. Fotoğraflar metne çevrilmek için yapay zekâya gönderilir, maskeleme okunan metne uygulanır. |
 | Rapor | Yazdırma / PDF olarak kaydetme |

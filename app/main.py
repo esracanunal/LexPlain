@@ -145,7 +145,11 @@ class CompareRequest(BaseModel):
 @app.post("/api/compare")
 def compare_drafts(req: CompareRequest):
     """İki taslağı karşılaştırır: değişen/eklenen/silinen maddeler ve risk değişimi."""
-    return compare.compare(_check_text(req.eski_metin), _check_text(req.yeni_metin), req.sozlesme_turu, req.rol)
+    old_text, new_text = _check_text(req.eski_metin), _check_text(req.yeni_metin)
+    # Alakasız bir metin, ilk taslaktaki bütün riskleri "giderilmiş" göstermesin.
+    if not analyzer.looks_like_contract(new_text):
+        raise HTTPException(422, "Yapıştırdığınız metin bir sözleşmeye benzemiyor. Yeni taslağın tamamını yapıştırın.")
+    return compare.compare(old_text, new_text, req.sozlesme_turu, req.rol)
 
 
 @app.post("/api/ask")

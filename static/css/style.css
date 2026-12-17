@@ -368,6 +368,28 @@ button { font: inherit; }
 .lx-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 99px; min-height: 40px; padding: 0 var(--s-4); font-size: var(--fs-sm); cursor: pointer; }
 .lx-chip:hover { border-color: var(--primary); color: var(--primary); }
 .lx-chat-form { display: flex; gap: var(--s-2); }
+/* Sohbet: mesajlar, örnek sorular ve soru kutusu tek kartta */
+.lx-chatbox { margin-top: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.lx-chatbox .lx-chat { background: var(--bg-alt); gap: var(--s-4); margin: 0; padding: var(--s-5); max-height: 65vh; }
+.lx-chatbox .lx-chat[hidden] { display: none; }
+.lx-chatbox .lx-msg { font-size: 1rem; line-height: 1.65; }
+.lx-chatbox .lx-msg-user { max-width: 75%; padding: 10px var(--s-4); background: var(--primary); color: #fff; border-radius: var(--r-lg) var(--r-lg) var(--r-sm) var(--r-lg); }
+/* Soru koyu yeşil, cevap beyaz balonda: bej zemin üzerinde ikisi de kolayca ayırt edilir */
+.lx-chatbox .lx-msg-assistant { max-width: min(68ch, 88%); padding: var(--s-3) var(--s-4); background: var(--surface); border: 0; border-radius: var(--r-lg) var(--r-lg) var(--r-lg) var(--r-sm); }
+.lx-chatbox .lx-chips { margin: 0; padding: var(--s-5) var(--s-5) var(--s-4); }
+.lx-chatbox .lx-chips:empty { display: none; }
+.lx-chatbox .lx-chip { min-height: 40px; background: var(--bg); border-color: var(--line); }
+.lx-chatbox .lx-chat-form { align-items: center; padding: var(--s-2); border-top: 1px solid var(--line); }
+.lx-chatbox .lx-chat-form:focus-within { box-shadow: inset 0 2px 0 var(--primary); }
+.lx-chatbox .lx-input { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--s-3); border: 0; background: none; font-size: 1rem; }
+.lx-chatbox .lx-input:focus, .lx-chatbox .lx-input:focus-visible { outline: none; box-shadow: none; }
+.lx-chatbox .lx-chat-form .lx-btn { min-height: 44px; padding: 0 var(--s-5); }
+@media (max-width: 600px) {
+  .lx-chatbox .lx-chat { padding: var(--s-4); }
+  .lx-chatbox .lx-chips { padding: var(--s-4); }
+  .lx-chatbox .lx-msg-user { max-width: 88%; }
+  .lx-chatbox .lx-msg-assistant { max-width: 94%; }
+}
 .lx-chat-note { font-size: var(--fs-xs); color: var(--ink-2); margin: var(--s-2) 0 0; }
 
 .lx-timeline { list-style: none; padding: 0; margin: var(--s-4) 0 0; border-top: 1px solid var(--line); }
@@ -476,14 +498,3 @@ button { font: inherit; }
 }
 
 /* ---------- Taslak karşılaştırma ---------- */
-.lx-compare-actions { margin-top: var(--s-3); }
-.lx-compare { margin-top: var(--s-4); }
-.lx-compare-summary { font-size: var(--fs-sm); margin: 0 0 var(--s-3); }
-.lx-compare-item { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
-.lx-compare-item h3 { font-size: var(--fs-sm); margin: 0 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; }
-.lx-compare-tag { font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--low-bg); color: var(--low); }
-.lx-compare-tag.is-good { background: var(--primary-tint); color: var(--primary); }
-.lx-compare-tag.is-bad { background: var(--high-bg); color: var(--high); }
-.lx-compare-text { font-family: var(--font-doc); font-size: var(--fs-sm); line-height: 1.6; margin: 0; }
-.lx-compare-text ins { background: var(--primary-tint); color: var(--primary); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.lx-compare-text del { background: var(--high-bg); color: var(--high); padding: 0 2px; border-radius: 3px; }
