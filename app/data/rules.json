@@ -458,11 +458,13 @@
       "tek_sefer": true,
       "anahtar": "kefil|kefalet",
       "ek_refler": [
+        "TBK_584",
         "TBK_603",
         "TBK_598"
       ],
       "rol_risk": {
-        "kiraci": "dusuk"
+        "kiraci": "dusuk",
+        "kiraya_veren": "yuksek"
       }
     },
     {
@@ -1222,10 +1224,11 @@
       ],
       "risk": "orta",
       "kategori": "Kira artışı",
-      "baslik": "Artış TÜFE'nin yıllık değişimine bağlanmış; yasal sınır 12 aylık ortalama",
+      "baslik": "Artış TÜFE'nin yıllık değişimine bağlanmış; kanundaki ölçü 12 aylık ortalama",
       "guclu": {
         "baslik": "Kira artışının yanlış TÜFE oranına bağlanması",
-        "sade": "Kira artışı TÜFE'nin yıllık değişimine bağlanmış; kanundaki sınır ise 12 aylık ortalamadır."
+        "sade": "Kira artışı TÜFE'nin yıllık değişimine bağlanmış; kanundaki ölçü ise 12 aylık ortalamalara göre değişimdir.",
+        "neden": "İki oran her ay farklıdır. Yıllık değişim 12 aylık ortalamanın üstündeyse sınırı aşan kısım kiracıyı bağlamaz; altındaysa bu madde yüzünden kanunun izin verdiğinden daha az artış yapabilirsiniz. Her iki durumda da madde sizin aleyhinize sonuç doğurabilir."
       },
       "desenler": [
         [
@@ -1235,11 +1238,11 @@
       ],
       "haric": "on ?iki aylık ortalama|12 aylık ortalama|ortalamalara göre|geçmemek (üzere|koşuluyla)",
       "sade": "Kira artışı, TÜFE'nin bir önceki yılın aynı ayına göre (yıllık) değişimine bağlanmış.",
-      "neden": "Kanuni üst sınır TÜFE'nin yıllık değişimi değil, 12 aylık ortalamalara göre değişimidir (TBK m. 344). İki oran her ay farklıdır; yıllık değişimin ortalamayı aştığı aylarda bu madde yasal sınırın üzerinde artışa yol açar ve aşan kısım geçersizdir.",
+      "neden": "Kanuni üst sınır TÜFE'nin yıllık değişimi değil, 12 aylık ortalamalara göre değişimidir (TBK m. 344). İki oran her ay farklıdır ve hangisinin yüksek olduğu döneme göre değişir. Yıllık değişim ortalamanın üstünde kalırsa sınırı aşan kısım sizi bağlamaz; altında kalırsa bu madde lehinize işler. Artış ayındaki iki oranı karşılaştırın.",
       "oneri": "Artışın 'TÜFE 12 aylık ortalamalara göre değişim oranını geçmemek üzere' yapılacağını yazdırın.",
       "alternatif": "Yenilenen kira dönemlerinde kira bedeli, bir önceki kira yılının TÜFE on iki aylık ortalamalara göre değişim oranını geçmemek üzere artırılır.",
       "ref": "TBK_344",
-      "gecerlilik": "gecersiz_olabilir",
+      "gecerlilik": "belirsiz",
       "tek_sefer": true,
       "anahtar": "yıllık değişim|aynı ay|endeks türü|yanlış endeks"
     },
@@ -1250,10 +1253,10 @@
       ],
       "risk": "orta",
       "kategori": "Kira bedeli",
-      "baslik": "Kira, döviz kurundaki artışa göre yeniden belirlenebiliyor",
+      "baslik": "Kira, döviz artışı gerekçesiyle ev sahibince yeniden belirlenebiliyor",
       "guclu": {
-        "baslik": "Kiranın döviz kuruna göre artırılması",
-        "sade": "Kiranın döviz kurundaki artışa göre yeniden belirleneceği yazılmış."
+        "baslik": "Kiranın döviz artışı gerekçesiyle tek taraflı yeniden belirlenmesi",
+        "sade": "Döviz kurundaki artış gerekçesiyle kira bedelini tek başınıza yeniden belirleyebileceğiniz yazılmış."
       },
       "desenler": [
         [
@@ -1263,12 +1266,13 @@
       ],
       "haric": "değiştirilemez|bağlanamaz|endekslenemez|esas alınmaz",
       "sade": "Döviz kurundaki artış, kira bedelini yeniden belirleme sebebi olarak yazılmış.",
-      "neden": "Türkiye'de yerleşik kişiler arasındaki konut kirası kural olarak dövize endekslenemez (32 Sayılı Karar). Yenilenen dönemde artış 12 aylık TÜFE ortalamasını geçemez; beş yıl dolduktan sonra yeni bedeli de ancak hâkim belirler (TBK m. 344). Kur artışını gerekçe yapan bu kısım sizi bağlamayabilir.",
+      "neden": "Beş yıl dolduktan sonra yeni kira bedelini ev sahibi tek başına belirleyemez; taraflar anlaşamazsa bedeli hâkim hakkaniyete göre belirler (TBK m. 344). Önceden hazırlanmış metinlerde, hazırlayana tek yanlı değiştirme yetkisi veren kayıtlar yazılmamış sayılır (TBK m. 24). Ayrıca konut kirası kural olarak dövize endekslenemez (32 Sayılı Karar). Kur artışını gerekçe yapan bu kısım sizi bağlamayabilir.",
       "oneri": "Döviz kurundan ve 'diğer sebeplerden' söz eden kısmın çıkarılmasını isteyin.",
       "alternatif": "Kira bedeli Türk lirası olarak belirlenmiştir; yenilenen dönemlerde yalnızca TÜFE on iki aylık ortalamalara göre değişim oranını geçmemek üzere artırılır.",
-      "ref": "KARAR_32",
+      "ref": "TBK_344",
       "ek_refler": [
-        "TBK_344"
+        "TBK_20_25",
+        "KARAR_32"
       ],
       "gecerlilik": "gecersiz_olabilir",
       "tek_sefer": true,
