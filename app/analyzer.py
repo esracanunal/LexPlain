@@ -2,7 +2,7 @@
 import logging
 import re
 
-from . import ai_engine, rule_engine
+from . import ai_engine, lint, rule_engine
 from .privacy import mask_personal_data
 from .report import (
     CONTRACT_TYPES, ROLES, WEAK_ROLES, count_by_risk, detect_contract_type, normalize_role,
@@ -75,7 +75,7 @@ def _apply_rules(ai_f: dict, rules: list) -> None:
     atıf yapar, "geçerli olabilir" der ya da özette olmayan bir şart uydurur. Bu yüzden aynı konuda:
     - kanun atfı kuralınkiyle değiştirilir (diğer kuralların atıfları ek dayanak olur),
     - kural "geçersiz olabilir" diyorsa bulgu da öyle işaretlenir,
-    - risk ikisinin yüksek olanıdır,
+    - risk derecesi kuralınkidir (birden fazla kural varsa en yükseği),
     - "Size etkisi" açıklaması kuralların doğrulanmış açıklamasıyla değiştirilir,
     - tek bir kural eşleştiyse başlık da kuralın başlığıyla değiştirilir (birden fazla kural aynı bulguyu
       karşılıyorsa yapay zekânın başlığı hepsini kapsadığı için korunur),
@@ -99,7 +99,9 @@ def _apply_rules(ai_f: dict, rules: list) -> None:
         ai_f["gecerlilik"] = "gecersiz_olabilir"
     elif ai_f.get("gecerlilik") not in ("gecersiz_olabilir",):
         ai_f["gecerlilik"] = top["gecerlilik"]
-    ai_f["risk"] = min([ai_f["risk"], *(r["risk"] for r in rules)], key=lambda x: _RISK_RANK.get(x, 9))
+    # Risk derecesini doğrulanmış kural belirler; yapay zekânın tahmini kuralın derecesini ezmez.
+    # (Aksi hâlde aynı raporda benzer maddeler farklı dereceler alıyordu.)
+    ai_f["risk"] = min((r["risk"] for r in rules), key=lambda x: _RISK_RANK.get(x, 9))
     nedens = list(dict.fromkeys(r["neden"] for r in rules[:2] if r.get("neden")))
     if nedens:
         ai_f["neden"] = " ".join(nedens)
@@ -110,6 +112,32 @@ def _apply_rules(ai_f: dict, rules: list) -> None:
         if quoted:
             ai_f["alinti"], ai_f["alinti_konum"] = quoted["alinti"], quoted["alinti_konum"]
     ai_f["kural_dogrulamasi"] = True
+
+
+_STOP = {"yazılmamış", "yazılmamıştır", "belirsiz", "belirtilmemiş", "bulunmuyor", "eksik", "veya", "için",
+         "hesabı", "maddesi", "hükmü", "yazılı", "sözleşme", "sözleşmede", "olarak", "nasıl"}
+
+
+def _keywords(text: str) -> set:
+    return {w for w in re.findall(r"[a-zçğıöşü]{4,}", tr_lower(text)) if w not in _STOP}
+
+
+def merge_missing(ai_items: list, rule_items: list) -> list:
+    """Yapay zekânın ve kuralların bulduğu eksikleri birleştirir; biri ötekini silmez.
+
+    Kuralın bulduğu eksik, yapay zekânın başlıklarında aynı konudan (ör. "depozito") söz eden bir madde
+    yoksa eklenir. Konu, başlıklardaki anlamlı kelimelerin ilk altı harfiyle karşılaştırılır.
+    """
+    out = list(ai_items)
+    ai_words = set()
+    for m in ai_items:
+        ai_words |= _keywords(m.get("baslik", ""))
+    for m in rule_items:
+        words = [w for w in re.findall(r"[a-zçğıöşü]{4,}", tr_lower(m.get("baslik", ""))) if w not in _STOP][:4]
+        stems = {w[:6] for w in words}
+        if not any(a[:6] in stems for a in ai_words):
+            out.append(m)
+    return out
 
 
 def _check_mandatory_refs(f: dict) -> None:
@@ -212,7 +240,7 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
         try:
             ai = ai_engine.analyze(clauses, ctype, role, role_note)
             findings = _merge(ai, rule_report)
-            missing = ai["eksik_maddeler"] or rule_report["eksik_maddeler"]
+            missing = merge_missing(ai["eksik_maddeler"], rule_report["eksik_maddeler"])
             # Hesaplanan hatırlatma tarihleri (kural motoru) + yapay zekânın bulduğu tarihler
             dates = rule_report["onemli_tarihler"] + [
                 d for d in ai["onemli_tarihler"]
@@ -254,6 +282,9 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
         warning = MSG_NOT_TURKISH  # "sözleşmeye benzemiyor" yerine asıl sebebi söyle
     elif not looks_like_contract(masked):
         warning = f"{MSG_NOT_CONTRACT} {warning}" if warning else MSG_NOT_CONTRACT
+
+    # Bilinen hukuki yanlış kalıplarını (görev/yetki karışıklığı, koşulsuz TÜFE yönü gibi) temizle.
+    lint.clean_report(report, ctype)
 
     for f in report["bulgular"]:
         f.pop("_pos", None)

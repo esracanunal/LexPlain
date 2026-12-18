@@ -385,5 +385,32 @@
     "dogrulama_tarihi": "2026-12-18",
     "emredici": true,
     "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6502&MevzuatTur=1&MevzuatTertip=5"
+  },
+  "TBK_584": {
+    "kanun": "6098 sayılı Türk Borçlar Kanunu",
+    "madde": "m. 584",
+    "baslik": "Kefalette eşin rızası",
+    "ozet": "Evli bir kişi, mahkemece verilmiş bir ayrılık kararı yoksa veya yasal olarak ayrı yaşama hakkı doğmamışsa, ancak eşinin yazılı rızasıyla kefil olabilir. Rıza, sözleşmeden önce ya da en geç sözleşme kurulurken verilmelidir. Ticaret siciline kayıtlı işletme sahibinin veya şirket ortağı ya da yöneticisinin işletmeyle ilgili kefaletleri ve esnaf ile sanatkârların mesleki kefaletleri gibi bazı hâllerde rıza aranmaz.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "HUAK_18B": {
+    "kanun": "6325 sayılı Hukuk Uyuşmazlıklarında Arabuluculuk Kanunu",
+    "madde": "m. 18/B",
+    "baslik": "Kira uyuşmazlıklarında zorunlu arabuluculuk",
+    "ozet": "1 Eylül 2023'ten itibaren kira ilişkisinden kaynaklanan uyuşmazlıklarda dava açmadan önce arabulucuya başvurmak zorunludur (dava şartı). İcra dairesi aracılığıyla ilamsız tahliye yolu bu zorunluluğun dışındadır. Bu kural kanundan doğar; sözleşmede yazmasa da uygulanır.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6325&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
+  },
+  "KMK_22": {
+    "kanun": "634 sayılı Kat Mülkiyeti Kanunu",
+    "madde": "m. 22",
+    "baslik": "Ortak giderlerden kiracının sorumluluğu",
+    "ozet": "Apartman ve site ortak giderlerinden asıl sorumlu kat malikidir. Kiracı da bu borçtan kat malikiyle birlikte müteselsilen sorumludur; ancak kiracının sorumluluğu ödemekle yükümlü olduğu kira bedeliyle sınırlıdır ve yaptığı ödeme kira borcundan düşülür. Kira sözleşmesindeki 'aidatı kiracı öder' hükmü yalnızca ev sahibi ile kiracı arasında geçerlidir.",
+    "kaynak": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=634&MevzuatTur=1&MevzuatTertip=5",
+    "dogrulama_tarihi": "2026-12-18",
+    "emredici": true
   }
 }

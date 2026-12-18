@@ -38,8 +38,10 @@ BEKLENEN = [
     ("12- Kiralananın iyi ve", "ispat_yuku_kiraci", "TBK_301", "belirsiz"),
     ("14- Kiracı, doğal gaz", "ek_tahliye_sebebi", "TBK_354", "gecersiz_olabilir"),
     ("15- Takip eden yıllarda", "kira_artis_tek_tarafli", "TBK_344", "gecersiz_olabilir"),
-    ("15- Takip eden yıllarda", "kira_artis_yanlis_endeks", "TBK_344", "gecersiz_olabilir"),
-    ("15- Takip eden yıllarda", "kira_doviz_artis", "KARAR_32", "gecersiz_olabilir"),
+    # Yıllık değişim döneme göre sınırın üstünde de altında da kalabilir: madde kendiliğinden geçersiz değildir.
+    ("15- Takip eden yıllarda", "kira_artis_yanlis_endeks", "TBK_344", "belirsiz"),
+    # Asıl sorun ev sahibinin kirayı tek başına yeniden belirlemesi (TBK 344); 32 sayılı Karar ek dayanak.
+    ("15- Takip eden yıllarda", "kira_doviz_artis", "TBK_344", "gecersiz_olabilir"),
     ("18- Kiracı, kendisi veya", "ayip_haklari_kisitli", "TBK_304_307", "gecersiz_olabilir"),
     ("1- Kira bedelleri, her ayın", "muacceliyet", "TBK_346", "gecersiz_olabilir"),
     ("5- İşbu sözleşmeyi Garantör", "kefil_azami_yok", "TBK_583", "gecersiz_olabilir"),
@@ -78,7 +80,7 @@ def test_tamir_bulgusu_ek_dayanaklari_ve_celiskiyi_gosterir():
 
 
 def test_kefalet_riski_role_gore_degisir():
-    for rol, risk in (("kiraci", "dusuk"), ("kiraya_veren", "orta")):
+    for rol, risk in (("kiraci", "dusuk"), ("kiraya_veren", "yuksek")):
         r = _rapor(rol)
         f = _bulgu(r, _madde(r, "5- İşbu sözleşmeyi Garantör"), "kefil_azami_yok")
         assert f["risk"] == risk, rol
@@ -162,7 +164,7 @@ def test_kefalette_uydurulan_sure_sarti_duzeltilir(canli_rapor):
     assert "sürenin el yazısıyla" not in f["neden"]
     assert "süre" not in f["baslik"]
     assert "TBK m. 603" in f["neden"]
-    assert f["risk"] == "orta"  # yapay zekânın riski korunur (yüksek olan kazanır)
+    assert f["risk"] == "dusuk"  # derece kuralınkidir: geçersiz kefalet kiracıyı zorlamaz
 
 
 @pytest.mark.parametrize("kural", ["ayip_haklari_kisitli", "depozito_elden", "ispat_yuku_kiraci",
@@ -213,7 +215,7 @@ def test_talimat_dogru_atif_ve_sekil_sartlarini_anlatir():
     s = ai_engine._SYSTEM_ANALYZE
     assert "TBK_301" in s and "TBK_304_307" in s
     assert "süre değildir" in s
-    assert "12 aylık ortalaması" in s
+    assert "12 aylık ortalamalara göre değişimidir" in s and "çoğu zaman sınırı aşan" not in s
     assert "tüketici işlemi değildir" in s
 
 

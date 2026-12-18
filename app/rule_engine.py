@@ -183,6 +183,9 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
             f["neden"] = ("Bu madde yasal sınırlara yakın ya da açık olmayan biçimde yazılmış. Bir uyuşmazlıkta "
                           "mahkeme maddeyi sizin beklediğiniz gibi yorumlamayabilir.")
             f["oneri"] = "Maddeyi açık ve yasal sınırlar içinde kalacak biçimde yeniden yazın."
+        # Kurala özel, bu rolün ağzından yazılmış açıklama varsa genel cümlenin yerine o kullanılır.
+        if strong.get("neden"):
+            f["neden"] = strong["neden"]
     # Riskin asıl sahibi role göre değişebilir (ör. geçersiz kefalet kiracıdan çok ev sahibini etkiler).
     role_risk = (rule_like.get("rol_risk") or {}).get(role)
     if role_risk in ("yuksek", "orta", "dusuk"):
@@ -330,6 +333,8 @@ _STRONG_PARTY_MISSING = {
          "Sözleşmede depozito yok. Kanun 3 aylık kiraya kadar güvence bedeli almanıza izin veriyor."),
         ("kefil", "Kefil bulunmuyor",
          "Kira ödenmezse başvurabileceğiniz bir kefil yok. Kefalet için kefilin azami tutarı el yazısıyla yazması gerekir."),
+        ("teslim tutana|demirbaş|teslim belgesi|mevcut durum", "Teslim tutanağı ve demirbaş listesi yok",
+         "Evin teslim anındaki durumu yazılı değil. Çıkışta hasar konusunda anlaşmazlık olursa bunu ispat etmeniz zorlaşır."),
     ],
     "firma": [
         ("kişisel veri|kvkk|aydınlatma", "KVKK aydınlatma metni yok",
@@ -363,6 +368,12 @@ def _missing(contract_type: str, low_full: str, role: str) -> list:
     for pattern, title, desc in _STRONG_PARTY_MISSING.get(role, []):
         if not re.search(fold_tr(pattern), low_full):
             out.append({"baslik": title, "aciklama": desc})
+    # Kefil varsa ama eşinin yazılı rızasından söz edilmiyorsa (TBK m. 584): kefalet geçersiz olabilir.
+    if role == "kiraya_veren" and re.search(fold_tr(r"kefil|garantör"), low_full) \
+            and not re.search(fold_tr(r"\beş(i|inin)? (yazılı )?(rıza|onay|muvafakat)|\beş rızası"), low_full):
+        out.append({"baslik": "Kefilin eşinin yazılı rızası yok",
+                     "aciklama": "Kefil evliyse, eşinin sözleşmeden önce ya da imza sırasında verdiği yazılı rıza "
+                                 "olmadan kefalet kural olarak geçersizdir (TBK m. 584). Kefil evliyse eşinin rızasını yazılı alın."})
     return out
 
 
@@ -412,7 +423,10 @@ def analyze(text: str, clauses: list, contract_type: str, role: str) -> dict:
             if contract_type not in rule["turler"]:
                 continue
             # Güçlü taraf için yalnızca "kanuna aykırı olabilir" kuralları anlamlıdır
-            if role not in WEAK_ROLES and rule.get("gecerlilik") != "gecersiz_olabilir":
+            # Güçlü tarafta yalnızca kanuna aykırı maddeler aranır; kuralda bu rol için ayrıca yazılmış
+            # bir açıklama varsa (guclu.neden) madde o rol için de önemli demektir.
+            if role not in WEAK_ROLES and rule.get("gecerlilik") != "gecersiz_olabilir" \
+                    and not (rule.get("guclu") or {}).get("neden"):
                 continue
             if rule.get("tek_sefer") and rule["id"] in fired_once:
                 continue  # yaygın maddeler sözleşme başına bir kez gösterilir
