@@ -6,7 +6,7 @@ from . import ai_engine, rule_engine
 from .privacy import mask_personal_data
 from .report import (
     CONTRACT_TYPES, ROLES, WEAK_ROLES, count_by_risk, detect_contract_type, normalize_role,
-    risk_label, risk_score, sort_findings, suggested_questions,
+    risk_label, risk_score, role_voice_problems, sort_findings, suggested_questions,
 )
 from .splitter import split_clauses
 from .textutil import fold_tr, normalize_space, tr_lower
@@ -232,6 +232,15 @@ def analyze(text: str, contract_type: str = "otomatik", role: str = "otomatik", 
                 # Hazır sorular zayıf taraf (kiracı, çalışan, müşteri) için yazıldı; güçlü tarafa gösterilmez.
                 "sorulacak_sorular": ai["sorulacak_sorular"] or (suggested_questions(findings) if role in WEAK_ROLES else []),
             }
+            # Ev sahibi, işveren ya da firmaya kiracı/çalışan/müşteri ağzından yazılmış soru gösterilmez;
+            # bulgulardaki benzer cümleler düzeltilmek üzere sunucu kaydına yazılır.
+            problems = role_voice_problems(report)
+            if problems:
+                bad_q = {text for field, _, text in problems if field == "soru"}
+                report["sorulacak_sorular"] = [q for q in report["sorulacak_sorular"] if q not in bad_q]
+                for field, phrase, _ in problems:
+                    if field != "soru":
+                        log.warning("Rol uyumsuz ifade (%s): '%s' alanında '%s'", role, field, phrase)
         except ai_engine.AIError as exc:
             log.warning("Ayrıntılı inceleme yapılamadı, temel kontrol gösteriliyor: %s", exc)
             warning = MSG_DETAILED_UNAVAILABLE

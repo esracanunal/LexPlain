@@ -43,7 +43,7 @@
     <nav class="lx-nav" aria-label="Ana menü">
       <a href="#nasil" class="lx-nav-link" data-nav>Nasıl çalışır?</a>
       <a href="#sss" class="lx-nav-link" data-nav>Sık sorulanlar</a>
-      <a href="#incele" class="lx-btn lx-btn-primary lx-btn-sm" data-nav>Sözleşme incele</a>
+      <a href="#incele" id="headerCta" class="lx-btn lx-btn-primary lx-btn-sm" data-nav>Sözleşme incele</a>
     </nav>
   </div>
 </header>
@@ -67,7 +67,7 @@
             </div>
             <div>
               <dt>Sonunda ne göreceğim?</dt>
-              <dd>Dikkat gerektiren maddeler, size etkileri, ne yapabileceğiniz ve sözleşmede eksik kalan konular.</dd>
+              <dd>Dikkat gerektiren maddeler, size etkileri, ne yapabileceğiniz, sözleşmede eksik kalan konular ve her maddenin dayandığı kanun hükmü.</dd>
             </div>
           </dl>
 
@@ -77,13 +77,14 @@
             <div class="lx-example-plain">
               <span class="lx-risk lx-risk-yuksek">Yüksek risk</span>
               <p>Depozitonun geri verilip verilmeyeceğine yalnızca ev sahibi karar veriyor. İade süresinin ve kesinti koşullarının yazılmasını isteyin.</p>
+              <p class="lx-example-law"><i class="bi bi-bookmark" aria-hidden="true"></i> Dayanak: 6098 sayılı Türk Borçlar Kanunu, m. 342</p>
             </div>
           </figure>
         </div>
 
         <div class="lx-intro-form">
           <form id="composer" class="lx-card lx-form" novalidate aria-labelledby="formTitle">
-            <h2 id="formTitle" class="lx-form-title">Sözleşmenizi ekleyin</h2>
+            <h2 id="formTitle" class="lx-form-title">Üç adımda inceleyin</h2>
 
             <div id="formError" class="lx-alert lx-alert-error" role="alert" hidden>
               <p id="formErrorText"></p>
@@ -92,6 +93,7 @@
 
             <!-- 1. Kaynak -->
             <div class="lx-field">
+              <p class="lx-label lx-step" id="stepSource"><span class="lx-step-n" aria-hidden="true">1</span> Sözleşmenizi ekleyin</p>
               <div class="lx-tabs-mini" role="tablist" aria-label="Sözleşmeyi ekleme yöntemi">
                 <button type="button" class="lx-tab-mini" role="tab" id="tabFile" aria-selected="true" aria-controls="sourceFile" data-source="file">Dosya yükle</button>
                 <button type="button" class="lx-tab-mini" role="tab" id="tabPaste" aria-selected="false" aria-controls="sourcePaste" data-source="paste" tabindex="-1">Metin yapıştır</button>
@@ -104,7 +106,7 @@
                     <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
                     <span><b>Dosya seçin</b> ya da buraya sürükleyin</span>
                   </label>
-                  <p id="fileHint" class="lx-help">PDF, Word (.docx), TXT, JPG, PNG veya WEBP. En fazla <span id="maxMb">8</span> MB. Çok sayfalı sözleşmede tüm sayfa fotoğraflarını birlikte seçin (en fazla 10).</p>
+                  <p id="fileHint" class="lx-help">PDF, Word, fotoğraf veya metin dosyası · En fazla <span id="maxMb">8</span> MB</p>
                 </div>
                 <div id="fileRow" class="lx-file" hidden>
                   <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
@@ -128,33 +130,26 @@
                 </div>
                 <p id="textError" class="lx-field-error" hidden></p>
               </div>
-
-              <details class="lx-menu" id="sampleMenu">
-                <summary class="lx-menu-btn">Örnek sözleşmeyle dene <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
-                <div class="lx-menu-list">
-                  <button type="button" data-sample="kira">Konut kira sözleşmesi</button>
-                  <button type="button" data-sample="is">İş sözleşmesi</button>
-                  <button type="button" data-sample="hizmet">Spor salonu üyeliği</button>
-                </div>
-              </details>
             </div>
 
             <!-- 2. Tür -->
             <fieldset class="lx-field">
-              <legend class="lx-label">Sözleşme türü</legend>
+              <legend class="lx-label lx-step"><span class="lx-step-n" aria-hidden="true">2</span> Sözleşme türü</legend>
               <div class="lx-choice-row" id="typeOptions">
                 <label class="lx-choice"><input type="radio" name="ctype" value="kira"><span>Kira</span></label>
                 <label class="lx-choice"><input type="radio" name="ctype" value="is"><span>İş</span></label>
                 <label class="lx-choice"><input type="radio" name="ctype" value="hizmet"><span>Abonelik / hizmet</span></label>
                 <label class="lx-choice"><input type="radio" name="ctype" value="diger"><span>Diğer</span></label>
               </div>
+              <p id="typeOtherHelp" class="lx-help">Listede yoksa “Diğer”i seçin: serbest çalışma, kurs, satış, araç kiralama gibi.</p>
               <p id="typeHint" class="lx-help" hidden></p>
               <p id="typeError" class="lx-field-error" hidden></p>
             </fieldset>
 
             <!-- 3. Rol -->
-            <fieldset class="lx-field" id="roleField" hidden>
-              <legend class="lx-label">Bu sözleşmedeki rolünüz</legend>
+            <fieldset class="lx-field" id="roleField">
+              <legend class="lx-label lx-step"><span class="lx-step-n" aria-hidden="true">3</span> Bu sözleşmedeki rolünüz</legend>
+              <p id="roleWait" class="lx-help lx-wait">Önce sözleşme türünü seçin.</p>
               <div class="lx-role-options" id="roleOptions"></div>
               <div id="roleNoteWrap" hidden>
                 <label for="roleNote" class="lx-sr-only">Bu sözleşmedeki rolünüz</label>
@@ -165,13 +160,32 @@
               <p id="roleError" class="lx-field-error" hidden></p>
             </fieldset>
 
-            <button id="analyzeBtn" type="submit" class="lx-btn lx-btn-primary lx-btn-block">Sözleşmeyi incele</button>
+            <div class="lx-submit">
+              <button id="analyzeBtn" type="submit" class="lx-btn lx-btn-primary lx-btn-block">Sözleşmeyi incele</button>
+              <div class="lx-sample-row">
+                <span class="lx-muted">Elinizde sözleşme yok mu?</span>
+                <details class="lx-menu" id="sampleMenu">
+                  <summary class="lx-menu-btn">Örnek bir sözleşmeyle deneyin <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="lx-menu-list">
+                    <button type="button" data-sample="kira">Konut kira sözleşmesi</button>
+                    <button type="button" data-sample="is">İş sözleşmesi</button>
+                    <button type="button" data-sample="hizmet">Spor salonu üyeliği</button>
+                  </div>
+                </details>
+              </div>
+            </div>
 
-            <p class="lx-privacy">
-              <i class="bi bi-shield-check" aria-hidden="true"></i>
-              <span>T.C. kimlik numarası, IBAN, telefon ve e-posta adresleri incelemeden önce maskelenir.
-              <a href="#sss" data-nav>Verileriniz nasıl işlenir?</a></span>
-            </p>
+            <div class="lx-form-notes">
+              <p class="lx-privacy">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span>Sözleşmeniz LexPlain'de saklanmaz. T.C. kimlik numarası, IBAN, telefon ve e-posta adresleri incelemeden önce gizlenir.
+                <a href="#sss" data-nav>Verileriniz nasıl işlenir?</a></span>
+              </p>
+              <p class="lx-privacy">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>LexPlain bilgilendirme amaçlıdır; bir avukatın görüşünün yerine geçmez.</span>
+              </p>
+            </div>
           </form>
         </div>
       </div>
@@ -344,7 +358,7 @@
         <div class="lx-two-col">
           <section aria-labelledby="missTitle">
             <h2 id="missTitle" class="lx-h3">Sözleşmede yer almayan konular</h2>
-            <p class="lx-muted">Sizi koruyabilecek bu hükümlerin eklenmesini isteyebilirsiniz.</p>
+            <p class="lx-muted" id="missHelp">Sizi koruyabilecek bu hükümlerin eklenmesini isteyebilirsiniz.</p>
             <ul id="missingList" class="lx-list"></ul>
           </section>
           <section aria-labelledby="qTitle">
@@ -376,7 +390,7 @@
           </div>
         </section>
 
-        <section class="lx-tool" aria-labelledby="datesTitle">
+        <section class="lx-tool" id="datesSection" aria-labelledby="datesTitle">
           <div class="lx-row-between lx-align-start">
             <div>
               <h2 id="datesTitle" class="lx-h3">Önemli tarihler</h2>
@@ -389,31 +403,30 @@
 
         <section class="lx-tool" id="calcSection" aria-labelledby="calcTitle">
           <h2 id="calcTitle" class="lx-h3">Kira hesaplamaları</h2>
-          <p class="lx-muted">Konut kiraları içindir. Kira bedeli, bulunabildiyse sözleşmeden dolduruldu.</p>
+          <p class="lx-muted">Konut kiraları içindir. Aylık kira, bulunabildiyse sözleşmeden dolduruldu.</p>
+          <div class="lx-calc-rent">
+            <label for="calcRent" class="lx-label">Aylık kira (TL)</label>
+            <input id="calcRent" class="lx-input" type="number" min="0" inputmode="decimal" aria-describedby="calcRentHelp">
+            <p id="calcRentHelp" class="lx-help">Üç hesap da bu tutarı kullanır.</p>
+          </div>
           <div class="lx-calcs">
             <div class="lx-calc">
               <h3>Kira artışı</h3>
-              <label for="calcRent" class="lx-label">Şu anki aylık kira (TL)</label>
-              <input id="calcRent" class="lx-input" type="number" min="0" inputmode="decimal">
               <label for="calcTufe" class="lx-label">TÜFE 12 aylık ortalama artış (%)</label>
               <input id="calcTufe" class="lx-input" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="tufeHelp">
-              <p id="tufeHelp" class="lx-help">Güncel oranı <a href="https://data.tuik.gov.tr" target="_blank" rel="noopener">TÜİK</a> bülteninde bulabilirsiniz. Bu sınır kira ilişkisinin ilk beş yılı için geçerlidir; beş yıldan sonra yeni kira mahkemece hakkaniyete göre belirlenebilir.</p>
+              <p id="tufeHelp" class="lx-help">Güncel oran <a href="https://data.tuik.gov.tr" target="_blank" rel="noopener">TÜİK</a>'te yayımlanır. Sınır, kira ilişkisinin ilk beş yılı için geçerlidir.</p>
               <label for="calcContractPct" class="lx-label">İstenen artış (%)</label>
               <input id="calcContractPct" class="lx-input" type="number" min="0" step="0.01" inputmode="decimal">
               <div id="calcRentOut" class="lx-calc-out" aria-live="polite"></div>
             </div>
             <div class="lx-calc">
               <h3>Depozito</h3>
-              <label for="depRent" class="lx-label">Aylık kira (TL)</label>
-              <input id="depRent" class="lx-input" type="number" min="0" inputmode="decimal">
               <label for="depAsked" class="lx-label">İstenen depozito (TL)</label>
               <input id="depAsked" class="lx-input" type="number" min="0" inputmode="decimal">
               <div id="depOut" class="lx-calc-out" aria-live="polite"></div>
             </div>
             <div class="lx-calc">
               <h3>Erken çıkış</h3>
-              <label for="exitRent" class="lx-label">Aylık kira (TL)</label>
-              <input id="exitRent" class="lx-input" type="number" min="0" inputmode="decimal">
               <label for="exitRemain" class="lx-label">Sözleşmenin bitmesine kalan ay</label>
               <input id="exitRemain" class="lx-input" type="number" min="0" inputmode="numeric">
               <label for="exitRelet" class="lx-label">Evin yeniden kiralanma süresi (ay, tahmini)</label>

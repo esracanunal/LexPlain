@@ -476,9 +476,14 @@ Kurallar:
    değildir") asla risk olarak raporlama. "yuksek" yalnızca kullanıcıya ciddi maddi kayıp ya da hak kaybı
    doğurabilecek maddeler içindir; internetten bulunan standart bir sözleşmede genellikle 0-3 yüksek riskli
    madde olur. Başlıktaki form alanlarını, taraf bilgilerini ve imza satırlarını madde olarak değerlendirme.
-6. "eksik_maddeler": Kullanıcıyı korumak için olması gerekirken sözleşmede OLMAYAN hükümler.
+6. "eksik_maddeler": Kullanıcıyı korumak için olması gerekirken sözleşmede OLMAYAN hükümler. Kullanıcı kiraya
+   veren, işveren ya da hizmet veren ise bunlar, ileride bir uyuşmazlığı önlemek için onun eklemesi gereken hükümlerdir.
 7. "alternatif": Kullanıcının karşı tarafa önerebileceği, dengeli ve kısa bir madde metni (yoksa boş bırak).
-8. "sorulacak_sorular": İmzadan önce karşı tarafa sorulması gereken somut sorular.
+8. "sorulacak_sorular": İmzadan önce kullanıcının karşı taraftan öğrenmesi gereken somut sorular. Soruları
+   kullanıcının ağzından yaz ve cevabını kullanıcının zaten bildiği şeyleri sorma. Kullanıcı kiraya veren, işveren
+   ya da hizmet veren ise şartları kendisi belirlediği için "depozito 3 aylık kirayı aşıyor mu?" gibi sorular
+   sorma; bunun yerine karşı tarafın durumunu ve güvencelerini öğrenmeye yönelik sorular yaz (ör. kefilin kim
+   olacağı, kiracının evi ne zamana kadar kullanacağı). Uygun soru yoksa boş liste ver.
 9. Metindeki [TC_KIMLIK], [IBAN] gibi etiketler gizlenmiş kişisel verilerdir; bunları sorun olarak raporlama.
 10. Kesin hukuki hüküm verme; "olabilir", "sayılabilir" gibi ihtiyatlı ifadeler kullan.
 11. Hukuki açıklamalarda süre, oran ve tutar gibi rakamları ve şekil şartlarını yalnızca aşağıdaki kanun
