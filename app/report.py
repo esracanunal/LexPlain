@@ -259,3 +259,27 @@ def suggested_questions(findings: list, limit: int = 5) -> list:
         if len(out) >= limit:
             break
     return out
+
+
+# Ev sahibi, işveren ya da hizmet veren firmaya hitap eden bir metinde geçmemesi gereken, karşı tarafın
+# (kiracı, çalışan, müşteri) ağzından ifadeler. Kendi kurallarımız testlerle, yapay zekânın cevabı ise
+# çalışırken bununla denetlenir.
+_WEAK_VOICE = re.compile(
+    r"\b(sizden\s+[^.]{0,40}isten\w*|ödemeniz|ödeyeceğiniz|öderseniz|ödemezseniz|maaşınız\w*|deneme süreniz|"
+    r"depozitonuzu geri|aboneliğiniz\w*|iptal edeceğiniz|çalışmanız|çalışamayacağınız|çıkarsanız|ayrılırsanız|"
+    r"sizi bağlamayabilir|imzalamayın)\b",
+    re.IGNORECASE,
+)
+
+
+def role_voice_problems(report: dict) -> list:
+    """Güçlü taraf raporunda karşı tarafın ağzından yazılmış cümleleri bulur: [(alan, ifade, metin)]."""
+    if report.get("rol") in WEAK_ROLES:
+        return []
+    texts = [("genel_ozet", report.get("genel_ozet") or "")]
+    for f in report.get("bulgular") or []:
+        texts += [(f"{f.get('baslik')} / {k}", f.get(k) or "") for k in ("baslik", "sade", "neden", "oneri")]
+    texts += [(f"eksik: {m.get('baslik')}", f"{m.get('baslik', '')} {m.get('aciklama', '')}")
+              for m in report.get("eksik_maddeler") or []]
+    texts += [("soru", q) for q in report.get("sorulacak_sorular") or []]
+    return [(field, m.group(0), text) for field, text in texts for m in _WEAK_VOICE.finditer(text)]

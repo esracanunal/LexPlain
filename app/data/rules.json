@@ -9,6 +9,10 @@
       "risk": "yuksek",
       "kategori": "Depozito",
       "baslik": "Depozito iadesi ev sahibinin keyfine bırakılmış",
+      "guclu": {
+        "baslik": "Depozito iadesinin ev sahibinin takdirine bırakılması",
+        "sade": "Depozitonun geri verilip verilmeyeceğine yalnızca sizin karar vereceğiniz yazılmış."
+      },
       "desenler": [
         [
           "depozito|güvence bedeli|teminat",
@@ -33,6 +37,10 @@
       "risk": "yuksek",
       "kategori": "Depozito",
       "baslik": "Depozitonun hiç iade edilmeyeceği yazılmış",
+      "guclu": {
+        "baslik": "Depozitonun hiç iade edilmeyeceğinin yazılması",
+        "sade": "Depozitonun kiracıya hiçbir koşulda geri verilmeyeceği yazılmış."
+      },
       "desenler": [
         [
           "depozito|güvence bedeli|teminat",
@@ -56,6 +64,10 @@
       "risk": "yuksek",
       "kategori": "Kira artışı",
       "baslik": "Kira artışını ev sahibi tek başına belirliyor",
+      "guclu": {
+        "baslik": "Kira artışının ev sahibince tek başına belirlenmesi",
+        "sade": "Yeni dönem kirasını sizin istediğiniz gibi belirleyebileceğiniz yazılmış."
+      },
       "desenler": [
         [
           "artış|artırıl|\\bzam\\b|zamm|yeni(lenen)? kira|kira bedeli",
@@ -82,6 +94,10 @@
       "risk": "orta",
       "kategori": "Kira bedeli",
       "baslik": "Kira yabancı para (döviz) üzerinden belirlenmiş",
+      "guclu": {
+        "baslik": "Kiranın döviz üzerinden belirlenmesi",
+        "sade": "Kira, Türk lirası yerine döviz üzerinden yazılmış ya da dövize bağlanmış."
+      },
       "desenler": [
         [
           "kira",
@@ -109,6 +125,10 @@
       "risk": "yuksek",
       "kategori": "Ceza",
       "baslik": "Kira geç ödenirse ceza ödenecek",
+      "guclu": {
+        "baslik": "Kiranın geç ödenmesine ceza bağlanması",
+        "sade": "Kiracı kirayı geç öderse ayrıca ceza ödeyeceği yazılmış."
+      },
       "desenler": [
         [
           "ceza|cezai şart|gecikme bedeli|tazminat",
@@ -133,6 +153,10 @@
       "risk": "yuksek",
       "kategori": "Ceza",
       "baslik": "Bir ay ödenmezse kalan tüm kiralar istenebilir",
+      "guclu": {
+        "baslik": "Bir ay ödenmezse kalan tüm kiraların istenmesi",
+        "sade": "Kiracı tek bir ayı ödemezse sözleşme sonuna kadarki bütün kiraları birden ödeyeceği yazılmış."
+      },
       "desenler": [
         [
           "muaccel"
@@ -158,6 +182,10 @@
       "risk": "yuksek",
       "kategori": "Erken çıkış",
       "baslik": "Erken çıkışta sabit ceza öngörülmüş",
+      "guclu": {
+        "baslik": "Erken çıkışta sabit ceza",
+        "sade": "Kiracı sözleşme bitmeden çıkarsa birkaç aylık kira tutarında ceza ödeyeceği ya da depozitoyu kaybedeceği yazılmış."
+      },
       "desenler": [
         [
           "erken (çık|tahliye|fes|ayrıl)|süresinden önce|süre bitmeden|sözleşme süresi dolmadan|(sözleşme|süre)( süresi)? (bitmeden|sona ermeden|dolmadan)|erken boşalt",
@@ -181,6 +209,10 @@
       "risk": "yuksek",
       "kategori": "Tahliye",
       "baslik": "Sözleşmeyle birlikte tahliye taahhüdü imzalatılıyor",
+      "guclu": {
+        "baslik": "Sözleşmeyle birlikte tahliye taahhüdü alınması",
+        "sade": "Kiracıdan, evi belirli bir tarihte boşaltacağına dair önceden imza alınacağı yazılmış."
+      },
       "desenler": [
         [
           "tahliye taahhüd|tahliye taahhüt|tahliye senedi|boş tahliye"
@@ -207,6 +239,10 @@
       "risk": "yuksek",
       "kategori": "Bakım ve onarım",
       "baslik": "Her türlü tamir ve onarım kiracıya yüklenmiş",
+      "guclu": {
+        "baslik": "Bütün tamir ve onarımların kiracıya yüklenmesi",
+        "sade": "Her türlü tamir ve onarımın kiracı tarafından yapılacağı yazılmış."
+      },
       "desenler": [
         [
           "(tüm|her türlü|bütün|her nevi|büyük küçük) (tamir|tadilat|onarım|bakım|arıza)",
@@ -234,6 +270,10 @@
       "risk": "orta",
       "kategori": "Çıkış masrafı",
       "baslik": "Çıkışta boya-badana zorunluluğu",
+      "guclu": {
+        "baslik": "Çıkışta boya-badana zorunluluğu",
+        "sade": "Kiracının çıkarken evi boyatması zorunlu tutulmuş."
+      },
       "desenler": [
         [
           "boya|badana|temizlet"
@@ -256,6 +296,10 @@
       "risk": "orta",
       "kategori": "Ek ödeme",
       "baslik": "Emlak vergisi gibi mülk sahibi giderleri kiracıya yüklenmiş",
+      "guclu": {
+        "baslik": "Mülk sahibi giderlerinin kiracıya yüklenmesi",
+        "sade": "Emlak vergisi gibi normalde ev sahibine ait giderlerin kiracı tarafından ödeneceği yazılmış."
+      },
       "desenler": [
         [
           "emlak vergisi|dask|bina sigortası|çevre temizlik vergisi"
@@ -278,6 +322,10 @@
       "risk": "orta",
       "kategori": "Ek ödeme",
       "baslik": "Kira ve aidat dışında ek ödeme istenmiş",
+      "guclu": {
+        "baslik": "Kira ve aidat dışında ek ödeme istenmesi",
+        "sade": "Kiracıdan kira ve aidat dışında ek ödemeler istenmiş."
+      },
       "desenler": [
         [
           "hava parası|anahtar parası|bağış|ek ödeme|ilave bedel|yıllık sabit (ücret|bedel)"
@@ -300,6 +348,10 @@
       "risk": "yuksek",
       "kategori": "Özel hayat",
       "baslik": "Ev sahibi habersiz eve girebilir",
+      "guclu": {
+        "baslik": "Ev sahibinin habersiz eve girebilmesi",
+        "sade": "Kiracıya haber vermeden eve girebileceğiniz yazılmış."
+      },
       "desenler": [
         [
           "(haber vermeksizin|haber vermeden|izin almaksızın|izinsiz|her zaman|dilediği zaman|istediği zaman)",
@@ -326,6 +378,10 @@
       "risk": "yuksek",
       "kategori": "Fesih",
       "baslik": "Sözleşme ihtarsız / kendiliğinden feshedilebilir",
+      "guclu": {
+        "baslik": "Sözleşmenin ihtarsız sona erebilmesi",
+        "sade": "Sözleşmenin uyarı yapılmadan, kendiliğinden sona erebileceği yazılmış."
+      },
       "desenler": [
         [
           "kendiliğinden (fes|sona|son bul)|derhal tahliye|tek taraflı olarak fes"
@@ -351,6 +407,10 @@
       "risk": "orta",
       "kategori": "Ek ödeme",
       "baslik": "Hangi giderleri ödeyeceğiniz belirsiz",
+      "guclu": {
+        "baslik": "Kiracının ödeyeceği giderlerin belirsiz bırakılması",
+        "sade": "Kiracının hangi giderleri ödeyeceği açıkça sayılmamış."
+      },
       "desenler": [
         [
           "(tüm|her türlü|bütün) (gider|masraf|aidat|harcama)"
@@ -379,6 +439,10 @@
       "risk": "orta",
       "kategori": "Kefalet",
       "baslik": "Kefilin sorumlu olacağı azami tutar yazılmamış",
+      "guclu": {
+        "baslik": "Kefilin azami sorumluluk tutarının yazılmaması",
+        "sade": "Kefil alınmış, ancak kefilin en fazla ne kadarlık borçtan sorumlu olacağı yazılmamış."
+      },
       "desenler": [
         [
           "müteselsil kefil|müteselsilen kefil|kefil(ler)?|garantör"
@@ -411,6 +475,10 @@
       "risk": "dusuk",
       "kategori": "Kefalet",
       "baslik": "Kefil isteniyor",
+      "guclu": {
+        "baslik": "Kefil alınması",
+        "sade": "Sözleşmede bir kefil gösterilmiş."
+      },
       "desenler": [
         [
           "müteselsil kefil|müteselsilen kefil|kefil(ler)?|garantör",
@@ -435,6 +503,10 @@
       "risk": "dusuk",
       "kategori": "Uyuşmazlık",
       "baslik": "Uyuşmazlıkta karşı tarafın şehrindeki mahkeme yetkili kılınmış",
+      "guclu": {
+        "baslik": "Uyuşmazlık için belirli bir mahkemenin seçilmesi",
+        "sade": "Uyuşmazlıkta hangi şehrin mahkemesine gidileceği sözleşmeyle belirlenmiş."
+      },
       "desenler": [
         [
           "yetkili",
@@ -459,6 +531,10 @@
       "risk": "orta",
       "kategori": "Yenileme",
       "baslik": "Sözleşme kendiliğinden yenileniyor",
+      "guclu": {
+        "baslik": "Aboneliğin kendiliğinden yenilenmesi",
+        "sade": "Müşteri bildirimde bulunmazsa sözleşmenin kendiliğinden yenileneceği yazılmış."
+      },
       "desenler": [
         [
           "otomatik(man)?( olarak)?[^.;]{0,25}?(yenilen|uzar|uzatıl|devam)|kendiliğinden[^.;]{0,20}(yenilen|uzar|uzatıl)|aynı şartlarla[^.;]{0,25}(yenilen|uzar|uzatıl)"
@@ -481,6 +557,10 @@
       "risk": "yuksek",
       "kategori": "Tek taraflı değişiklik",
       "baslik": "Firma fiyatı veya şartları tek başına değiştirebiliyor",
+      "guclu": {
+        "baslik": "Fiyat ve şartların tek taraflı değiştirilebilmesi",
+        "sade": "Fiyatı ya da şartları müşterinin onayı olmadan değiştirebileceğiniz yazılmış."
+      },
       "desenler": [
         [
           "(tek taraflı|dilediği zaman|herhangi bir zamanda|önceden bildirim(de bulunmaksızın)?|bildirimsiz)",
@@ -514,6 +594,10 @@
       "risk": "yuksek",
       "kategori": "Sorumluluk",
       "baslik": "Karşı taraf hiçbir zarardan sorumlu olmadığını yazmış",
+      "guclu": {
+        "baslik": "Hiçbir zarardan sorumlu olunmayacağının yazılması",
+        "sade": "Taraflardan birinin hiçbir zarardan sorumlu olmayacağı yazılmış."
+      },
       "desenler": [
         [
           "(hiçbir|herhangi bir) (sorumluluk|sorumluluğu|sorumluluğa)|sorumlu (tutulamaz|değildir|olmayacak)|sorumluluk kabul (etmez|edilmez)"
@@ -536,6 +620,10 @@
       "risk": "orta",
       "kategori": "Taahhüt",
       "baslik": "Taahhüt bozulursa ödeme / indirim iadesi isteniyor",
+      "guclu": {
+        "baslik": "Taahhüt bozulursa ödeme ve indirim iadesi istenmesi",
+        "sade": "Müşteri taahhüdü bozarsa ödeme yapacağı ya da aldığı indirimleri geri ödeyeceği yazılmış."
+      },
       "desenler": [
         [
           "cayma bedeli|taahhüt(ün)? (bozul|ihlal)|erken fesih (bedeli|ücreti)|indirim(ler)?(in)? (iade|geri)"
@@ -558,6 +646,10 @@
       "risk": "yuksek",
       "kategori": "Cayma / iade",
       "baslik": "Cayma hakkı yok / ücret iade edilmez deniyor",
+      "guclu": {
+        "baslik": "Cayma hakkının ve ücret iadesinin kaldırılması",
+        "sade": "Müşterinin cayma hakkı olmadığı ya da ücretin iade edilmeyeceği yazılmış."
+      },
       "desenler": [
         [
           "cayma hakkı (yoktur|bulunma|kullanılamaz)|(ücret|bedel|ödeme)(ler)?(i|in)? (hiçbir (koşul|şart)da )?iade (edilmez|yapılmaz|edilmeyecek)"
@@ -585,6 +677,10 @@
       "risk": "orta",
       "kategori": "Kişisel veri",
       "baslik": "Kişisel verileriniz üçüncü kişilerle paylaşılabilir",
+      "guclu": {
+        "baslik": "Kişisel verilerin üçüncü kişilerle paylaşılabilmesi",
+        "sade": "Karşı tarafın kişisel verilerinin üçüncü kişilerle paylaşılabileceği yazılmış."
+      },
       "desenler": [
         [
           "(üçüncü|3\\.) (kişi|taraf|şahıs)(lar)?|iş ortak|yurt ?dışı|pazarlama",
@@ -610,6 +706,10 @@
       "risk": "orta",
       "kategori": "Fesih",
       "baslik": "İptal etmek zorlaştırılmış",
+      "guclu": {
+        "baslik": "Abonelik iptalinin zorlaştırılması",
+        "sade": "Müşterinin aboneliği iptal etmesi zorlaştırılmış."
+      },
       "desenler": [
         [
           "noter|iadeli taahhütlü|şahsen (başvur|gel)|ıslak imzalı",
@@ -636,6 +736,10 @@
       "risk": "yuksek",
       "kategori": "Hak kaybı",
       "baslik": "Her türlü haktan önceden vazgeçiyorsunuz",
+      "guclu": {
+        "baslik": "Her türlü haktan önceden vazgeçilmesi",
+        "sade": "Karşı tarafın her türlü hakkından önceden vazgeçtiği yazılmış."
+      },
       "desenler": [
         [
           "(her türlü|tüm|bütün) (hak|talep|itiraz)(lar)?(ın)?(dan|ten|tan|den)? (peşinen )?(feragat|vazgeç)|feragat ettiğini"
@@ -660,6 +764,10 @@
       "risk": "orta",
       "kategori": "Faiz",
       "baslik": "Gecikmeye yüksek faiz uygulanıyor",
+      "guclu": {
+        "baslik": "Gecikmeye yüksek faiz uygulanması",
+        "sade": "Ödeme gecikirse yüksek oranda faiz uygulanacağı yazılmış."
+      },
       "desenler": [
         [
           "(aylık|günlük) %\\s?\\d|%\\s?\\d+[^.]{0,40}(gecikme|temerrüt) faiz|(gecikme|temerrüt) faiz[^.]{0,40}%\\s?\\d"
@@ -681,6 +789,10 @@
       "risk": "dusuk",
       "kategori": "Kullanım",
       "baslik": "Evi başkasına kiralamak veya devretmek yasak",
+      "guclu": {
+        "baslik": "Alt kiralama ve devir yasağı",
+        "sade": "Kiracının evi başkasına kiralaması veya devretmesi yasaklanmış."
+      },
       "desenler": [
         [
           "başkasına (kirala|devred|devret|bırak)|alt kira|kısmen veya tamamen kiraya veremez|ortak (alamaz|alınamaz)"
@@ -704,6 +816,10 @@
       "risk": "dusuk",
       "kategori": "Kullanım",
       "baslik": "Evcil hayvan kısıtlaması",
+      "guclu": {
+        "baslik": "Evcil hayvan kısıtlaması",
+        "sade": "Kiracının evde evcil hayvan beslemesi kısıtlanmış."
+      },
       "desenler": [
         [
           "evcil hayvan|hayvan besle|kedi|köpek"
@@ -727,6 +843,10 @@
       "risk": "orta",
       "kategori": "Fazla mesai",
       "baslik": "Fazla mesai ücretin içinde sayılmış",
+      "guclu": {
+        "baslik": "Fazla mesainin ücrete dahil sayılması",
+        "sade": "Çalışanın fazla mesaisi için ayrıca ödeme yapılmayacağı, maaşın içinde sayıldığı yazılmış."
+      },
       "desenler": [
         [
           "fazla (mesai|çalışma)",
@@ -750,6 +870,10 @@
       "risk": "orta",
       "kategori": "Rekabet yasağı",
       "baslik": "İşten ayrılınca rakip firmada çalışma yasağı",
+      "guclu": {
+        "baslik": "İşten ayrılınca rekabet yasağı",
+        "sade": "Çalışanın ayrıldıktan sonra belirli bir süre rakip bir işte çalışamayacağı yazılmış."
+      },
       "desenler": [
         [
           "rekabet (yasağı|etmeme|etmeyece)|rakip (bir )?(firma|şirket|işletme|kuruluş)|benzer (bir )?(işte|faaliyette|sektörde) (çalış|bulun)"
@@ -772,6 +896,10 @@
       "risk": "yuksek",
       "kategori": "Cezai şart",
       "baslik": "Yalnızca çalışana ceza öngörülmüş",
+      "guclu": {
+        "baslik": "Yalnızca çalışana ceza öngörülmesi",
+        "sade": "Sözleşmeyi bozarsa yalnızca çalışanın ceza ödeyeceği yazılmış; işveren için benzer bir ceza yok."
+      },
       "desenler": [
         [
           "cezai şart|ceza olarak|tazminat olarak",
@@ -795,6 +923,10 @@
       "risk": "orta",
       "kategori": "Eğitim gideri",
       "baslik": "Ayrılırsanız eğitim masrafları geri isteniyor",
+      "guclu": {
+        "baslik": "Eğitim giderinin geri istenmesi",
+        "sade": "Çalışan belirli bir süre dolmadan ayrılırsa eğitim masraflarını geri ödeyeceği yazılmış."
+      },
       "desenler": [
         [
           "eğitim|kurs|sertifika",
@@ -819,6 +951,10 @@
       "risk": "orta",
       "kategori": "Ücret kesintisi",
       "baslik": "Maaştan kesinti yapılabileceği yazıyor",
+      "guclu": {
+        "baslik": "Maaştan kesinti yapılabilmesi",
+        "sade": "Belirli durumlarda çalışanın maaşından kesinti yapılabileceği yazılmış."
+      },
       "desenler": [
         [
           "(ücret|maaş)(ın|ından|tan|ten|ından)? (kes|kesinti)|(ücret|maaş)tan (kes|düş)|kesinti yap"
@@ -841,6 +977,10 @@
       "risk": "yuksek",
       "kategori": "Yıllık izin",
       "baslik": "Yıllık izin hakkı kısıtlanmış",
+      "guclu": {
+        "baslik": "Yıllık izin hakkının kısıtlanması",
+        "sade": "Çalışanın yıllık izin hakkı kısıtlanmış ya da izinden vazgeçtiği yazılmış."
+      },
       "desenler": [
         [
           "yıllık (ücretli )?izi?n",
@@ -863,6 +1003,10 @@
       "risk": "yuksek",
       "kategori": "Kıdem tazminatı",
       "baslik": "Kıdem tazminatından önceden vazgeçiliyor",
+      "guclu": {
+        "baslik": "Kıdem tazminatından önceden vazgeçilmesi",
+        "sade": "Çalışanın kıdem tazminatından önceden vazgeçtiği yazılmış."
+      },
       "desenler": [
         [
           "kıdem (tazminatı)?",
@@ -886,6 +1030,10 @@
       "risk": "orta",
       "kategori": "Görev ve yer değişikliği",
       "baslik": "İşveren görevinizi veya şehrinizi tek başına değiştirebiliyor",
+      "guclu": {
+        "baslik": "Görev ve çalışma yerinin tek taraflı değiştirilebilmesi",
+        "sade": "Çalışanın görevini ya da çalıştığı şehri onun onayı olmadan değiştirebileceğiniz yazılmış."
+      },
       "desenler": [
         [
           "(başka|farklı|diğer) (bir )?(şeh(i)?r|il|işyer|şube|görev|departman|birim)|(görev|iş) yeri(ni)?[^.;]{0,40}değiştir|naklen|tayin",
@@ -909,6 +1057,10 @@
       "risk": "orta",
       "kategori": "Fesih",
       "baslik": "Sözleşmeye ek tahliye sebebi eklenmiş",
+      "guclu": {
+        "baslik": "Kanunda olmayan ek tahliye sebepleri",
+        "sade": "Kanunda sayılanlar dışında, kiracıyı çıkarmak için ek sebepler yazılmış."
+      },
       "desenler": [
         [
           "tahliye sebebi|fesih sebebi|tahliye nedeni"
@@ -931,6 +1083,10 @@
       "risk": "yuksek",
       "kategori": "Fazla mesai",
       "baslik": "Fazla mesai ücreti ödenmeyecek",
+      "guclu": {
+        "baslik": "Fazla mesai ücretinin ödenmemesi",
+        "sade": "Çalışana fazla mesai ücreti ödenmeyeceği yazılmış."
+      },
       "desenler": [
         [
           "fazla (mesai|çalışma)",
@@ -954,6 +1110,10 @@
       "risk": "yuksek",
       "kategori": "İzin",
       "baslik": "Yıllık izin yasal alt sınırın altında",
+      "guclu": {
+        "baslik": "Yıllık iznin yasal sınırın altında olması",
+        "sade": "Çalışanın yıllık izni kanundaki en az sürenin altında yazılmış."
+      },
       "desenler": [
         [
           "yıllık (ücretli )?(izin|izni)",
@@ -977,6 +1137,10 @@
       "risk": "orta",
       "kategori": "Ücret",
       "baslik": "Maaşın ne zaman ödeneceği işverene bırakılmış",
+      "guclu": {
+        "baslik": "Maaş ödeme tarihinin belirsiz bırakılması",
+        "sade": "Maaşın ne zaman ödeneceği işverenin takdirine bırakılmış."
+      },
       "desenler": [
         [
           "ücret|maaş",
@@ -1000,6 +1164,10 @@
       "risk": "yuksek",
       "kategori": "Fesih",
       "baslik": "İşveren sizi bildirim süresi vermeden çıkarabilir",
+      "guclu": {
+        "baslik": "Bildirim süresi verilmeden işten çıkarma",
+        "sade": "Çalışanın bildirim süresi verilmeden işten çıkarılabileceği yazılmış."
+      },
       "desenler": [
         [
           "ihbar süresi (vermeden|tanımadan|beklemeden)|ihbarsız|bildirim(de bulunmadan|sız)|önceden haber vermeden",
@@ -1026,6 +1194,10 @@
       "risk": "yuksek",
       "kategori": "Fesih",
       "baslik": "Ev sahibi ihtiyaç hâlinde sizi kısa sürede çıkarabilir",
+      "guclu": {
+        "baslik": "İhtiyaç hâlinde kiracının kısa sürede çıkarılması",
+        "sade": "İhtiyacınız olursa kiracının kısa süre içinde evi boşaltacağı yazılmış."
+      },
       "desenler": [
         [
           "kiraya veren",
@@ -1051,6 +1223,10 @@
       "risk": "orta",
       "kategori": "Kira artışı",
       "baslik": "Artış TÜFE'nin yıllık değişimine bağlanmış; yasal sınır 12 aylık ortalama",
+      "guclu": {
+        "baslik": "Kira artışının yanlış TÜFE oranına bağlanması",
+        "sade": "Kira artışı TÜFE'nin yıllık değişimine bağlanmış; kanundaki sınır ise 12 aylık ortalamadır."
+      },
       "desenler": [
         [
           "tüfe|tüketici fiyat",
@@ -1075,6 +1251,10 @@
       "risk": "orta",
       "kategori": "Kira bedeli",
       "baslik": "Kira, döviz kurundaki artışa göre yeniden belirlenebiliyor",
+      "guclu": {
+        "baslik": "Kiranın döviz kuruna göre artırılması",
+        "sade": "Kiranın döviz kurundaki artışa göre yeniden belirleneceği yazılmış."
+      },
       "desenler": [
         [
           "kira",
@@ -1102,6 +1282,10 @@
       "risk": "orta",
       "kategori": "Bakım ve onarım",
       "baslik": "Evdeki kusurlar için indirim ve fesih hakkınız kısıtlanmış",
+      "guclu": {
+        "baslik": "Kiracının ayıp haklarının kısıtlanması",
+        "sade": "Evdeki kusurlar için kiracının kira indirimi ve fesih hakları kısıtlanmış."
+      },
       "desenler": [
         [
           "(kira(dan)?|kira bedelinden) indirim (talebinde bulunamaz|isteyemez|talep edemez)"
@@ -1132,6 +1316,10 @@
       "risk": "orta",
       "kategori": "Çıkış masrafı",
       "baslik": "Evin kusurlu teslim edildiğini ispat yükü size bırakılmış",
+      "guclu": {
+        "baslik": "İspat yükünün kiracıya bırakılması",
+        "sade": "Evin kusurlu teslim edildiğini ispat etme yükü kiracıya bırakılmış."
+      },
       "desenler": [
         [
           "(aksi|aksini|aksinin)[^.;]{0,40}kiracı (tarafından )?ispat"
@@ -1157,6 +1345,10 @@
       "risk": "orta",
       "kategori": "Depozito",
       "baslik": "Depozito banka hesabı yerine doğrudan ev sahibine verilmiş",
+      "guclu": {
+        "baslik": "Depozitonun banka yerine elden alınması",
+        "sade": "Depozitonun banka hesabı yerine doğrudan size verileceği yazılmış."
+      },
       "desenler": [
         [
           "depozito|güvence bedeli|teminat",
@@ -1181,6 +1373,10 @@
       "risk": "orta",
       "kategori": "Bakım ve onarım",
       "baslik": "Onarımları yapmak ve masraflarını ödemek size yüklenmiş",
+      "guclu": {
+        "baslik": "Onarımların ve masraflarının kiracıya yüklenmesi",
+        "sade": "Onarımları yapmak ve masraflarını ödemek kiracıya yüklenmiş."
+      },
       "desenler": [
         [
           "kiracı",
@@ -1278,6 +1474,10 @@
       "risk": "yuksek",
       "kategori": "Taahhüt",
       "baslik": "Erken çıkışta kalan dönemin ücretinin tamamı isteniyor",
+      "guclu": {
+        "baslik": "Erken çıkışta kalan dönemin tamamının istenmesi",
+        "sade": "Müşteri erken çıkarsa kalan dönemin ücretinin tamamını ödeyeceği yazılmış."
+      },
       "desenler": [
         [
           "kalan (tüm |bütün )?(ay|dönem|süre)(lar|ler)?(ın|in)? (ücret|bedel|tutar)|kalan[^.;]{0,25}(ay|dönem)\\w*[^.;]{0,20}(tamam|tümü|hepsi|toplam)"
@@ -1303,6 +1503,10 @@
       "risk": "dusuk",
       "kategori": "Uyuşmazlık",
       "baslik": "Uyuşmazlıkta firmanın şehrindeki mahkeme yetkili kılınmış",
+      "guclu": {
+        "baslik": "Uyuşmazlık için firmanın şehrindeki mahkemenin seçilmesi",
+        "sade": "Uyuşmazlıkta firmanın bulunduğu yerin mahkemesinin yetkili olacağı yazılmış."
+      },
       "desenler": [
         [
           "yetkili",
@@ -1354,6 +1558,10 @@
       "risk": "yuksek",
       "kategori": "Hak kaybı",
       "baslik": "İşe girerken ya da çalışırken önceden ibraname imzalatılıyor",
+      "guclu": {
+        "baslik": "Önceden ibraname imzalatılması",
+        "sade": "Çalışana işe girerken ya da çalışırken önceden ibraname imzalatılıyor."
+      },
       "desenler": [
         [
           "ibra(name)?|hiçbir (alacağı|hakkı|talebi) (kalmadığını|olmadığını|bulunmadığını)",
@@ -1378,6 +1586,10 @@
       "risk": "yuksek",
       "kategori": "Ücret",
       "baslik": "İşveren maaşınızı tek başına düşürebiliyor",
+      "guclu": {
+        "baslik": "Maaşın tek taraflı düşürülebilmesi",
+        "sade": "Çalışanın maaşını onun onayı olmadan düşürebileceğiniz yazılmış."
+      },
       "desenler": [
         [
           "(ücret|maaş)",
@@ -1402,6 +1614,10 @@
       "risk": "yuksek",
       "kategori": "Ücret",
       "baslik": "Ayrılırsanız hak ettiğiniz ücretin ödenmeyeceği yazıyor",
+      "guclu": {
+        "baslik": "Ayrılınca hak edilen ücretin ödenmemesi",
+        "sade": "Çalışan ayrılırsa hak ettiği ücretin ödenmeyeceği yazılmış."
+      },
       "desenler": [
         [
           "istifa|ayrıl|bırak|fesh|ihbar(sız)?",
@@ -1429,6 +1645,10 @@
       "risk": "orta",
       "kategori": "Cezai şart",
       "baslik": "Size cezai şart öngörülmüş",
+      "guclu": {
+        "baslik": "Müşteriye cezai şart öngörülmesi",
+        "sade": "Müşterinin ceza ödeyeceği durumlar yazılmış."
+      },
       "desenler": [
         [
           "cezai şart|ceza(sı)? (olarak|öde)|tazminat olarak"
@@ -1482,6 +1702,10 @@
       "risk": "orta",
       "kategori": "Fesih",
       "baslik": "Karşı taraf sözleşmeyi dilediği an tek başına bitirebiliyor",
+      "guclu": {
+        "baslik": "Sözleşmenin tek taraflı bitirilebilmesi",
+        "sade": "Taraflardan birinin sözleşmeyi dilediği an tek başına bitirebileceği yazılmış."
+      },
       "desenler": [
         [
           "(şirket|firma|hizmet veren|sağlayıcı)[^.;]{0,40}(dilediği (zaman|an)|herhangi bir (zaman|sebep göstermeksizin)|gerekçe göstermeksizin|sebep göstermeksizin)",

@@ -16,6 +16,12 @@ from .splitter import Clause
 from .textutil import WORD_NUMBER_PATTERN, format_tr_number, parse_tl_amount, parse_tr_number, tr_lower
 
 _SENT_BOUNDARY = re.compile(r"[.;:!?\n]")
+# Güçlü taraf için karşı tarafın adı (yalın, -den hâli)
+COUNTERPARTY = {
+    "kiraya_veren": ("kiracı", "kiracıdan"),
+    "isveren": ("çalışan", "çalışandan"),
+    "firma": ("müşteri", "müşteriden"),
+}
 # Koddaki özel kontrollerin konu ifadeleri (rules.json'daki kuralların "anahtar" alanının karşılığı)
 CUSTOM_TOPICS = {
     "depozito_fazla": r"üç ay|3 ay|yasal sınır|sınırın|aşamaz|aşıyor|fazla|yüksek",
@@ -155,18 +161,28 @@ def _finding(rule_like: dict, clause: Clause, pos: int, role: str) -> dict:
     f["alinti_konum"] = {"start": clause.start + q_start, "end": clause.start + q_end}
     if role not in WEAK_ROLES:
         # Güçlü taraf (ev sahibi / firma / işveren) için: kanuna aykırı madde koruma sağlamaz.
-        # Başlık karşı tarafın gözünden yazıldığı için ("Karşı taraf ... yazmış") güçlü tarafa göre değişir.
+        # Kuralların metni karşı tarafın gözünden yazıldığı için ("Sizden ... isteniyor") güçlü taraf
+        # için maddenin konusunu söyleyen ayrı başlık ve açıklama kullanılır ("guclu" alanı).
+        # Kanun özeti burada tekrarlanmaz; bulgunun "Hukuki dayanak" bölümünde zaten gösterilir.
         # Yüksek risk ortaya iner; düşük risk yükseltilmez.
+        strong = rule_like.get("guclu") or {}
+        other, other_from = COUNTERPARTY.get(role, ("karşı taraf", "karşı taraftan"))
         f["risk"] = "orta" if f["risk"] == "yuksek" else f["risk"]
-        f["baslik"] = (f"{rule_like['kategori']}: bu madde kanuna aykırı olabilir"
-                       if f["gecerlilik"] == "gecersiz_olabilir"
-                       else f"{rule_like['kategori']}: yasal sınırı aşabilir")
-        f["sade"] = "Bu madde lehinize yazılmış görünüyor, ancak kanuna aykırı olabilir. " + f["sade"]
-        f["neden"] = (
-            "Uyuşmazlıkta mahkeme bu maddeyi geçersiz sayarsa ona dayanarak hak talep edemezsiniz. "
-            + (ref["ozet"] if ref else "")
-        ).strip()
-        f["oneri"] = "Bu maddeye güvenmeyin; yasal sınırlar içinde yeniden yazın."
+        f["baslik"] = strong.get("baslik") or rule_like["baslik"]
+        f["sade"] = strong.get("sade") or f["sade"]
+        if rule_like["kategori"] == "Kefalet" and f["gecerlilik"] == "gecersiz_olabilir":
+            f["neden"] = ("Kefalet kanundaki şekil şartlarını taşımıyorsa geçersiz olur. Bu durumda bir uyuşmazlıkta "
+                          "kefile başvuramayabilirsiniz; bu risk en çok sizi etkiler.")
+            f["oneri"] = "Kefilin azami tutarı, tarihi ve müteselsil kefil olduğunu kendi el yazısıyla yazmasını sağlayın."
+        elif f["gecerlilik"] == "gecersiz_olabilir":
+            f["neden"] = (f"Bu madde lehinize görünse de kanunun {other} için koyduğu sınırı aşıyor olabilir. "
+                          f"Bir uyuşmazlıkta mahkeme maddeyi geçersiz sayarsa ona dayanarak {other_from} "
+                          "bir şey isteyemezsiniz.")
+            f["oneri"] = "Bu maddeye güvenmeyin; yasal sınırlar içinde kalacak biçimde yeniden yazın."
+        else:
+            f["neden"] = ("Bu madde yasal sınırlara yakın ya da açık olmayan biçimde yazılmış. Bir uyuşmazlıkta "
+                          "mahkeme maddeyi sizin beklediğiniz gibi yorumlamayabilir.")
+            f["oneri"] = "Maddeyi açık ve yasal sınırlar içinde kalacak biçimde yeniden yazın."
     # Riskin asıl sahibi role göre değişebilir (ör. geçersiz kefalet kiracıdan çok ev sahibini etkiler).
     role_risk = (rule_like.get("rol_risk") or {}).get(role)
     if role_risk in ("yuksek", "orta", "dusuk"):
@@ -208,6 +224,7 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
                 "id": "deneme_suresi_uzun", "risk": "yuksek", "kategori": "Deneme süresi",
                 "baslik": f"Deneme süresi yasal sınırın üstünde ({shown})",
                 "sade": f"Deneme süreniz {shown} olarak yazılmış. Bu sürede işveren sizi tazminatsız ve haber vermeden çıkarabilir.",
+                "guclu": {"sade": f"Çalışanın deneme süresi {shown} olarak yazılmış."},
                 "neden": "Deneme süresi en çok iki ay olabilir (yalnızca toplu iş sözleşmesiyle dört aya kadar). Fazlası geçersizdir; iki ay dolunca deneme süresi biter.",
                 "oneri": "Deneme süresinin en fazla 2 ay olarak düzeltilmesini isteyin.",
                 "alternatif": "İş sözleşmesinde 2 (iki) aylık deneme süresi uygulanır.",
@@ -221,6 +238,7 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
                 "id": "rekabet_suresi_uzun", "risk": "yuksek", "kategori": "Rekabet yasağı",
                 "baslik": f"Rekabet yasağı {format_tr_number(n)} yıl: kural olarak sınır 2 yıl",
                 "sade": f"İşten ayrıldıktan sonra {format_tr_number(n)} yıl boyunca rakip işlerde çalışamayacağınız yazıyor.",
+                "guclu": {"sade": f"Çalışanın ayrıldıktan sonra {format_tr_number(n)} yıl boyunca rakip işlerde çalışamayacağı yazılmış."},
                 "neden": "Rekabet yasağının süresi özel durumlar dışında iki yılı aşamaz; hâkim aşırı yasağı daraltabilir.",
                 "oneri": "Süreyi en fazla 1-2 yıla indirin; şehir ve iş alanını da sınırlayın.",
                 "alternatif": None, "ref": "TBK_445", "gecerlilik": "gecersiz_olabilir",
@@ -239,6 +257,7 @@ def _employment_checks(clause: Clause, low: str, role: str) -> list:
                 "id": "haftalik_saat", "risk": "orta", "kategori": "Fazla mesai",
                 "baslik": f"Haftalık {n} saat çalışma: sınır 45 saat",
                 "sade": f"Haftada {n} saat çalışmanız bekleniyor.",
+                "guclu": {"sade": f"Çalışandan haftada {n} saat çalışması bekleniyor."},
                 "neden": "Haftalık çalışma süresi en çok 45 saattir; aşan her saat fazla çalışmadır ve en az yüzde elli zamlı ödenmelidir.",
                 "oneri": "Fazla saatlerin fazla mesai olarak ayrıca ödeneceğini yazdırın.",
                 "alternatif": None, "ref": "IK_41", "gecerlilik": "belirsiz",
@@ -285,6 +304,7 @@ def _custom_checks(contract_type: str, clause: Clause, low: str, role: str, rent
                 "id": "depozito_fazla", "risk": "yuksek", "kategori": "Depozito",
                 "baslik": f"Depozito yasal sınırın üstünde ({months} aylık kira)",
                 "sade": f"Sizden {months} aylık kira tutarında depozito isteniyor.",
+                "guclu": {"sade": f"Kiracıdan {months} aylık kira tutarında depozito isteniyor."},
                 "neden": "Konut kiralarında güvence bedeli üç aylık kira bedelini aşamaz; aşan kısım için talep geçersizdir.",
                 "oneri": "Depozitoyu en fazla 3 aylık kiraya düşürün ve vadeli banka hesabına yatırılmasını isteyin.",
                 "alternatif": "Kiracı, üç aylık kira bedelini aşmamak üzere ……… TL güvence bedelini, kiracı adına açılacak vadeli tasarruf hesabına yatırır.",

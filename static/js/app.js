@@ -31,6 +31,24 @@ const LEGAL_STATUS = {
   gecerli_ama_riskli: "Madde geçerli olabilir, ancak aleyhinize sonuçlar doğurabilir.",
   belirsiz: "Geçerliliği, sözleşmenin tamamına ve somut duruma göre değişebilir.",
 };
+// Ev sahibi, işveren ve hizmet veren için: madde onların lehine yazılmıştır; bağlamayacak olan karşı taraftır.
+const LEGAL_STATUS_STRONG = {
+  gecersiz_olabilir: "Bu madde yasaya aykırı olabilir; karşı tarafı bağlamayabilir, bu yüzden ona güvenemezsiniz.",
+  gecerli_ama_riskli: "Madde geçerli olabilir, ancak bir uyuşmazlıkta tartışma konusu olabilir.",
+  belirsiz: "Geçerliliği, sözleşmenin tamamına ve somut duruma göre değişebilir.",
+};
+const legalStatus = (validity, role) =>
+  (WEAK_ROLES.has(role) ? LEGAL_STATUS : LEGAL_STATUS_STRONG)[validity] || LEGAL_STATUS.belirsiz;
+// Hazır sohbet soruları, kullanıcının rolüne göre
+const CHAT_EXAMPLES = {
+  kiraci: ["Kombi bozulursa kim öder?", "Erken çıkarsam ne kadar öderim?", "Depozitomu ne zaman geri alırım?"],
+  kiraya_veren: ["Kiracı kirayı ödemezse ne yapabilirim?", "Kirayı en fazla ne kadar artırabilirim?", "Depozitodan hangi durumlarda kesinti yapabilirim?"],
+  musteri: ["Aboneliği nasıl iptal ederim?", "Fiyat artarsa ne yapabilirim?", "Paramı geri alabilir miyim?"],
+  firma: ["Fiyatı değiştirmek için ne yapmalıyım?", "Müşteri erken çıkarsa ne isteyebilirim?", "Bu sözleşmede en riskli madde hangisi?"],
+  calisan: ["İstifa edersem ne öderim?", "Fazla mesai ücretimi alabilir miyim?", "Deneme süresinde çıkarılabilir miyim?"],
+  isveren: ["Fazla mesai nasıl ödenmeli?", "Deneme süresi en fazla ne kadar olabilir?", "Çalışan ayrılırsa eğitim giderini isteyebilir miyim?"],
+  taraf: ["En riskli madde hangisi?", "Sözleşmeden nasıl çıkabilirim?", "Ödeme yapmazsam ne olur?"],
+};
 const REQUEST_TIMEOUT_MS = 210000;
 
 /* ================================================================ yardımcılar */
@@ -123,6 +141,9 @@ const lowerTr = (s) => s.toLocaleLowerCase("tr");
 
 /** "MADDE 5 - Kiralananda…" → "Madde 5" */
 function shortTitle(t) {
+  // "15- Takip eden yıllarda…", "3) Kira…", "Madde 7." → "Madde 15" / "Madde 3" / "Madde 7"
+  const numbered = /^\s*(?:madde\s*)?(\d+)\s*(?:[-–.:)]|$)/i.exec(t || "");
+  if (numbered) return `Madde ${numbered[1]}`;
   let s = (t || "").split(/\s[-–:]\s|\.\s|\)\s/)[0].trim();
   if (/^\d+$/.test(s)) s = `Madde ${s}`;
   s = s.replace(/^MADDE/i, "Madde");
@@ -131,10 +152,21 @@ function shortTitle(t) {
 
 function showView(name) {
   for (const v of ["Start", "Loading", "Results"]) $(`#view${v}`).hidden = v !== name;
+  // Rapor ekranında üstteki "Sözleşme incele" butonu, "Yeni inceleme" ile aynı işi yaptığı için gizlenir.
+  $("#headerCta").hidden = name !== "Start";
+}
+
+/** Fareyle tıklanan öğelerde odak çerçevesi gösterilmez; klavyeyle gezinirken gösterilir. */
+function bindFocusMode() {
+  const root = document.documentElement;
+  document.addEventListener("pointerdown", () => root.classList.add("lx-pointer"), true);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Tab") root.classList.remove("lx-pointer"); }, true);
 }
 
 /* ================================================================ başlangıç */
 async function init() {
+  bindFocusMode();
+  bindHistory();
   bindSource();
   bindTypeAndRole();
   bindNavigation();
@@ -179,7 +211,9 @@ function setFiles(list) {
   const total = files.reduce((t, f) => t + f.size, 0);
   if (files.length === 1) {
     $("#fileName").textContent = files[0].name;
-    $("#fileMeta").textContent = fmtSize(total);
+    $("#fileMeta").textContent = IMAGE_RE.test(files[0].name)
+      ? `${fmtSize(total)} · Sözleşme birden fazla sayfaysa tüm sayfa fotoğraflarını birlikte seçin (en fazla ${MAX_PAGES}).`
+      : fmtSize(total);
   } else {
     $("#fileName").textContent = `${files.length} sayfa fotoğraf`;
     $("#fileMeta").textContent = `${fmtSize(total)} · Sıra: ${files.map((f) => f.name).join(", ")}`;
@@ -277,7 +311,7 @@ function renderRoles(type) {
   const box = $("#roleOptions");
   const prev = currentRole();
   box.replaceChildren();
-  $("#roleField").hidden = !type;
+  $("#roleWait").hidden = !!type;
   const isOther = type === "diger";
   $("#roleNoteWrap").hidden = !isOther;
   box.hidden = isOther;
@@ -387,6 +421,8 @@ async function submitAnalysis(reuse = false) {
     state.chat = [];
     renderReport(report);
     showView("Results");
+    // Tarayıcının "geri" tuşu siteden çıkmak yerine forma dönsün.
+    history.pushState({ lexplain: "results" }, "");
     window.scrollTo({ top: 0 });
     $("#verdictTitle").focus?.();
   } catch (err) {
@@ -403,6 +439,25 @@ async function submitAnalysis(reuse = false) {
     btn.disabled = false;
     btn.textContent = "Sözleşmeyi incele";
   }
+}
+
+/* ================================================================ tarayıcı geçmişi */
+function bindHistory() {
+  window.addEventListener("popstate", (ev) => {
+    if (!$("#docPanel").hidden) closeDoc();
+    if ($("#negotiateDialog").open) $("#negotiateDialog").close();
+    if (ev.state?.lexplain === "results" && state.report) {
+      showView("Results");
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (!$("#viewResults").hidden) {
+      showView("Start");
+      $("#incele").scrollIntoView();
+      $("#formTitle").setAttribute("tabindex", "-1");
+      $("#formTitle").focus({ preventScroll: true });
+    }
+  });
 }
 
 /* ================================================================ menü bağlantıları */
@@ -487,7 +542,14 @@ function renderReport(r) {
   $("#disclaimer").textContent = r.yasal_uyari;
 
   $("#cntReview").textContent = r.bulgular.length;
-  $("#cntMissing").textContent = r.eksik_maddeler.length + r.sorulacak_sorular.length;
+  // Üstteki "eksik konu" sayısıyla karışmasın diye eksikler ve sorular ayrı yazılır.
+  const nMiss = r.eksik_maddeler.length, nQ = r.sorulacak_sorular.length;
+  $("#cntMissing").textContent = nQ ? `${nMiss} eksik · ${nQ} soru` : `${nMiss} eksik`;
+  const strong = !WEAK_ROLES.has(r.rol);
+  $("#missTitle").textContent = strong ? "Sözleşmeye eklemeniz önerilen konular" : "Sözleşmede yer almayan konular";
+  $("#missHelp").textContent = strong
+    ? "Bir anlaşmazlıkta sorun yaşamamak için bu hükümleri eklemeniz önerilir."
+    : "Sizi koruyabilecek bu hükümlerin eklenmesini isteyebilirsiniz.";
   $("#calcSection").hidden = r.sozlesme_turu !== "kira";
 
   resetFilters();
@@ -549,11 +611,16 @@ function applyFilter() {
 /* ---------- bulgular ---------- */
 function findingItem(f, idx) {
   const headId = `fh-${idx}`, bodyId = `fb-${idx}`;
-  const effect = firstSentences(f.neden || f.sade || "", 1);
+  const role = state.report?.rol;
+  // Güçlü tarafta "Size etkisi" açıklaması her bulguda benzerdir; listede onun yerine dayanak gösterilir.
+  const ref = f.yasal_dayanak;
+  const effect = !WEAK_ROLES.has(role) && ref
+    ? `Dayanak: ${ref.kanun}, ${ref.madde} (${ref.baslik})`
+    : firstSentences(f.neden || f.sade || "", 1);
 
   const quoteBlock = f.alinti
     ? el("div", { class: "lx-block" },
-        el("h4", { text: `Sözleşmedeki ifade${f.madde_baslik ? ` (${shortTitle(f.madde_baslik)})` : ""}` }),
+        el("h4", { text: `Sözleşmedeki ifade${f.madde_baslik ? ` · ${shortTitle(f.madde_baslik)}` : ""}` }),
         el("blockquote", { class: "lx-quote", text: f.alinti }),
         el("div", { class: "lx-inline-actions" },
           el("button", { type: "button", class: "lx-btn lx-btn-ghost lx-btn-sm", onclick: (ev) => openDoc(f, ev.currentTarget) },
@@ -582,7 +649,7 @@ function findingItem(f, idx) {
   const source = el("details", { class: "lx-sub" },
     el("summary", {}, icon("bi-chevron-right"), "Hukuki dayanak ve kaynak"),
     el("div", { class: "lx-sub-body" },
-      el("p", {}, el("b", { text: "Hukuki durum: " }), LEGAL_STATUS[f.gecerlilik] || LEGAL_STATUS.belirsiz),
+      el("p", {}, el("b", { text: "Hukuki durum: " }), legalStatus(f.gecerlilik, role)),
       law,
       el("p", { class: "lx-muted", text: f.kaynak !== "ai"
         ? "İnceleme yöntemi: Bu bulgu, bilinen riskli ifadeler listesiyle tespit edildi."
@@ -651,7 +718,8 @@ function renderDates(r) {
   list.replaceChildren();
   const dated = r.onemli_tarihler.filter((d) => isRealDate(d.tarih)).sort((a, b) => a.tarih.localeCompare(b.tarih));
   const undated = r.onemli_tarihler.filter((d) => !isRealDate(d.tarih));
-  if (!r.onemli_tarihler.length) list.append(el("li", {}, el("span", { class: "lx-muted", text: "Sözleşmede tarih bilgisi bulunamadı." })));
+  // Tarih yoksa boş bir liste göstermek yerine bölüm gizlenir.
+  $("#datesSection").hidden = !r.onemli_tarihler.length;
   for (const d of [...dated, ...undated]) {
     list.append(el("li", { class: d.hatirlatma ? "is-alarm" : "" },
       el("span", { class: "lx-t-date", text: isRealDate(d.tarih) ? fmtDate(d.tarih) : (d.tarih ? "Tarih belirsiz" : "Süre") }),
@@ -744,11 +812,13 @@ function openDoc(f, trigger) {
   const k = f.alinti_konum;
   const valid = k && k.start >= 0 && k.end <= r.metin.length && k.end > k.start && r.metin.slice(k.start, k.end) === f.alinti;
   let mark = null;
+  // PDF'ten gelen art arda boş satırlar panelde büyük boşluk bırakmasın (konumlar parça parça korunur).
+  const tidy = (t) => t.replace(/\n[ \t]*(?:\n[ \t]*){2,}/g, "\n\n");
   if (valid) {
     mark = el("mark", { text: r.metin.slice(k.start, k.end) });
-    box.append(r.metin.slice(0, k.start), mark, r.metin.slice(k.end));
+    box.append(tidy(r.metin.slice(0, k.start)).replace(/^\s+/, ""), mark, tidy(r.metin.slice(k.end)));
   } else {
-    box.append(r.metin);
+    box.append(tidy(r.metin).trim());
   }
   $("#docNotice").hidden = !!valid;
   $("#docTitle").textContent = valid && f.madde_baslik ? shortTitle(f.madde_baslik) : "Sözleşme metni";
@@ -780,12 +850,7 @@ function renderChat() {
   const sug = $("#chatSuggestions");
   sug.replaceChildren();
   if (state.chat.length) return;
-  const examples = {
-    kira: ["Kombi bozulursa kim öder?", "Erken çıkarsam ne kadar öderim?", "Depozitomu ne zaman geri alırım?"],
-    hizmet: ["Aboneliği nasıl iptal ederim?", "Fiyat artarsa ne yapabilirim?", "Paramı geri alabilir miyim?"],
-    is: ["İstifa edersem ne öderim?", "Fazla mesai ücretimi alabilir miyim?", "Deneme süresinde çıkarılabilir miyim?"],
-    diger: ["En riskli madde hangisi?", "Sözleşmeden nasıl çıkabilirim?", "Ödeme yapmazsam ne olur?"],
-  }[state.report.sozlesme_turu] || [];
+  const examples = CHAT_EXAMPLES[state.report.rol] || CHAT_EXAMPLES.taraf;
   for (const q of examples) {
     sug.append(el("button", { type: "button", class: "lx-chip", text: q, onclick: () => { $("#chatInput").value = q; $("#chatForm").requestSubmit(); } }));
   }
@@ -859,7 +924,7 @@ function findMonthlyRent(text) {
 
 function prefillCalculators(r) {
   const rent = findMonthlyRent(r.metin);
-  for (const id of ["#calcRent", "#depRent", "#exitRent"]) $(id).value = rent ?? "";
+  $("#calcRent").value = rent ?? "";
   updateCalculators();
 }
 
@@ -879,9 +944,9 @@ function updateCalculators() {
         : resultLine(`${fmtTL(asked - max)} fazla isteniyor.`, `İstenen: ${fmtTL(asked)}. Sınırı aşan kısım geçersiz olabilir.`, true));
     }
   } else {
-    o1.append(el("p", { class: "lx-help", text: "Kira ve TÜFE oranını girin." }));
+    o1.append(el("p", { class: "lx-help", text: rent > 0 ? "TÜFE oranını girin." : "Yukarıya aylık kirayı, buraya TÜFE oranını girin." }));
   }
-  const dr = num("#depRent"), da = num("#depAsked");
+  const dr = rent, da = num("#depAsked");
   const o2 = $("#depOut");
   o2.replaceChildren();
   if (dr > 0) {
@@ -892,17 +957,19 @@ function updateCalculators() {
                          : resultLine("İstenen depozito sınır içinde.", `${(da / dr).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} aylık kira tutarında.`));
     }
   } else {
-    o2.append(el("p", { class: "lx-help", text: "Aylık kirayı girin." }));
+    o2.append(el("p", { class: "lx-help", text: "Yukarıya aylık kirayı girin." }));
   }
-  const er = num("#exitRent"), remain = num("#exitRemain"), relet = num("#exitRelet"), pen = num("#exitPenalty");
+  const er = rent, remain = num("#exitRemain"), relet = num("#exitRelet"), pen = num("#exitPenalty");
+  const tenant = !state.report || WEAK_ROLES.has(state.report.rol);
   const o3 = $("#exitOut");
   o3.replaceChildren();
   if (er > 0 && remain >= 0) {
     const months = Math.min(remain, Number.isNaN(relet) ? 2 : relet);
-    o3.append(resultLine(fmtTL(months * er), `Tahmini ödemeniz: ev yeniden kiralanana kadar ${months} aylık kira.`));
+    o3.append(resultLine(fmtTL(months * er),
+      `${tenant ? "Tahmini ödemeniz" : "Kiracıdan isteyebileceğiniz tahmini tutar"}: ev yeniden kiralanana kadar ${months} aylık kira.`));
     if (pen > 0) o3.append(resultLine(`Sözleşme ${fmtTL(pen * er)} istiyor.`, "Peşinen belirlenen sabit ceza geçersiz sayılabilir.", true));
   } else {
-    o3.append(el("p", { class: "lx-help", text: "Kira ve kalan ay sayısını girin." }));
+    o3.append(el("p", { class: "lx-help", text: er > 0 ? "Kalan ay sayısını girin." : "Yukarıya aylık kirayı, buraya kalan ay sayısını girin." }));
   }
 }
 
@@ -944,6 +1011,7 @@ function bindResults() {
   $("#copyNegotiate").addEventListener("click", () => copyText($("#negotiateText").value, "Değişiklik talebi kopyalandı"));
   $("#reanalyzeBtn").addEventListener("click", () => submitAnalysis(true));
   $("#newBtn").addEventListener("click", () => {
+    if (history.state?.lexplain === "results") { history.back(); return; }
     showView("Start");
     $("#incele").scrollIntoView();
     $("#formTitle").setAttribute("tabindex", "-1");

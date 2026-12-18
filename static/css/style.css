@@ -61,6 +61,14 @@ a { color: var(--primary); text-underline-offset: 2px; }
 a:hover { color: var(--primary-hover); }
 [hidden] { display: none !important; }
 :focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+/* Fareyle tıklandıktan sonra odak çerçevesi gösterilmez; klavyeyle (Tab) gezinince yeniden görünür.
+   Yazı alanlarındaki çerçeve korunur: kullanıcı nereye yazdığını görmeli. */
+.lx-pointer :focus-visible:not(input):not(textarea):not(select) { box-shadow: none; }
+.lx-pointer .lx-choice input:focus-visible + span,
+.lx-pointer .lx-role:has(input:focus-visible),
+.lx-pointer #fileInput:focus-visible + .lx-drop-label { box-shadow: none; }
+.lx-pointer .lx-choice input:checked:focus-visible + span { box-shadow: inset 0 0 0 1px var(--primary); }
+.lx-pointer .lx-role:has(input:checked:focus-visible) { box-shadow: inset 0 0 0 1px var(--primary); }
 button { font: inherit; }
 
 .lx-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -122,11 +130,21 @@ button { font: inherit; }
 .lx-example-clause { font-family: var(--font-doc); font-size: 1rem; line-height: 1.6; margin: 0 0 var(--s-3); color: var(--ink); }
 .lx-example-plain { display: grid; gap: var(--s-2); }
 .lx-example-plain p { margin: 0; font-size: var(--fs-sm); }
+.lx-example-plain .lx-example-law { font-size: var(--fs-xs); font-weight: 600; color: var(--primary); display: flex; gap: 6px; align-items: center; }
 
 /* ---------- Kart ve form ---------- */
 .lx-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .lx-form { padding: var(--s-6); display: grid; gap: var(--s-5); }
 .lx-form-title { font-size: var(--fs-h3); font-weight: 650; margin: 0; }
+/* Numaralı adımlar */
+.lx-step { display: flex; align-items: center; gap: var(--s-2); }
+.lx-step-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
+.lx-wait { margin: 0; }
+.lx-submit { display: grid; gap: var(--s-2); }
+.lx-sample-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--s-2); font-size: var(--fs-sm); }
+.lx-sample-row .lx-menu { margin-top: 0; }
+.lx-sample-row .lx-menu-list { left: 50%; transform: translateX(-50%); }
+.lx-form-notes { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .lx-field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .lx-label { display: block; font-weight: 600; font-size: var(--fs-sm); margin: 0 0 var(--s-2); float: none; width: auto; padding: 0; }
 .lx-input, .lx-textarea {
@@ -254,7 +272,7 @@ button { font: inherit; }
 .v-high .lx-verdict-mark { background: var(--high); }
 .v-mid .lx-verdict-mark { background: #C77B00; }
 .lx-summary { max-width: var(--measure); color: var(--ink); margin-bottom: var(--s-4); }
-.lx-result-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); }
+.lx-result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); }
 .lx-dist { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); padding: 0; margin: 0; font-size: var(--fs-sm); }
 .lx-dist li { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
 .lx-dist b { color: var(--ink); }
@@ -263,12 +281,12 @@ button { font: inherit; }
 .lx-sq-orta { background: #C77B00; }
 .lx-sq-dusuk { background: var(--low); }
 .lx-sq-eksik { background: transparent; border: 1.5px solid var(--miss); }
-.lx-score { font-size: var(--fs-sm); color: var(--ink-2); }
+.lx-score { position: relative; font-size: var(--fs-sm); color: var(--ink-2); padding-left: var(--s-5); border-left: 1px solid var(--line-strong); }
 .lx-score summary { cursor: pointer; list-style: none; min-height: var(--control-h); display: inline-flex; align-items: center; gap: 0; }
 .lx-score summary::after { content: "?"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: var(--s-2); border-radius: 50%; border: 1px solid var(--line-strong); font-size: 11px; font-weight: 700; color: var(--ink-2); }
 .lx-score summary::-webkit-details-marker { display: none; }
-.lx-score b { color: var(--ink); }
-.lx-score p { max-width: 46ch; margin: 0; }
+.lx-score b { color: var(--ink); font-size: 1.0625rem; }
+.lx-score p { position: absolute; z-index: 30; top: calc(100% + 4px); left: var(--s-5); width: min(340px, 80vw); margin: 0; padding: var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(31, 35, 40, .08); color: var(--ink); line-height: 1.5; }
 .lx-result-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 /* Sekmeler */
@@ -399,7 +417,8 @@ button { font: inherit; }
 .lx-timeline .lx-t-src { display: block; font-size: var(--fs-xs); color: var(--ink-2); }
 .lx-timeline li.is-alarm .lx-t-date::before { content: "Hatırlatma"; display: block; font-size: var(--fs-xs); font-weight: 650; color: var(--high); }
 
-.lx-calcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); margin-top: var(--s-4); }
+.lx-calc-rent { max-width: 320px; margin-top: var(--s-4); }
+.lx-calcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .lx-calc h3 { font-size: 1rem; font-weight: 650; margin: 0 0 var(--s-3); }
 .lx-calc .lx-label { margin-top: var(--s-3); }
 .lx-calc-out { margin-top: var(--s-4); font-size: var(--fs-sm); }
@@ -469,6 +488,9 @@ button { font: inherit; }
   .lx-search { flex: 1; }
   .lx-search input { width: 100%; }
   .lx-result-actions .lx-btn { flex: 1; }
+  .lx-score { padding-left: 0; border-left: 0; }
+  .lx-score p { left: 0; }
+  .lx-calc-rent { max-width: none; }
   .lx-alert { flex-direction: column; align-items: flex-start; }
   .lx-doc { width: 100%; border-left: 0; }
   .lx-doc .lx-doc-back { display: inline; }
@@ -495,6 +517,7 @@ button { font: inherit; }
   .lx-sub-body { display: grid !important; }
   .lx-sub summary { display: none; }
   .lx-disclaimer { margin-top: 18pt; }
+  .lx-score p { display: none; }
 }
 
 /* ---------- Taslak karşılaştırma ---------- */
