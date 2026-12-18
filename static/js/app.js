@@ -139,6 +139,18 @@ const firstSentences = (text, n) => {
 };
 const lowerTr = (s) => s.toLocaleLowerCase("tr");
 
+// "6098 sayılı Türk Borçlar Kanunu" + "m. 583" → "TBK m. 583" (bulgu satırı ve dayanak etiketleri için)
+const LAW_SHORT = [
+  [/Türk Borçlar Kanunu/, "TBK"], [/İş Kanunu/, "İş K."], [/Tüketicinin Korunması/, "TKHK"],
+  [/Hukuk Muhakemeleri/, "HMK"], [/Kişisel Verilerin Korunması/, "KVKK"], [/Arabuluculuk/, "HUAK"],
+  [/Kat Mülkiyeti/, "KMK"], [/32 [Ss]ayılı/, "32 sayılı Karar"], [/Abonelik/, "Abonelik Yön."],
+];
+function lawShort(ref) {
+  if (!ref) return "";
+  const hit = LAW_SHORT.find(([rx]) => rx.test(ref.kanun || ""));
+  return `${hit ? hit[1] : ref.kanun} ${ref.madde}`.trim();
+}
+
 /** "MADDE 5 - Kiralananda…" → "Madde 5" */
 function shortTitle(t) {
   // "15- Takip eden yıllarda…", "3) Kira…", "Madde 7." → "Madde 15" / "Madde 3" / "Madde 7"
@@ -525,12 +537,21 @@ function renderReport(r) {
   $("#verdictText").textContent = v.text;
   $("#summaryText").textContent = firstSentences(r.genel_ozet || "", 2);
 
+  const strongRole = !WEAK_ROLES.has(r.rol);
+  const nMissing = r.eksik_maddeler.length;
+  $("#sumLine").textContent = `${r.bulgular.length} bulgu` +
+    (nMissing ? `, ${nMissing} ${strongRole ? "eklenmesi önerilen konu" : "eksik konu"}` : "");
+  const bar = $("#riskBar");
+  bar.replaceChildren();
+  const parts = ["yuksek", "orta", "dusuk"].filter((k) => r.sayilar[k] > 0);
+  bar.hidden = !parts.length;
+  for (const k of parts) bar.append(el("span", { class: `lx-bar-${k}`, style: `flex: ${r.sayilar[k]}` }));
+  bar.setAttribute("aria-label", parts.map((k) => `${r.sayilar[k]} ${RISK_SHORT[k]} risk`).join(", ") || "Bulgu yok");
   const dist = $("#distRow");
   dist.replaceChildren();
   for (const k of ["yuksek", "orta", "dusuk"]) {
-    dist.append(el("li", {}, el("span", { class: `lx-sq lx-sq-${k}`, "aria-hidden": "true" }), el("b", { text: r.sayilar[k] }), `${RISK_SHORT[k]} risk`));
+    dist.append(el("li", {}, el("span", { class: `lx-sq lx-sq-${k}`, "aria-hidden": "true" }), el("b", { text: r.sayilar[k] }), RISK_SHORT[k]));
   }
-  dist.append(el("li", {}, el("span", { class: "lx-sq lx-sq-eksik", "aria-hidden": "true" }), el("b", { text: r.eksik_maddeler.length }), "eksik konu"));
   $("#scoreNum").textContent = r.risk_puani;
 
   // Değişiklik talebi karşı taraftan değişiklik istemek içindir; güçlü taraf (ev sahibi, işveren, firma) için gizli.
@@ -612,42 +633,52 @@ function applyFilter() {
 function findingItem(f, idx) {
   const headId = `fh-${idx}`, bodyId = `fb-${idx}`;
   const role = state.report?.rol;
-  // Güçlü tarafta "Size etkisi" açıklaması her bulguda benzerdir; listede onun yerine dayanak gösterilir.
   const ref = f.yasal_dayanak;
-  const effect = !WEAK_ROLES.has(role) && ref
-    ? `Dayanak: ${ref.kanun}, ${ref.madde} (${ref.baslik})`
-    : firstSentences(f.neden || f.sade || "", 1);
+  const refs = ref ? [ref, ...(f.ek_dayanaklar || [])] : [];
+  // Liste satırı: hangi madde ve hangi kanun maddesine dayandığı
+  const meta = [f.madde_baslik ? shortTitle(f.madde_baslik) : null, ref ? `Dayanak: ${lawShort(ref)}` : null]
+    .filter(Boolean).join(" · ") || firstSentences(f.neden || f.sade || "", 1);
+  const madde = f.madde_baslik ? ` · ${shortTitle(f.madde_baslik)}` : "";
 
-  const quoteBlock = f.alinti
-    ? el("div", { class: "lx-block" },
-        el("h4", { text: `Sözleşmedeki ifade${f.madde_baslik ? ` · ${shortTitle(f.madde_baslik)}` : ""}` }),
-        el("blockquote", { class: "lx-quote", text: f.alinti }),
-        el("div", { class: "lx-inline-actions" },
-          el("button", { type: "button", class: "lx-btn lx-btn-ghost lx-btn-sm", onclick: (ev) => openDoc(f, ev.currentTarget) },
-            icon("bi-file-text"), "Sözleşmede göster")))
-    : el("div", { class: "lx-block" },
-        el("h4", { text: "Sözleşmedeki ifade" }),
-        el("p", { class: "lx-quote-missing", text: "İlgili bölüm otomatik olarak eşleştirilemedi." }),
-        el("button", { type: "button", class: "lx-btn lx-btn-ghost lx-btn-sm", onclick: (ev) => openDoc(f, ev.currentTarget) },
-          icon("bi-file-text"), "Sözleşme metnini aç"));
+  const quote = el("div", { class: "lx-f-quote" },
+    el("h4", { class: "lx-kicker", text: `Sözleşmedeki ifade${madde}` }),
+    f.alinti
+      ? el("blockquote", { class: "lx-doc-quote", text: f.alinti })
+      : el("p", { class: "lx-quote-missing", text: "İlgili bölüm otomatik olarak eşleştirilemedi." }),
+    el("button", { type: "button", class: "lx-link-btn lx-small", onclick: (ev) => openDoc(f, ev.currentTarget) },
+      icon("bi-file-text"), f.alinti ? "Sözleşmede göster" : "Sözleşme metnini aç"));
+
+  const chips = refs.length
+    ? el("div", { class: "lx-block" }, el("h4", { class: "lx-kicker", text: "Hukuki dayanak" }),
+        el("div", { class: "lx-chips-law" }, ...refs.map((r) => r.kaynak
+          ? el("a", { class: "lx-law-chip", href: r.kaynak, target: "_blank", rel: "noopener noreferrer",
+              title: "Kanun metnini mevzuat.gov.tr'de aç", text: `${lawShort(r)} · ${r.baslik}` })
+          : el("span", { class: "lx-law-chip", text: `${lawShort(r)} · ${r.baslik}` }))))
+    : null;
+
+  const explain = el("div", { class: "lx-f-explain" },
+    el("div", { class: "lx-block" }, el("h4", { class: "lx-kicker", text: "Bu madde ne diyor?" }), el("p", { text: f.sade })),
+    el("div", { class: "lx-block" }, el("h4", { class: "lx-kicker", text: "Size etkisi" }), el("p", { text: f.neden })),
+    el("div", { class: "lx-block" }, el("h4", { class: "lx-kicker", text: "Ne yapabilirsiniz?" }), el("p", { text: f.oneri })),
+    chips);
 
   const alt = f.alternatif
-    ? el("div", { class: "lx-block" },
-        el("h4", { text: "Önerilen alternatif metin" }),
+    ? el("div", { class: "lx-f-alt" },
+        el("h4", { class: "lx-kicker", text: "Kanuna uygun öneri" }),
         el("p", { class: "lx-alt", text: f.alternatif }),
-        el("button", { type: "button", class: "lx-btn lx-btn-ghost lx-btn-sm", onclick: () => copyText(f.alternatif, "Alternatif metin kopyalandı") },
+        el("button", { type: "button", class: "lx-btn lx-btn-ghost lx-btn-sm", onclick: () => copyText(f.alternatif, "Önerilen metin kopyalandı") },
           icon("bi-copy"), "Metni kopyala"))
     : null;
 
-  const lawBlock = (ref) => el("div", { class: "lx-law" },
-    el("b", { text: `${ref.kanun}, ${ref.madde}: ${ref.baslik}` }), ref.ozet,
-    ref.kaynak ? el("div", {}, el("a", { href: ref.kaynak, target: "_blank", rel: "noopener noreferrer", text: "Kanun metnini mevzuat.gov.tr'de aç" })) : null);
-  const law = f.yasal_dayanak
-    ? el("div", {}, lawBlock(f.yasal_dayanak), ...(f.ek_dayanaklar || []).map(lawBlock))
+  const lawBlock = (r) => el("div", { class: "lx-law" },
+    el("b", { text: `${r.kanun}, ${r.madde}: ${r.baslik}` }), r.ozet,
+    r.kaynak ? el("div", {}, el("a", { href: r.kaynak, target: "_blank", rel: "noopener noreferrer", text: "Kanun metnini mevzuat.gov.tr'de aç" })) : null);
+  const law = refs.length
+    ? el("div", { class: "lx-law-list" }, ...refs.map(lawBlock))
     : el("p", { class: "lx-muted", text: "Bu bulgu için bilgi tabanımızda eşleşen bir kanun maddesi yok." });
 
   const source = el("details", { class: "lx-sub" },
-    el("summary", {}, icon("bi-chevron-right"), "Hukuki dayanak ve kaynak"),
+    el("summary", {}, icon("bi-chevron-right"), "Kanun özeti ve hukuki durum"),
     el("div", { class: "lx-sub-body" },
       el("p", {}, el("b", { text: "Hukuki durum: " }), legalStatus(f.gecerlilik, role)),
       law,
@@ -658,14 +689,13 @@ function findingItem(f, idx) {
           : "İnceleme yöntemi: Bu bulgu, sözleşmenin otomatik metin incelemesiyle tespit edildi." })));
 
   const body = el("div", { class: "lx-finding-body", id: bodyId, role: "region", "aria-labelledby": headId, hidden: true },
-    el("div", { class: "lx-block" }, el("h4", { text: "Bu madde ne diyor?" }), el("p", { text: f.sade })),
-    el("div", { class: "lx-block" }, el("h4", { text: "Size etkisi" }), el("p", { text: f.neden })),
-    el("div", { class: "lx-block" }, el("h4", { text: "Ne yapabilirsiniz?" }), el("p", { text: f.oneri })),
-    quoteBlock, alt, source);
+    el("div", { class: "lx-f-grid" }, quote, explain),
+    alt,
+    el("div", { class: "lx-f-foot" }, source));
 
   const head = el("button", { type: "button", class: "lx-finding-head", id: headId, "aria-expanded": "false", "aria-controls": bodyId },
     el("span", { class: `lx-risk lx-risk-${f.risk}`, text: RISK_LABEL[f.risk] }),
-    el("span", {}, el("span", { class: "lx-f-title", text: f.baslik }), el("span", { class: "lx-f-effect", text: effect })),
+    el("span", { class: "lx-f-text" }, el("span", { class: "lx-f-title", text: f.baslik }), el("span", { class: "lx-f-effect", text: meta })),
     icon("bi-chevron-down lx-f-chev"));
   head.addEventListener("click", () => toggleFinding(item));
 
